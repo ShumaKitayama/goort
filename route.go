@@ -57,7 +57,7 @@ type Route struct {
 	hasHandler    bool
 	valid         bool
 
-	invoke func(ctx context.Context, principal, tenantID string, in reflect.Value) (any, error)
+	invoke func(ctx context.Context, principal string, data any, tenantID string, in reflect.Value) (any, error)
 }
 
 func newPublicRoute[I, O any](method string, spec PublicSpec, handler func(context.Context, I) (O, error)) Route {
@@ -65,9 +65,9 @@ func newPublicRoute[I, O any](method string, spec PublicSpec, handler func(conte
 	if status == 0 {
 		status = http.StatusOK
 	}
-	var fn func(context.Context, string, string, reflect.Value) (any, error)
+	var fn func(context.Context, string, any, string, reflect.Value) (any, error)
 	if handler != nil {
-		fn = func(ctx context.Context, _, _ string, in reflect.Value) (any, error) {
+		fn = func(ctx context.Context, _ string, _ any, _ string, in reflect.Value) (any, error) {
 			return handler(ctx, in.Interface().(I))
 		}
 	}
@@ -92,10 +92,12 @@ func newAuthRoute[I, O any](method string, spec AuthSpec, handler func(AuthConte
 	if status == 0 {
 		status = http.StatusOK
 	}
-	var fn func(context.Context, string, string, reflect.Value) (any, error)
+	var fn func(context.Context, string, any, string, reflect.Value) (any, error)
 	if handler != nil {
-		fn = func(ctx context.Context, principal, _ string, in reflect.Value) (any, error) {
-			ac := newAuthContext(ctx, principal)
+		fn = func(ctx context.Context, principal string, data any, _ string, in reflect.Value) (any, error) {
+			idn, _ := data.(Identity)
+			ac, revoke := newAuthContext(ctx, spec.ID, principal, idn.Roles)
+			defer revoke()
 			if !ac.Valid() {
 				return nil, errors.New("invalid AuthContext")
 			}
@@ -128,10 +130,12 @@ func newTenantRoute[I, O any](method string, spec TenantSpec, handler func(Tenan
 			status = http.StatusOK
 		}
 	}
-	var fn func(context.Context, string, string, reflect.Value) (any, error)
+	var fn func(context.Context, string, any, string, reflect.Value) (any, error)
 	if handler != nil {
-		fn = func(ctx context.Context, principal, tenantID string, in reflect.Value) (any, error) {
-			tc := newTenantContext(ctx, principal, tenantID, spec.Permission)
+		fn = func(ctx context.Context, principal string, data any, tenantID string, in reflect.Value) (any, error) {
+			idn, _ := data.(Identity)
+			tc, revoke := newTenantContext(ctx, spec.ID, principal, idn.Roles, tenantID, spec.Permission)
+			defer revoke()
 			if !tc.Valid() {
 				return nil, errors.New("invalid TenantContext")
 			}

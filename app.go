@@ -1,11 +1,13 @@
 package goort
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"net/http"
 	"reflect"
+	"slices"
 	"time"
 
 	"github.com/goort-dev/goort/internal/binding"
@@ -20,11 +22,22 @@ type Options struct {
 	Authenticator Authenticator
 	Authorizer    Authorizer
 
-	// Optional SRE overrides (useful for testing and explicit tuning).
-	Deadline         time.Duration
-	MaxBodyBytes     int64
-	MaxResponseBytes int64
-	MaxConcurrency   int
+	// TrustedOrigins lists exact origins (scheme://host[:port]) allowed to make
+	// cross-origin unsafe requests. CSRF protection is always on; the default is none.
+	TrustedOrigins []string
+
+	// Observer is the optional, opt-in observation boundary.
+	Observer Observer
+
+	// Optional SRE overrides (zero means default; negative values are rejected).
+	Deadline             time.Duration
+	MaxBodyBytes         int64
+	MaxResponseBytes     int64
+	MaxGlobalConcurrency int // App-wide cap (default 48)
+	MaxReadConcurrency   int // shared by all InteractiveRead routes (default 32)
+	MaxWriteConcurrency  int // shared by all InteractiveWrite routes (default 16)
+	// MaxConcurrency, when set, overrides both profile caps (kept for P0a compatibility).
+	MaxConcurrency int
 
 	// OnDecode is an optional instrumentation hook invoked when JSON body decoding begins.
 	OnDecode func()
@@ -52,6 +65,38 @@ type App struct {
 func New(opts Options, routes ...Route) (*App, error) {
 	if len(routes) == 0 {
 		return nil, errors.New("goort.New: at least one route is required")
+	}
+
+	for name, v := range map[string]int{
+		"MaxGlobalConcurrency": opts.MaxGlobalConcurrency, "MaxReadConcurrency": opts.MaxReadConcurrency,
+		"MaxWriteConcurrency": opts.MaxWriteConcurrency, "MaxConcurrency": opts.MaxConcurrency,
+	} {
+		if v < 0 {
+			return nil, fmt.Errorf("goort.New: %s must not be negative", name)
+		}
+	}
+	if opts.Deadline < 0 || opts.MaxBodyBytes < 0 || opts.MaxResponseBytes < 0 {
+		return nil, errors.New("goort.New: negative SRE limits are not allowed")
+	}
+
+	csrf := http.NewCrossOriginProtection()
+	for _, o := range opts.TrustedOrigins {
+		if err := csrf.AddTrustedOrigin(o); err != nil {
+			return nil, fmt.Errorf("goort.New: invalid trusted origin %q: %w", o, err)
+		}
+	}
+
+	readCap := cmp.Or(opts.MaxConcurrency, opts.MaxReadConcurrency, defaultLimitsFor(InteractiveRead, "GET").MaxConcurrency)
+	writeCap := cmp.Or(opts.MaxConcurrency, opts.MaxWriteConcurrency, defaultLimitsFor(InteractiveWrite, "POST").MaxConcurrency)
+	global := runtime.NewLimiter(cmp.Or(opts.MaxGlobalConcurrency, DefaultGlobalConcurrency))
+	profileLimiters := map[Profile]*runtime.Limiter{
+		InteractiveRead:  runtime.NewLimiter(readCap),
+		InteractiveWrite: runtime.NewLimiter(writeCap),
+	}
+
+	var observeFunc func(context.Context, runtime.RequestInfo) (context.Context, func(runtime.RequestResult))
+	if opts.Observer != nil {
+		observeFunc = opts.Observer.Start
 	}
 
 	mux := http.NewServeMux()
@@ -148,7 +193,11 @@ func New(opts Options, routes ...Route) (*App, error) {
 			}
 		}
 
-		limits := defaultLimitsFor(r.profile, r.method)
+		profile, okProfile := resolveProfile(r.profile, r.method)
+		if !okProfile {
+			return nil, fmt.Errorf("goort.New: route %q has unknown profile %q", r.id, r.profile)
+		}
+		limits := defaultLimitsFor(profile, r.method)
 		if opts.Deadline != 0 {
 			limits.Deadline = opts.Deadline
 		}
@@ -158,10 +207,7 @@ func New(opts Options, routes ...Route) (*App, error) {
 		if opts.MaxResponseBytes != 0 {
 			limits.MaxResponseBytes = opts.MaxResponseBytes
 		}
-		if opts.MaxConcurrency != 0 {
-			limits.MaxConcurrency = opts.MaxConcurrency
-		}
-		if limits.Deadline <= 0 || limits.MaxConcurrency <= 0 || limits.MaxResponseBytes <= 0 || limits.MaxBodyBytes < 0 {
+		if limits.Deadline <= 0 || limits.MaxResponseBytes <= 0 || limits.MaxBodyBytes < 0 {
 			return nil, fmt.Errorf("goort.New: route %q has invalid SRE limits", r.id)
 		}
 
@@ -173,6 +219,11 @@ func New(opts Options, routes ...Route) (*App, error) {
 		h := runtime.NewRouteHandler(runtime.RouteHandlerConfig{
 			ID:               r.id,
 			Method:           r.method,
+			RoutePattern:     r.path,
+			ProfileName:      string(profile),
+			Global:           global,
+			Profile:          profileLimiters[profile],
+			CSRF:             csrf,
 			AccessLevel:      r.accessLevel,
 			Permission:       r.permission,
 			SuccessStatus:    r.successStatus,
@@ -180,15 +231,18 @@ func New(opts Options, routes ...Route) (*App, error) {
 			Deadline:         limits.Deadline,
 			MaxBodyBytes:     limits.MaxBodyBytes,
 			MaxResponseBytes: limits.MaxResponseBytes,
-			MaxConcurrency:   limits.MaxConcurrency,
 			Plan:             plan,
 			Errors:           errMap,
-			Authenticate: func(req *http.Request) (string, error) {
+			Authenticate: func(req *http.Request) (string, any, error) {
 				id, err := opts.Authenticator.Authenticate(req)
-				return id.Principal, err
+				if err != nil {
+					return "", nil, err
+				}
+				// Defensive copy: later provider/handler mutation cannot alter the authorized identity.
+				return id.Principal, Identity{Principal: id.Principal, Roles: slices.Clone(id.Roles)}, nil
 			},
-			Authorize: func(ctx context.Context, principal, tenantID, permission string) error {
-				id := Identity{Principal: principal}
+			Authorize: func(ctx context.Context, _ string, data any, tenantID, permission string) error {
+				id, _ := data.(Identity)
 				if r.accessLevel == "tenant" {
 					return opts.Authorizer.AuthorizeTenant(ctx, id, tenantID, permission)
 				}
@@ -197,6 +251,7 @@ func New(opts Options, routes ...Route) (*App, error) {
 			Invoke:      r.invoke,
 			ExtractCode: func(err error) (string, bool) { c, ok := extractErrorCode(err); return string(c), ok },
 			OnDecode:    opts.OnDecode,
+			Observe:     observeFunc,
 		})
 
 		pattern := r.method + " " + muxPath
@@ -219,7 +274,7 @@ func New(opts Options, routes ...Route) (*App, error) {
 	}
 
 	return &App{
-		handler: runtime.WrapServeMuxErrorResponses(mux),
+		handler: runtime.WrapServeMuxErrorResponses(mux, unmatchedObserver(opts.Observer)),
 		ops:     ops,
 	}, nil
 }
@@ -252,4 +307,21 @@ func registerServeMuxSafely(mux *http.ServeMux, pattern string, h http.Handler) 
 	}()
 	mux.Handle(pattern, h)
 	return nil
+}
+
+// unmatchedObserver reports 404/405 outcomes to the observer without any raw URL.
+func unmatchedObserver(obs Observer) func(*http.Request, int) {
+	if obs == nil {
+		return nil
+	}
+	return func(r *http.Request, status int) {
+		_, end := obs.Start(r.Context(), RequestInfo{Method: r.Method})
+		if end != nil {
+			code := "NOT_FOUND"
+			if status == http.StatusMethodNotAllowed {
+				code = "METHOD_NOT_ALLOWED"
+			}
+			end(RequestResult{Status: status, ErrorCode: code})
+		}
+	}
 }

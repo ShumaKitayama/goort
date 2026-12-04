@@ -18,14 +18,27 @@ type Limits struct {
 	MaxConcurrency   int
 }
 
-func defaultLimitsFor(p Profile, method string) Limits {
-	if p == "" {
+// DefaultGlobalConcurrency is the provisional App-wide concurrency cap
+// (sum of the default Read and Write profile caps); to be evaluated by load tests.
+const DefaultGlobalConcurrency = 48
+
+// resolveProfile applies the method-based default and rejects unknown profiles.
+func resolveProfile(p Profile, method string) (Profile, bool) {
+	switch p {
+	case InteractiveRead, InteractiveWrite:
+		return p, true
+	case "":
 		if method == "GET" || method == "HEAD" {
-			p = InteractiveRead
-		} else {
-			p = InteractiveWrite
+			return InteractiveRead, true
 		}
+		return InteractiveWrite, true
+	default:
+		return "", false
 	}
+}
+
+func defaultLimitsFor(p Profile, method string) Limits {
+	p, _ = resolveProfile(p, method)
 	if p == InteractiveRead {
 		return Limits{
 			Deadline:         5 * time.Second,
