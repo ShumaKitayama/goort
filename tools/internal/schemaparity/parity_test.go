@@ -94,8 +94,8 @@ type RejectOmitempty struct{ Body struct{ X string `json:"x,omitempty"` } }
 type RejectMinGtMax struct{ Body struct{ X int32 `json:"x" goort:"min=10,max=5"` } }
 type RejectDupField struct {
 	Body struct {
-		A string `json:"dup"`
-		B string `json:"dup"`
+		A string `json:"B"`
+		B string
 	}
 }
 type RejectDupHeader struct {
