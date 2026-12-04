@@ -1,0 +1,40 @@
+=== GOort v0.1-P0c-3 Verification ===
+Date: 2026-12-04T23:28:59Z
+Commit: ff225e758a9788a90cf5794c85a8a8e2063e4576
+Go: go version go1.27.4 darwin/arm64
+OS/Arch: Darwin/arm64
+GOMAXPROCS: 
+
+--- [1] Root module zero external dependencies check ---
+github.com/goort-dev/goort
+PASS: root module has zero external dependencies
+
+--- [2] Build, vet, and uncached race tests: root ---
+ok  	github.com/goort-dev/goort	1.579s
+ok  	github.com/goort-dev/goort/internal/binding	1.374s
+ok  	github.com/goort-dev/goort/internal/privacy	1.357s
+ok  	github.com/goort-dev/goort/internal/runtime	1.357s
+ok  	github.com/goort-dev/goort/internal/schema	1.336s
+
+--- [3] Build, vet, and uncached race tests: adapters/otel ---
+ok  	github.com/goort-dev/goort/adapters/otel	1.343s
+
+--- [4] Build, vet, and uncached race tests: tools (all packages) ---
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+?   	github.com/goort-dev/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/agc	126.951s
+ok  	github.com/goort-dev/goort/tools/internal/analysis	5.919s
+ok  	github.com/goort-dev/goort/tools/internal/cli	6.866s
+?   	github.com/goort-dev/goort/tools/internal/protocol	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/schemaparity	15.372s
+ok  	github.com/goort-dev/goort/tools/parity	40.555s
+
+--- [5] Build CLI binaries and run E2E sanity check ---
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+{"protocolVersion":"0.1","command":"version","status":"PASS","exitCode":0,"diagnostics":[],"data":{"agcVersion":"0.1","cacheVersion":"goort.agc.cache/v1","cliVersion":"0.1.0-dev","commit":"ff225e758a9788a90cf5794c85a8a8e2063e4576","goVersion":"go1.27.4","protocolVersion":"0.1","ruleSetVersion":"goort.rules/v1","schemaIRVersion":"goort.schema/v1"}}
+{"protocolVersion":"0.1","command":"check","status":"PASS","exitCode":0,"scope":{"kind":"static_analysis","entrypoints":["small-api"]},"verification":{"staticAnalysis":"PASS","runtimeRegistryParity":"NOT_RUN","businessAuthorization":"UNKNOWN"},"diagnostics":[],"execution":{"loader_name":"LimitedPackagesLoader","cache_mode":"nocache","fast_path_hit":false,"packages_total":1,"packages_reused":0,"cache_hits":0,"cache_misses":1,"reanalyzed_packages":["github.com/goort-dev/goort/tools/testdata/smallapp"],"invalidation_reasons":{"_mode":"nocache requested"},"cache_bytes":0,"retries":0,"phases":{"build_context_resolve_ms":9.643416,"input_discovery_ms":0,"cache_lookup_ms":0,"load_parse_typecheck_ms":155.551917,"extract_summary_ms":0.275666,"rule_eval_ms":0,"graph_aggregate_ms":0.065958,"cache_write_ms":0,"total_ms":165.562625}}}
+
+=== ALL P0c-3 VERIFICATION CHECKS PASSED ===
