@@ -158,7 +158,7 @@ P0a の `internal/binding/plan.go` にて `len(op.Fields) > 64` の場合も `Re
 ./scripts/verify_p0b.sh
 ```
 
-生ログは [v0.1-P0b-verification.log](file:///Users/kitayamashuuma/SystemDevelopment/goort/docs/evidence/v0.1-P0b-verification.log) に保存済み。
+生ログは [v0.1-P0b-verification.log](../evidence/v0.1-P0b-verification.log) に保存済み。
 
 ## 26. 推奨移行判定
 

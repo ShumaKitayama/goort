@@ -131,7 +131,7 @@ P0b 以降（`Sensitive` クロージャ保持、CSRF、OTel、AGC 本実装、C
 ./scripts/verify_p0a.sh
 ```
 
-生ログは [v0.1-P0a-verification.log](file:///Users/kitayamashuuma/SystemDevelopment/goort/docs/evidence/v0.1-P0a-verification.log) に保存済み。
+生ログは [v0.1-P0a-verification.log](../evidence/v0.1-P0a-verification.log) に保存済み。
 
 ## 19. 推奨移行判定
 
