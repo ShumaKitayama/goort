@@ -1,0 +1,17 @@
+# GOort Repository Guidelines
+
+## 1. OSS Git / GitHub Workflow
+- 本リポジトリは OSS として開発しており、GitHub 上を常に最新状態に保つ。
+- **定期的なコミット:** 作業の区切り（機能単位の実装完了、テスト通過、ADR/ドキュメント更新など）ごとに、論理的な粒度で必ず `git commit` を行う。
+- **プッシュとマージ:** 一段落ついたタイミングで必ず `git push` を実行し、トピックブランチで作業した場合は検証完了後にデフォルトブランチ（`main`）へマージしてプッシュする。
+- **コミット禁止対象:** 秘密情報（API キー、資格情報）、`node_modules/`、`.DS_Store`、ビルド成果物、キャッシュ（`.goort/cache/`）はコミットしない。
+- **未初期化・リモート未設定時:** `.git` や GitHub リモートが未設定の場合は、プッシュ前に設定を確認・案内する。
+
+## 2. Go コーディング規約（`use-modern-go` 常時適用）
+- Go コードの作成・編集・修正・リファクタリング時は、毎回必ず **`use-modern-go` スキル**（Modern Go Guidelines CLI）を適用する。
+- 編集前に `sh "/Users/kitayamashuuma/.gemini/config/plugins/migrated-settings/skills/use-modern-go/scripts/run-tool.sh" list --file-path <target.go>`（または `--go-version`）を実行し、出力を切り詰めずに全文確認して最新の Go イディオム（`go.mod` のバージョン基準、現在 Go 1.27.4+）に従う。
+- ガイドラインをスキップする判断が必要な場合は、事前に同スクリプトの `explain <guideline-id>` で詳細を確認する。
+
+## 3. 仕様・設計ドキュメント索引
+- 上位アーキテクチャ仕様: `docs/rfc/goort-RFC-v1.1.md`
+- Phase 0 HTTP 基盤選定 ADR: `docs/adr/ADR-020-http-foundation.md`（`net/http` + `encoding/json/v2` 採用）
