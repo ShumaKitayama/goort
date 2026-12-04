@@ -240,18 +240,6 @@ func (a *analyzerState) extractOperation(
 	if spec.Errors == nil {
 		spec.Errors = []ErrorContract{}
 	}
-	if inSchema.Path == nil {
-		inSchema.Path = []schema.FieldSchema{}
-	}
-	if inSchema.Query == nil {
-		inSchema.Query = []schema.FieldSchema{}
-	}
-	if inSchema.Headers == nil {
-		inSchema.Headers = []schema.FieldSchema{}
-	}
-	if inSchema.Body == nil {
-		inSchema.Body = []schema.FieldSchema{}
-	}
 
 	cop = ContractOperation{
 		EntrypointID:  ep.ID,

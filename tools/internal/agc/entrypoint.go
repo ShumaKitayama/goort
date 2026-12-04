@@ -550,12 +550,18 @@ func (st *analyzerState) resolveRouteSliceCall(pkg *LoadedPackage, call *ast.Cal
 	})
 
 	if hasControlFlow || len(returns) != 1 || len(returns[0].Results) != 1 {
-		st.addDynamicRouteDiag(targetPkg, fnDecl, epID, "Routes provider function must return a single static []goort.Route slice literal without control flow or append.")
+		st.addDynamicRouteDiag(targetPkg, fnDecl, epID, "Routes provider function must return a single static goort.Route or []goort.Route literal without control flow or append.")
 		return nil
 	}
-	lit, ok := unwrapParens(returns[0].Results[0]).(*ast.CompositeLit)
+	retExpr := unwrapParens(returns[0].Results[0])
+	if singleCall, ok := retExpr.(*ast.CallExpr); ok {
+		if bi, name, fnIdent, isB := matchBuilderCall(targetPkg, singleCall); isB {
+			return []resolvedCall{{pkg: targetPkg, call: singleCall, bi: bi, name: name, id: fnIdent}}
+		}
+	}
+	lit, ok := retExpr.(*ast.CompositeLit)
 	if !ok {
-		st.addDynamicRouteDiag(targetPkg, returns[0], epID, "Routes provider must return a slice literal.")
+		st.addDynamicRouteDiag(targetPkg, returns[0], epID, "Routes provider must return a slice literal or direct builder call.")
 		return nil
 	}
 	var out []resolvedCall
