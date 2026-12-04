@@ -97,17 +97,17 @@ func validateJSONObject(dec *jsontext.Decoder, plan *ObjectPlan) *BindError {
 		key := t.String()
 		idx, ok := plan.ByName[key]
 		if !ok {
-			return invalidJSONErr(fmt.Sprintf("unknown JSON field %q", key))
+			return invalidJSONErr("unknown JSON field")
 		}
 		if len(plan.Fields) <= 64 {
 			bit := uint64(1) << uint(idx)
 			if seenMask&bit != 0 {
-				return invalidJSONErr(fmt.Sprintf("duplicate JSON key %q", key))
+				return invalidJSONErr("duplicate JSON key")
 			}
 			seenMask |= bit
 		} else {
 			if seenSlice[idx] {
-				return invalidJSONErr(fmt.Sprintf("duplicate JSON key %q", key))
+				return invalidJSONErr("duplicate JSON key")
 			}
 			seenSlice[idx] = true
 		}
