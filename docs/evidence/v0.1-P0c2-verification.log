@@ -1,0 +1,52 @@
+=== GOort v0.1-P0c-2 Verification ===
+Date: 2026-12-04T22:55:44Z
+Commit: a0c7afd8343906229a902df4099b9f5b5e2c8604
+Go: go version go1.27.4 darwin/arm64
+
+--- [1] Root module zero external dependencies check ---
+github.com/goort-dev/goort
+PASS: root module has zero external dependencies
+
+--- [2] Build, vet, and uncached race tests: root ---
+ok  	github.com/goort-dev/goort	1.537s
+ok  	github.com/goort-dev/goort/internal/binding	1.317s
+ok  	github.com/goort-dev/goort/internal/privacy	1.288s
+ok  	github.com/goort-dev/goort/internal/runtime	1.289s
+ok  	github.com/goort-dev/goort/internal/schema	1.274s
+
+--- [3] Build, vet, and uncached race tests: adapters/otel ---
+ok  	github.com/goort-dev/goort/adapters/otel	1.371s
+
+--- [4] Build, vet, and uncached race tests: tools ---
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+?   	github.com/goort-dev/goort/tools/cmd/agcbench	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/agc	129.716s
+ok  	github.com/goort-dev/goort/tools/internal/schemaparity	21.026s
+ok  	github.com/goort-dev/goort/tools/parity	52.212s
+
+--- [5] Loader parity & Incremental differential tests ---
+=== RUN   TestIncrementalThreeWayParity_Fixtures
+=== RUN   TestIncrementalThreeWayParity_Fixtures/smallapp
+=== RUN   TestIncrementalThreeWayParity_Fixtures/mediumapp
+=== RUN   TestIncrementalThreeWayParity_Fixtures/largeapp
+--- PASS: TestIncrementalThreeWayParity_Fixtures (13.67s)
+    --- PASS: TestIncrementalThreeWayParity_Fixtures/smallapp (3.79s)
+    --- PASS: TestIncrementalThreeWayParity_Fixtures/mediumapp (4.02s)
+    --- PASS: TestIncrementalThreeWayParity_Fixtures/largeapp (5.86s)
+=== RUN   TestIncrementalMutationsAndInvalidation
+--- PASS: TestIncrementalMutationsAndInvalidation (24.34s)
+=== RUN   TestIncrementalCacheCorruptionRecovery
+--- PASS: TestIncrementalCacheCorruptionRecovery (8.21s)
+=== RUN   TestIncrementalConcurrentAndFallback
+--- PASS: TestIncrementalConcurrentAndFallback (5.51s)
+=== RUN   TestLoaderCandidatesParity
+--- PASS: TestLoaderCandidatesParity (9.89s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/agc	63.156s
+
+--- [6] agcbench sanity check (Medium & Large) ---
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+no-change      iters= 20 p50=   1.39ms p95=   1.82ms min=   1.18ms max=   1.85ms B/op=    492379 allocs/op=    1703 cache=141488B
+no-change      iters= 20 p50=   8.89ms p95=  10.94ms min=   7.92ms max=  12.05ms B/op=   5295158 allocs/op=   11978 cache=1261818B
+
+=== ALL P0c-2 VERIFICATION CHECKS PASSED ===
