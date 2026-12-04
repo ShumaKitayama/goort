@@ -2,6 +2,7 @@ package agc
 
 import (
 	"bytes"
+	"context"
 	"encoding/json/v2"
 	"fmt"
 	"go/ast"
@@ -22,12 +23,20 @@ import (
 // LimitedPackagesLoader (Candidate A) omits NeedDeps from go/packages.Config.
 type LimitedPackagesLoader struct{}
 
-func (LimitedPackagesLoader) Load(dir string, patterns []string, buildFlags []string) ([]*LoadedPackage, error) {
+func (l LimitedPackagesLoader) Load(dir string, patterns []string, buildFlags []string) ([]*LoadedPackage, error) {
+	return l.LoadContext(context.Background(), dir, patterns, buildFlags)
+}
+
+func (LimitedPackagesLoader) LoadContext(ctx context.Context, dir string, patterns []string, buildFlags []string) ([]*LoadedPackage, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, LoadError{Err: err}
+	}
 	if len(patterns) == 0 {
 		patterns = []string{"./..."}
 	}
 	fset := token.NewFileSet()
 	cfg := &packages.Config{
+		Context: ctx,
 		Mode: packages.NeedName |
 			packages.NeedFiles |
 			packages.NeedCompiledGoFiles |

@@ -567,7 +567,11 @@ func collectTypeDependencies(inType, outType types.Type) []string {
 	addType = func(t types.Type) {
 		t = types.Unalias(t)
 		if named, ok := t.(*types.Named); ok && named.Obj() != nil && named.Obj().Pkg() != nil {
-			seen[named.Obj().Pkg().Path()+"."+named.Obj().Name()] = struct{}{}
+			key := named.Obj().Pkg().Path() + "." + named.Obj().Name()
+			if _, exists := seen[key]; exists {
+				return
+			}
+			seen[key] = struct{}{}
 		}
 		switch u := t.Underlying().(type) {
 		case *types.Pointer:

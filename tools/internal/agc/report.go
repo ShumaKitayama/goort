@@ -17,16 +17,20 @@ type PhaseTimings struct {
 
 // ExecutionReport captures loader selection, cache behavior, invalidations, and phase timings.
 type ExecutionReport struct {
-	LoaderName          string            `json:"loader_name"`
-	CacheMode           string            `json:"cache_mode"`
-	FastPathHit         bool              `json:"fast_path_hit"`
-	CacheHits           int               `json:"cache_hits"`
-	CacheMisses         int               `json:"cache_misses"`
-	ReanalyzedPackages  []string          `json:"reanalyzed_packages,omitempty"`
-	InvalidationReasons map[string]string `json:"invalidation_reasons,omitempty"`
-	CacheBytes          int64             `json:"cache_bytes"`
-	Retries             int               `json:"retries"`
-	Phases              PhaseTimings      `json:"phases"`
+	LoaderName           string            `json:"loader_name"`
+	CacheMode            string            `json:"cache_mode"`
+	FastPathHit          bool              `json:"fast_path_hit"`
+	PackagesTotal        int               `json:"packages_total"`
+	PackagesReused       int               `json:"packages_reused"`
+	CacheHits            int               `json:"cache_hits"`
+	CacheMisses          int               `json:"cache_misses"`
+	ReanalyzedPackages   []string          `json:"reanalyzed_packages,omitempty"`
+	InvalidationReasons  map[string]string `json:"invalidation_reasons,omitempty"`
+	CacheBytes           int64             `json:"cache_bytes"`
+	CacheWriteSuppressed bool              `json:"cache_write_suppressed,omitzero"`
+	CacheWarning         string            `json:"cache_warning,omitempty"`
+	Retries              int               `json:"retries"`
+	Phases               PhaseTimings      `json:"phases"`
 }
 
 func msSince(start time.Time) float64 {

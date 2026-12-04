@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json/v2"
+	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -13,9 +15,20 @@ import (
 )
 
 const (
-	CacheSchemaVersion = "goort.agc.cache/v1"
-	agcToolVersion     = "goort-agc/v0.1-p0c2"
+	CacheSchemaVersion   = "goort.agc.cache/v1"
+	agcToolVersion       = "goort-agc/v0.1-p0c3"
+	DefaultMaxCacheBytes = int64(256 * 1024 * 1024) // 256 MiB provisional cap
 )
+
+// CacheInfo describes the current GOort AGC cache usage and capacity status.
+type CacheInfo struct {
+	Path      string `json:"path"`
+	Exists    bool   `json:"exists"`
+	SizeBytes int64  `json:"sizeBytes"`
+	FileCount int    `json:"fileCount"`
+	MaxBytes  int64  `json:"maxBytes"`
+	OverLimit bool   `json:"overLimit"`
+}
 
 // FileFingerprint records stat metadata and content hash for fast-path input discovery.
 type FileFingerprint struct {
@@ -71,31 +84,106 @@ func cacheBaseDir(workspaceRoot string) string {
 	return filepath.Join(workspaceRoot, ".goort", "cache", "v1")
 }
 
-// ClearCache removes all P0c-2 AGC cache files under workspaceRoot.
-func ClearCache(workspaceRoot string) error {
-	return os.RemoveAll(cacheBaseDir(workspaceRoot))
+func validateCachePathSafety(workspaceRoot string) (string, string, error) {
+	if strings.TrimSpace(workspaceRoot) == "" {
+		return "", "", errors.New("workspace root is empty")
+	}
+	if !filepath.IsAbs(workspaceRoot) {
+		return "", "", fmt.Errorf("workspace root must be an absolute path: %q", workspaceRoot)
+	}
+	cleanRoot := filepath.Clean(workspaceRoot)
+	if cleanRoot == string(filepath.Separator) {
+		return "", "", errors.New("refusing to operate cache on filesystem root")
+	}
+
+	// Ensure .goort, .goort/cache, and .goort/cache/v1 are not symlinks.
+	goortDir := filepath.Join(cleanRoot, ".goort")
+	cacheDir := filepath.Join(goortDir, "cache")
+	v1Dir := filepath.Join(cacheDir, "v1")
+	for _, p := range []string{goortDir, cacheDir, v1Dir} {
+		info, err := os.Lstat(p)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return "", "", err
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return "", "", fmt.Errorf("refusing cache operation on symlinked path: %s", p)
+		}
+		if !info.IsDir() {
+			return "", "", fmt.Errorf("cache path is not a directory: %s", p)
+		}
+	}
+	rel, err := filepath.Rel(cleanRoot, v1Dir)
+	if err != nil || strings.HasPrefix(rel, "..") {
+		return "", "", fmt.Errorf("cache path escapes workspace root: %s", v1Dir)
+	}
+	return cleanRoot, v1Dir, nil
 }
 
-// CacheSizeBytes returns the total byte size of `.goort/cache/v1` under workspaceRoot.
-func CacheSizeBytes(workspaceRoot string) (int64, error) {
-	base := cacheBaseDir(workspaceRoot)
-	if _, err := os.Stat(base); os.IsNotExist(err) {
-		return 0, nil
+// ClearCache safely removes GOort-managed AGC cache files under workspaceRoot.
+func ClearCache(workspaceRoot string) error {
+	_, base, err := validateCachePathSafety(workspaceRoot)
+	if err != nil {
+		return err
 	}
-	var total int64
-	err := filepath.WalkDir(base, func(_ string, d fs.DirEntry, err error) error {
+	if _, err := os.Lstat(base); os.IsNotExist(err) {
+		return nil
+	}
+	// Walk entries without following symlinks; remove symlinks directly if any exist inside cache.
+	return os.RemoveAll(base)
+}
+
+// CacheStatus returns cache size, file count, and capacity limit status under workspaceRoot.
+func CacheStatus(workspaceRoot string, maxBytes int64) (CacheInfo, error) {
+	if maxBytes <= 0 {
+		maxBytes = DefaultMaxCacheBytes
+	}
+	_, base, err := validateCachePathSafety(workspaceRoot)
+	if err != nil {
+		return CacheInfo{}, err
+	}
+	res := CacheInfo{
+		Path:     base,
+		MaxBytes: maxBytes,
+	}
+	info, err := os.Lstat(base)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return res, nil
+		}
+		return res, err
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return res, fmt.Errorf("cache path is a symlink: %s", base)
+	}
+	res.Exists = true
+	err = filepath.WalkDir(base, func(_ string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
+		if d.Type()&os.ModeSymlink != 0 {
+			// Do not follow symlinks inside cache.
+			return nil
+		}
 		if !d.IsDir() {
-			info, err := d.Info()
+			fi, err := d.Info()
 			if err == nil {
-				total += info.Size()
+				res.SizeBytes += fi.Size()
+				res.FileCount++
 			}
 		}
 		return nil
 	})
-	return total, err
+	res.OverLimit = res.SizeBytes >= maxBytes
+	return res, err
+}
+
+// CacheSizeBytes returns the total byte size of `.goort/cache/v1` under workspaceRoot.
+func CacheSizeBytes(workspaceRoot string) (int64, error) {
+	st, err := CacheStatus(workspaceRoot, DefaultMaxCacheBytes)
+	return st.SizeBytes, err
 }
 
 func computeToolDigest() string {

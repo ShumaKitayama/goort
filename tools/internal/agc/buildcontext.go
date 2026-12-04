@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"go/build"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -27,11 +28,18 @@ type BuildContext struct {
 	GoModHash     string   `json:"go_mod_hash,omitempty"`
 	GoSumPath     string   `json:"go_sum_path,omitempty"`
 	GoSumHash     string   `json:"go_sum_hash,omitempty"`
-	GoWorkPath    string   `json:"go_work_path,omitempty"`
-	GoWorkHash    string   `json:"go_work_hash,omitempty"`
-	GoWorkMode    string   `json:"go_work_mode,omitempty"`
-	GoFlagsEnv    string   `json:"goflags_env,omitempty"`
-	GoExperiment  string   `json:"goexperiment,omitempty"`
+	GoWorkPath         string   `json:"go_work_path,omitempty"`
+	GoWorkHash         string   `json:"go_work_hash,omitempty"`
+	GoWorkSumHash      string   `json:"go_work_sum_hash,omitempty"`
+	GoWorkMode         string   `json:"go_work_mode,omitempty"`
+	GoFlagsEnv         string   `json:"goflags_env,omitempty"`
+	GoExperiment       string   `json:"goexperiment,omitempty"`
+	GoEnv              string   `json:"goenv,omitempty"`
+	GoEnvHash          string   `json:"goenv_hash,omitempty"`
+	GoPackagesDriver   string   `json:"gopackagesdriver,omitempty"`
+	HasVendor          bool     `json:"has_vendor,omitzero"`
+	LocalReplaceHash   string   `json:"local_replace_hash,omitempty"`
+	UntrackedReplace   bool     `json:"untracked_replace,omitzero"`
 }
 
 // ResolveBuildContext resolves the deterministic BuildContext for dir, patterns, and buildFlags.
@@ -107,24 +115,53 @@ func ResolveBuildContext(dir string, patterns []string, buildFlags []string) (Bu
 		wsRoot = absDir
 	}
 
+	goEnv := os.Getenv("GOENV")
+	goFlagsEnv := os.Getenv("GOFLAGS")
+	hasVendor := false
+	for _, f := range buildFlags {
+		if f == "-mod=vendor" {
+			hasVendor = true
+		}
+	}
+	if strings.Contains(goFlagsEnv, "-mod=vendor") {
+		hasVendor = true
+	}
+	if _, err := os.Stat(filepath.Join(wsRoot, "vendor")); err == nil {
+		hasVendor = true
+	}
+
+	var goWorkSumHash string
+	if goWorkPath != "" {
+		goWorkSumHash = hashFileIfExists(goWorkPath + ".sum")
+	}
+
+	localRepHash, untrackedRep := hashLocalReplaces(goModPath, goWorkPath)
+
 	bc := BuildContext{
-		GoVersion:     runtime.Version(),
-		GOOS:          goos,
-		GOARCH:        goarch,
-		CGOEnabled:    cgo,
-		BuildFlags:    slices.Clone(buildFlags),
-		Patterns:      slices.Clone(patterns),
-		Dir:           absDir,
-		WorkspaceRoot: wsRoot,
-		GoModPath:     goModPath,
-		GoModHash:     hashFileIfExists(goModPath),
-		GoSumPath:     goSumPath,
-		GoSumHash:     hashFileIfExists(goSumPath),
-		GoWorkPath:    goWorkPath,
-		GoWorkHash:    hashFileIfExists(goWorkPath),
-		GoWorkMode:    goWorkMode,
-		GoFlagsEnv:    os.Getenv("GOFLAGS"),
-		GoExperiment:  os.Getenv("GOEXPERIMENT"),
+		GoVersion:        runtime.Version(),
+		GOOS:             goos,
+		GOARCH:           goarch,
+		CGOEnabled:       cgo,
+		BuildFlags:       slices.Clone(buildFlags),
+		Patterns:         slices.Clone(patterns),
+		Dir:              absDir,
+		WorkspaceRoot:    wsRoot,
+		GoModPath:        goModPath,
+		GoModHash:        hashFileIfExists(goModPath),
+		GoSumPath:        goSumPath,
+		GoSumHash:        hashFileIfExists(goSumPath),
+		GoWorkPath:       goWorkPath,
+		GoWorkHash:       hashFileIfExists(goWorkPath),
+		GoWorkSumHash:    goWorkSumHash,
+		GoWorkMode:       goWorkMode,
+		GoFlagsEnv:       goFlagsEnv,
+		GoExperiment:     os.Getenv("GOEXPERIMENT"),
+		GoEnv:            goEnv,
+		GoEnvHash:        hashFileIfExists(goEnv),
+		GoPackagesDriver: os.Getenv("GOPACKAGESDRIVER"),
+		HasVendor:        hasVendor,
+		LocalReplaceHash: localRepHash,
+		UntrackedReplace: untrackedRep,
 	}
 	return bc, nil
 }
@@ -149,6 +186,15 @@ func (bc BuildContext) Cacheable() (bool, string) {
 			}
 		}
 	}
+	if bc.GoPackagesDriver != "" && bc.GoPackagesDriver != "off" {
+		return false, "unsupported GOPACKAGESDRIVER: " + bc.GoPackagesDriver
+	}
+	if bc.HasVendor {
+		return false, "vendor mode or vendor/ directory present (fallback-fresh)"
+	}
+	if bc.UntrackedReplace {
+		return false, "untracked local replace target (fallback-fresh)"
+	}
 	if bc.GoWorkMode != "" && bc.GoWorkMode != "off" {
 		rel, err := filepath.Rel(bc.WorkspaceRoot, bc.GoWorkMode)
 		if err != nil || strings.HasPrefix(rel, "..") {
@@ -161,7 +207,7 @@ func (bc BuildContext) Cacheable() (bool, string) {
 // Digest returns a deterministic length-prefixed SHA-256 digest of the BuildContext.
 func (bc BuildContext) Digest() string {
 	h := sha256.New()
-	writeLenStr(h, "v1-buildctx")
+	writeLenStr(h, "v2-buildctx")
 	writeLenStr(h, bc.GoVersion)
 	writeLenStr(h, bc.GOOS)
 	writeLenStr(h, bc.GOARCH)
@@ -173,10 +219,88 @@ func (bc BuildContext) Digest() string {
 	writeLenStr(h, bc.GoModHash)
 	writeLenStr(h, bc.GoSumHash)
 	writeLenStr(h, bc.GoWorkHash)
+	writeLenStr(h, bc.GoWorkSumHash)
 	writeLenStr(h, bc.GoWorkMode)
 	writeLenStr(h, bc.GoFlagsEnv)
 	writeLenStr(h, bc.GoExperiment)
+	writeLenStr(h, bc.GoEnv)
+	writeLenStr(h, bc.GoEnvHash)
+	writeLenStr(h, bc.LocalReplaceHash)
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+func hashLocalReplaces(goModPath, goWorkPath string) (string, bool) {
+	var targets []string
+	for _, modFile := range []string{goModPath, goWorkPath} {
+		if modFile == "" {
+			continue
+		}
+		data, err := os.ReadFile(modFile)
+		if err != nil {
+			continue
+		}
+		baseDir := filepath.Dir(modFile)
+		for line := range strings.SplitSeq(string(data), "\n") {
+			line = strings.TrimSpace(line)
+			if i := strings.Index(line, "//"); i >= 0 {
+				line = strings.TrimSpace(line[:i])
+			}
+			_, rhs, ok := strings.Cut(line, "=>")
+			if !ok {
+				continue
+			}
+			fields := strings.Fields(strings.TrimSpace(rhs))
+			if len(fields) != 1 {
+				// Versioned module replace (not local path)
+				continue
+			}
+			target := fields[0]
+			if !strings.HasPrefix(target, ".") && !filepath.IsAbs(target) && !strings.Contains(target, string(filepath.Separator)) {
+				continue
+			}
+			if !filepath.IsAbs(target) {
+				target = filepath.Join(baseDir, target)
+			}
+			targets = append(targets, filepath.Clean(target))
+		}
+	}
+	if len(targets) == 0 {
+		return "", false
+	}
+	slices.Sort(targets)
+	targets = slices.Compact(targets)
+
+	h := sha256.New()
+	fileCount := 0
+	for _, tgt := range targets {
+		writeLenStr(h, tgt)
+		err := filepath.WalkDir(tgt, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				name := d.Name()
+				if name == ".git" || name == ".goort" || name == "node_modules" || name == "testdata" {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if !strings.HasSuffix(d.Name(), ".go") && d.Name() != "go.mod" {
+				return nil
+			}
+			fileCount++
+			if fileCount > 500 {
+				return fs.SkipAll
+			}
+			writeLenStr(h, path)
+			writeLenStr(h, hashFileIfExists(path))
+			return nil
+		})
+		if err != nil || fileCount > 500 {
+			return "", true
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil)), false
 }
 
 func writeLenStr(w io.Writer, s string) {

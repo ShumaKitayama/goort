@@ -1,11 +1,13 @@
 package agc
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -14,14 +16,32 @@ import (
 // beyond MaxRetries (maps to RETRY_ENVIRONMENT).
 var ErrInFlightMutation = errors.New("RETRY_ENVIRONMENT: input files modified in-flight during analysis")
 
-// IncrementalOptions controls P0c-2 incremental analysis behavior.
+// IncrementalOptions controls P0c-2/P0c-3 incremental analysis behavior.
 type IncrementalOptions struct {
-	NoCache    bool
-	MaxRetries int
+	NoCache       bool
+	MaxRetries    int
+	MaxCacheBytes int64
+}
+
+func resolveMaxCacheBytes(opts IncrementalOptions) int64 {
+	if opts.MaxCacheBytes > 0 {
+		return opts.MaxCacheBytes
+	}
+	if raw := os.Getenv("GOORT_CACHE_MAX_BYTES"); raw != "" {
+		if v, err := strconv.ParseInt(raw, 10, 64); err == nil && v > 0 {
+			return v
+		}
+	}
+	return DefaultMaxCacheBytes
 }
 
 // AnalyzeIncremental runs AGC with Merkle caching, No-Change Fast Path, and in-flight mutation detection.
 func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts IncrementalOptions) (AnalysisResult, ExecutionReport) {
+	return AnalyzeIncrementalContext(context.Background(), dir, patterns, buildFlags, opts)
+}
+
+// AnalyzeIncrementalContext runs AnalyzeIncremental with cancellation propagation and cache capacity enforcement.
+func AnalyzeIncrementalContext(ctx context.Context, dir string, patterns []string, buildFlags []string, opts IncrementalOptions) (AnalysisResult, ExecutionReport) {
 	totalStart := time.Now()
 	if len(patterns) == 0 {
 		patterns = []string{"./..."}
@@ -29,9 +49,15 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 	if opts.MaxRetries <= 0 {
 		opts.MaxRetries = 3
 	}
+	maxCacheBytes := resolveMaxCacheBytes(opts)
 
 	var report ExecutionReport
 	report.InvalidationReasons = make(map[string]string)
+
+	if err := ctx.Err(); err != nil {
+		report.Phases.TotalMs = msSince(totalStart)
+		return AnalysisResult{LoadErr: LoadError{Err: err}}, report
+	}
 
 	// Phase 1: BuildContext Resolve
 	t0 := time.Now()
@@ -54,11 +80,15 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 		report.LoaderName = "LimitedPackagesLoader"
 
 		tLoad := time.Now()
-		pkgs, err := LimitedPackagesLoader{}.Load(dir, bc.Patterns, bc.BuildFlags)
+		pkgs, err := LimitedPackagesLoader{}.LoadContext(ctx, dir, bc.Patterns, bc.BuildFlags)
 		report.Phases.LoadParseTypecheckMs = msSince(tLoad)
 		if err != nil {
 			report.Phases.TotalMs = msSince(totalStart)
 			return AnalysisResult{LoadErr: err}, report
+		}
+		if err := ctx.Err(); err != nil {
+			report.Phases.TotalMs = msSince(totalStart)
+			return AnalysisResult{LoadErr: LoadError{Err: err}}, report
 		}
 
 		tExt := time.Now()
@@ -68,6 +98,7 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 			summaries = append(summaries, &s)
 			report.ReanalyzedPackages = append(report.ReanalyzedPackages, p.PkgPath)
 		}
+		report.PackagesTotal = len(pkgs)
 		report.CacheMisses = len(pkgs)
 		report.Phases.ExtractSummaryMs = msSince(tExt)
 
@@ -84,10 +115,14 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 	manifestKey := computeManifestKey(toolDigest, buildDigest)
 
 	for attempt := 0; attempt <= opts.MaxRetries; attempt++ {
+		if err := ctx.Err(); err != nil {
+			report.Phases.TotalMs = msSince(totalStart)
+			return AnalysisResult{LoadErr: LoadError{Err: err}}, report
+		}
 		if attempt > 0 {
 			report.Retries = attempt
 		}
-		res, rep, retryNeeded := runIncrementalAttempt(dir, bc, toolDigest, buildDigest, manifestKey, report)
+		res, rep, retryNeeded := runIncrementalAttempt(ctx, dir, bc, toolDigest, buildDigest, manifestKey, maxCacheBytes, report)
 		if !retryNeeded {
 			rep.Phases.TotalMs = msSince(totalStart)
 			if sz, err := CacheSizeBytes(bc.WorkspaceRoot); err == nil {
@@ -102,9 +137,11 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 }
 
 func runIncrementalAttempt(
+	ctx context.Context,
 	rawDir string,
 	bc BuildContext,
 	toolDigest, buildDigest, manifestKey string,
+	maxCacheBytes int64,
 	report ExecutionReport,
 ) (AnalysisResult, ExecutionReport, bool) {
 	// Phase 2 & 3: Input Discovery + Cache Lookup against WorkspaceManifest
@@ -123,6 +160,8 @@ func runIncrementalAttempt(
 					report.Phases.CacheLookupMs += msSince(tLookup)
 					report.LoaderName = "NoChangeFastPath"
 					report.FastPathHit = true
+					report.PackagesTotal = len(manifest.Packages)
+					report.PackagesReused = len(manifest.Packages)
 					report.CacheHits = len(manifest.Packages)
 					return cg.Result, report, false
 				}
@@ -133,7 +172,7 @@ func runIncrementalAttempt(
 		// Partial incremental path: if manifest exists and no structural directory/file-addition mismatch
 		// prevents targeted package loading, re-analyze only changed packages and affected dependents.
 		if err == nil && len(changedPkgs) > 0 && len(changedPkgs) < len(manifest.Packages) {
-			res, rep, retry, handled := tryTargetedIncremental(rawDir, bc, toolDigest, buildDigest, manifestKey, manifest, changedPkgs, newFilesMap, report)
+			res, rep, retry, handled := tryTargetedIncremental(ctx, rawDir, bc, toolDigest, buildDigest, manifestKey, maxCacheBytes, manifest, changedPkgs, newFilesMap, report)
 			if retry {
 				return AnalysisResult{}, rep, true
 			}
@@ -149,10 +188,13 @@ func runIncrementalAttempt(
 	// Full workspace load via LimitedPackagesLoader (cold cache, buildContext change, or structural change).
 	report.LoaderName = "LimitedPackagesLoader"
 	tLoad := time.Now()
-	pkgs, err := LimitedPackagesLoader{}.Load(rawDir, bc.Patterns, bc.BuildFlags)
+	pkgs, err := LimitedPackagesLoader{}.LoadContext(ctx, rawDir, bc.Patterns, bc.BuildFlags)
 	report.Phases.LoadParseTypecheckMs += msSince(tLoad)
 	if err != nil {
 		return AnalysisResult{LoadErr: err}, report, false
+	}
+	if err := ctx.Err(); err != nil {
+		return AnalysisResult{LoadErr: LoadError{Err: err}}, report, false
 	}
 
 	// Pre-extraction / post-load file fingerprinting for in-flight mutation check.
@@ -236,11 +278,23 @@ func runIncrementalAttempt(
 	report.Phases.GraphAggregateMs += msSince(tAgg)
 
 	// In-flight mutation check BEFORE writing cache!
+	if err := ctx.Err(); err != nil {
+		return AnalysisResult{LoadErr: LoadError{Err: err}}, report, false
+	}
 	if filesMutatedInFlight(bc.WorkspaceRoot, pkgFiles, bc, buildDigest) {
 		return AnalysisResult{}, report, true
 	}
 
-	// Phase 8: Atomic cache writes
+	report.PackagesTotal = len(pkgs)
+	report.PackagesReused = report.CacheHits
+
+	// Phase 8: Atomic cache writes (suppressed if cache exceeds capacity cap)
+	if st, stErr := CacheStatus(bc.WorkspaceRoot, maxCacheBytes); stErr == nil && st.OverLimit {
+		report.CacheWriteSuppressed = true
+		report.CacheWarning = fmt.Sprintf("AGC cache size (%d bytes) reached limit (%d bytes); skipping cache writes. Run 'goort cache clear' to reclaim space.", st.SizeBytes, st.MaxBytes)
+		return res, report, false
+	}
+
 	tWrite := time.Now()
 	graphKey := computeGraphCacheKey(toolDigest, buildDigest, summaryDigests)
 	for _, p := range pkgs {
@@ -317,9 +371,11 @@ func checkManifestInputs(workspaceRoot string, manifest WorkspaceManifest) (bool
 }
 
 func tryTargetedIncremental(
+	ctx context.Context,
 	rawDir string,
 	bc BuildContext,
 	toolDigest, buildDigest, manifestKey string,
+	maxCacheBytes int64,
 	manifest WorkspaceManifest,
 	changedPkgs []string,
 	newFilesMap map[string][]FileFingerprint,
@@ -356,10 +412,13 @@ func tryTargetedIncremental(
 
 	// Re-analyze changed packages first.
 	tLoad := time.Now()
-	loadedChanged, err := LimitedPackagesLoader{}.Load(rawDir, changedPkgs, bc.BuildFlags)
+	loadedChanged, err := LimitedPackagesLoader{}.LoadContext(ctx, rawDir, changedPkgs, bc.BuildFlags)
 	report.Phases.LoadParseTypecheckMs += msSince(tLoad)
 	if err != nil {
 		return AnalysisResult{LoadErr: err}, report, false, true
+	}
+	if err := ctx.Err(); err != nil {
+		return AnalysisResult{LoadErr: LoadError{Err: err}}, report, false, true
 	}
 
 	tExt := time.Now()
@@ -412,10 +471,13 @@ func tryTargetedIncremental(
 	if len(dirtyDependents) > 0 {
 		slices.Sort(dirtyDependents)
 		tLoad2 := time.Now()
-		loadedDeps, err := LimitedPackagesLoader{}.Load(rawDir, dirtyDependents, bc.BuildFlags)
+		loadedDeps, err := LimitedPackagesLoader{}.LoadContext(ctx, rawDir, dirtyDependents, bc.BuildFlags)
 		report.Phases.LoadParseTypecheckMs += msSince(tLoad2)
 		if err != nil {
 			return AnalysisResult{LoadErr: err}, report, false, true
+		}
+		if err := ctx.Err(); err != nil {
+			return AnalysisResult{LoadErr: LoadError{Err: err}}, report, false, true
 		}
 		tExt2 := time.Now()
 		for _, lp := range loadedDeps {
@@ -428,9 +490,14 @@ func tryTargetedIncremental(
 		report.Phases.ExtractSummaryMs += msSince(tExt2)
 	}
 
+	report.PackagesTotal = len(manifest.Packages)
 	report.CacheHits = len(manifest.Packages) - report.CacheMisses
+	report.PackagesReused = report.CacheHits
 
 	// In-flight mutation check BEFORE updating cache.
+	if err := ctx.Err(); err != nil {
+		return AnalysisResult{LoadErr: LoadError{Err: err}}, report, false, true
+	}
 	if filesMutatedInFlight(bc.WorkspaceRoot, pkgFiles, bc, buildDigest) {
 		return AnalysisResult{}, report, true, true
 	}
@@ -445,6 +512,13 @@ func tryTargetedIncremental(
 	}
 	res := AggregateSummaries(bc.Patterns, bc.BuildFlags, allSummaries)
 	report.Phases.GraphAggregateMs += msSince(tAgg)
+
+	// Suppress cache writes if over capacity cap.
+	if st, stErr := CacheStatus(bc.WorkspaceRoot, maxCacheBytes); stErr == nil && st.OverLimit {
+		report.CacheWriteSuppressed = true
+		report.CacheWarning = fmt.Sprintf("AGC cache size (%d bytes) reached limit (%d bytes); skipping cache writes. Run 'goort cache clear' to reclaim space.", st.SizeBytes, st.MaxBytes)
+		return res, report, false, true
+	}
 
 	// Update manifest & cache entries.
 	tWrite := time.Now()
