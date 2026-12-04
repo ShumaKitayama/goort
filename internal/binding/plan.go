@@ -171,6 +171,17 @@ func compileObjectPlan(st reflect.Type, schemas []schema.FieldSchema) (*ObjectPl
 		}
 		op.Fields = append(op.Fields, bfp)
 	}
+	// Objects with more than 64 fields cannot use the single-word bitset fast path:
+	// every required field (including those at positions < 64) is checked via RequiredIdx.
+	if len(op.Fields) > 64 {
+		op.RequiredMask = 0
+		op.RequiredIdx = op.RequiredIdx[:0]
+		for pos := range op.Fields {
+			if op.Fields[pos].Schema.InputRequired {
+				op.RequiredIdx = append(op.RequiredIdx, pos)
+			}
+		}
+	}
 	return op, nil
 }
 
