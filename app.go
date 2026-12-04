@@ -19,6 +19,9 @@ var noContentType = reflect.TypeFor[NoContent]()
 
 // Options configures a GOort App runtime.
 type Options struct {
+	// AppID is an optional static identifier for this application entrypoint.
+	AppID string
+
 	Authenticator Authenticator
 	Authorizer    Authorizer
 
@@ -56,8 +59,9 @@ type OperationMeta struct {
 
 // App is a compiled GOort HTTP application implementing http.Handler.
 type App struct {
-	handler http.Handler
-	ops     []OperationMeta
+	handler  http.Handler
+	ops      []OperationMeta
+	registry RegistrySnapshot
 }
 
 // New validates all route declarations, compiles immutable binding plans,
@@ -86,12 +90,17 @@ func New(opts Options, routes ...Route) (*App, error) {
 		}
 	}
 
+	globalCap := cmp.Or(opts.MaxGlobalConcurrency, DefaultGlobalConcurrency)
 	readCap := cmp.Or(opts.MaxConcurrency, opts.MaxReadConcurrency, defaultLimitsFor(InteractiveRead, "GET").MaxConcurrency)
 	writeCap := cmp.Or(opts.MaxConcurrency, opts.MaxWriteConcurrency, defaultLimitsFor(InteractiveWrite, "POST").MaxConcurrency)
-	global := runtime.NewLimiter(cmp.Or(opts.MaxGlobalConcurrency, DefaultGlobalConcurrency))
+	global := runtime.NewLimiter(globalCap)
 	profileLimiters := map[Profile]*runtime.Limiter{
 		InteractiveRead:  runtime.NewLimiter(readCap),
 		InteractiveWrite: runtime.NewLimiter(writeCap),
+	}
+	profileCaps := map[Profile]int{
+		InteractiveRead:  readCap,
+		InteractiveWrite: writeCap,
 	}
 
 	var observeFunc func(context.Context, runtime.RequestInfo) (context.Context, func(runtime.RequestResult))
@@ -102,6 +111,7 @@ func New(opts Options, routes ...Route) (*App, error) {
 	mux := http.NewServeMux()
 	seenIDs := make(map[string]struct{}, len(routes))
 	ops := make([]OperationMeta, 0, len(routes))
+	regOps := make([]RegistryOperation, 0, len(routes))
 
 	for _, r := range routes {
 		if !r.valid {
@@ -259,6 +269,15 @@ func New(opts Options, routes ...Route) (*App, error) {
 			return nil, fmt.Errorf("goort.New: route %q conflict: %w", r.id, err)
 		}
 
+		inJSON, err := schema.CanonicalJSON(inSchema)
+		if err != nil {
+			return nil, fmt.Errorf("goort.New: route %q marshal input schema: %w", r.id, err)
+		}
+		outJSON, err := schema.CanonicalJSON(outSchema)
+		if err != nil {
+			return nil, fmt.Errorf("goort.New: route %q marshal output schema: %w", r.id, err)
+		}
+
 		ops = append(ops, OperationMeta{
 			ID:            r.id,
 			Method:        r.method,
@@ -271,11 +290,53 @@ func New(opts Options, routes ...Route) (*App, error) {
 				Output: outSchema,
 			},
 		})
+		regOps = append(regOps, RegistryOperation{
+			ID:            r.id,
+			Method:        r.method,
+			RoutePattern:  r.path,
+			SuccessStatus: r.successStatus,
+			Access: RegistryAccess{
+				Level:      r.accessLevel,
+				Permission: r.permission,
+			},
+			Profile: string(profile),
+			EffectiveLimits: RegistryLimits{
+				DeadlineMs:            limits.Deadline.Milliseconds(),
+				MaxBodyBytes:          limits.MaxBodyBytes,
+				MaxResponseBytes:      limits.MaxResponseBytes,
+				MaxProfileConcurrency: profileCaps[profile],
+				MaxGlobalConcurrency:  globalCap,
+			},
+			ErrorSpecs:           slices.Clone(errSpecs),
+			SensitiveInputFields: collectSensitiveInputFields(inSchema),
+			InputSchemaJSON:      inJSON,
+			OutputSchemaJSON:     outJSON,
+		})
 	}
+
+	sortRegistryOperations(regOps)
+	trustedOrigins := slices.Clone(opts.TrustedOrigins)
+	slices.Sort(trustedOrigins)
 
 	return &App{
 		handler: runtime.WrapServeMuxErrorResponses(mux, unmatchedObserver(opts.Observer)),
 		ops:     ops,
+		registry: RegistrySnapshot{
+			AppID:             opts.AppID,
+			GlobalConcurrency: globalCap,
+			CSRF: RegistryCSRFContract{
+				Mechanism:      "net_http_cross_origin_protection",
+				TrustedOrigins: trustedOrigins,
+				BypassPatterns: nil,
+				Preconditions: []string{
+					"https_or_trusted_tls_termination",
+					"accurate_host_header_from_reverse_proxy",
+					"browser_sec_fetch_site_or_origin_header",
+				},
+				Scope: "goort_app_boundary_only",
+			},
+			Operations: regOps,
+		},
 	}, nil
 }
 
