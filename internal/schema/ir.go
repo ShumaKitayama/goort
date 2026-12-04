@@ -1,79 +1,94 @@
 package schema
 
+import jsonv2 "encoding/json/v2"
+
+// Source identifies where a field originates or is emitted.
+type Source string
+
 const (
-	SchemaVersion = "goort.graph/v1"
-	PolicyVersion = "goort.policy/v1"
+	SourcePath   Source = "path"
+	SourceQuery  Source = "query"
+	SourceHeader Source = "header"
+	SourceBody   Source = "body"
+	SourceOutput Source = "output"
 )
 
-// Graph is the normalized Application Graph IR shared by static analysis (AGC),
-// runtime reflect parity checks, OpenAPI 3.1 generation, and Contract Ratchet.
-type Graph struct {
-	SchemaVersion string      `json:"schemaVersion"`
-	PolicyVersion string      `json:"policyVersion"`
-	Operations    []Operation `json:"operations"`
+// WireFormat defines the canonical wire representation of a field.
+type WireFormat string
+
+const (
+	WireString          WireFormat = "string"
+	WireBool            WireFormat = "bool"
+	WireInt32           WireFormat = "int32"
+	WireInt64String     WireFormat = "int64_string"
+	WireInt64Text       WireFormat = "int64_text"
+	WireFloat64         WireFormat = "float64"
+	WireRFC3339         WireFormat = "rfc3339"
+	WireArray           WireFormat = "array"
+	WireObject          WireFormat = "object"
+	WireSensitiveString WireFormat = "sensitive_string"
+)
+
+// OutputOmission defines when an output field may be omitted from JSON.
+type OutputOmission string
+
+const (
+	OmitNever    OutputOmission = "never"
+	OmitOmitzero OutputOmission = "omitzero"
+)
+
+// PrivacyClass classifies field sensitivity.
+type PrivacyClass string
+
+const (
+	PrivacyNone      PrivacyClass = "none"
+	PrivacySensitive PrivacyClass = "sensitive"
+)
+
+// Constraints holds validated field constraints without float64 precision loss for integers.
+type Constraints struct {
+	MinInt   *int64   `json:"minInt,omitzero"`
+	MaxInt   *int64   `json:"maxInt,omitzero"`
+	MinFloat *float64 `json:"minFloat,omitzero"`
+	MaxFloat *float64 `json:"maxFloat,omitzero"`
+	MinLen   *int     `json:"minLen,omitzero"`
+	MaxLen   *int     `json:"maxLen,omitzero"`
+	UUID     bool     `json:"uuid,omitzero"`
+	Email    bool     `json:"email,omitzero"`
 }
 
-// Operation describes a single canonical GOort route and its wire/security/SRE contract.
-type Operation struct {
-	ID            string        `json:"id"`
-	Method        string        `json:"method"`
-	Path          string        `json:"path"`
-	SuccessStatus int           `json:"successStatus"`
-	Access        AccessSpec    `json:"access"`
-	Limits        LimitsSpec    `json:"limits"`
-	Input         InputSchema   `json:"input"`
-	Output        []FieldSchema `json:"output"`
-	Errors        []ErrorSpec   `json:"errors"`
-}
-
-// AccessSpec captures the statically declared authorization level and permission.
-type AccessSpec struct {
-	Level      string `json:"level"` // "public", "auth", "tenant"
-	Permission string `json:"permission,omitzero"`
-}
-
-// LimitsSpec captures the effective SRE profile limits for an operation.
-type LimitsSpec struct {
-	Profile        string `json:"profile"`
-	DeadlineMs     int64  `json:"deadlineMs"`
-	MaxBodyBytes   int64  `json:"maxBodyBytes"`
-	MaxRespBytes   int64  `json:"maxRespBytes"`
-	MaxConcurrency int    `json:"maxConcurrency"`
-}
-
-// InputSchema separates input fields by transport source.
-type InputSchema struct {
-	Path    []FieldSchema `json:"path"`
-	Query   []FieldSchema `json:"query"`
-	Headers []FieldSchema `json:"headers"`
-	Body    []FieldSchema `json:"body"`
-}
-
-// FieldSchema is the normalized wire representation of a struct field.
+// FieldSchema is the canonical IR for a single input or output field,
+// shared between runtime reflection and static go/types parity verification.
 type FieldSchema struct {
-	GoName        string          `json:"goName"`
-	WireName      string          `json:"wireName"`
-	Type          string          `json:"type"` // "string", "bool", "int32", "int64", "sensitive_string"
-	Nullable      bool            `json:"nullable"`
-	Optional      bool            `json:"optional"`
-	StringEncoded bool            `json:"stringEncoded"`
-	Sensitive     bool            `json:"sensitive"`
-	Rules         ValidationRules `json:"rules"`
+	Name                    string         `json:"name"`
+	Source                  Source         `json:"source"`
+	InputRequired           bool           `json:"inputRequired"`
+	InputNullable           bool           `json:"inputNullable"`
+	PresenceDistinguishable bool           `json:"presenceDistinguishable"`
+	OutputNullable          bool           `json:"outputNullable"`
+	OutputOmission          OutputOmission `json:"outputOmission"`
+	WireFormat              WireFormat     `json:"wireFormat"`
+	Constraints             Constraints    `json:"constraints"`
+	Privacy                 PrivacyClass   `json:"privacy"`
+	Children                []FieldSchema  `json:"children,omitzero"`
+	Element                 *FieldSchema   `json:"element,omitzero"`
 }
 
-// ValidationRules holds supported v0.1 goort validation constraints.
-type ValidationRules struct {
-	Required bool   `json:"required"`
-	UUID     bool   `json:"uuid"`
-	Email    bool   `json:"email"`
-	Min      *int64 `json:"min,omitzero"`
-	Max      *int64 `json:"max,omitzero"`
+// InputSchema groups normalized input fields by transport source.
+type InputSchema struct {
+	Path    []FieldSchema `json:"path,omitzero"`
+	Query   []FieldSchema `json:"query,omitzero"`
+	Headers []FieldSchema `json:"headers,omitzero"`
+	Body    []FieldSchema `json:"body,omitzero"`
 }
 
-// ErrorSpec represents a declared RFC 9457 Problem Details error contract.
-type ErrorSpec struct {
-	Code   string `json:"code"`
-	Status int    `json:"status"`
-	Type   string `json:"type"`
-	Title  string `json:"title"`
+// OperationSchema is the canonical contract IR for a single DTO pair (Input + Output).
+type OperationSchema struct {
+	Input  InputSchema   `json:"input"`
+	Output []FieldSchema `json:"output,omitzero"`
+}
+
+// CanonicalJSON serializes any schema IR value deterministically via encoding/json/v2.
+func CanonicalJSON(v any) ([]byte, error) {
+	return jsonv2.Marshal(v, jsonv2.Deterministic(true))
 }

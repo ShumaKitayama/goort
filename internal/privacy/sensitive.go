@@ -117,6 +117,11 @@ func IsEmpty[T ~string](s Sensitive[T]) bool {
 	return len(s.raw) == 0
 }
 
+// RuneLen returns the Unicode code point count of the wrapped string without exposing raw.
+func RuneLen[T ~string](s Sensitive[T]) int {
+	return utf8.RuneCountInString(string(s.raw))
+}
+
 // ValidateEmail checks syntactic email validity without returning or echoing the raw value.
 func ValidateEmail[T ~string](s Sensitive[T]) error {
 	v := string(s.raw)

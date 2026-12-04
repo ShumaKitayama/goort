@@ -1,168 +1,272 @@
 package schema
 
 import (
+	jsonv1 "encoding/json"
+	jsonv2 "encoding/json/v2"
+	"encoding"
 	"fmt"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/goort-dev/goort/internal/privacy"
 )
 
-var sensitiveStringType = reflect.TypeFor[privacy.Sensitive[string]]()
+var (
+	sensitiveStringType = reflect.TypeFor[privacy.Sensitive[string]]()
+	timeType            = reflect.TypeFor[time.Time]()
+	durationType        = reflect.TypeFor[time.Duration]()
 
-// BuildInputFromReflect extracts a normalized InputSchema from an input struct type.
-func BuildInputFromReflect(inputType reflect.Type) (InputSchema, error) {
-	var schema InputSchema
+	jsonMarshalerType     = reflect.TypeFor[jsonv1.Marshaler]()
+	jsonUnmarshalerType   = reflect.TypeFor[jsonv1.Unmarshaler]()
+	jsonV2MarshalerType   = reflect.TypeFor[jsonv2.MarshalerTo]()
+	jsonV2UnmarshalerType = reflect.TypeFor[jsonv2.UnmarshalerFrom]()
+	textMarshalerType     = reflect.TypeFor[encoding.TextMarshaler]()
+	textUnmarshalerType   = reflect.TypeFor[encoding.TextUnmarshaler]()
+	isZeroType            = reflect.TypeFor[interface{ IsZero() bool }]()
+)
+
+// BuildInputSchema extracts normalized InputSchema from an input struct type via reflect.
+func BuildInputSchema(inputType reflect.Type) (InputSchema, error) {
+	var res InputSchema
 	if inputType == nil {
-		return schema, nil
-	}
-	if inputType.Kind() == reflect.Pointer {
-		inputType = inputType.Elem()
+		return res, fmt.Errorf("input type cannot be nil")
 	}
 	if inputType.Kind() != reflect.Struct {
-		return schema, fmt.Errorf("input type must be a struct, got %s", inputType.Kind())
+		return res, fmt.Errorf("input type must be a struct, got %s", inputType.Kind())
 	}
 
 	for i := range inputType.NumField() {
 		sec := inputType.Field(i)
+		if !sec.IsExported() {
+			return res, fmt.Errorf("unexported input section %q is not allowed", sec.Name)
+		}
 		if sec.Anonymous {
-			return schema, fmt.Errorf("anonymous embedded section %s is not supported", sec.Name)
+			return res, fmt.Errorf("anonymous embedded input section %q is not supported", sec.Name)
 		}
 		if sec.Type.Kind() != reflect.Struct {
-			return schema, fmt.Errorf("input section %s must be a struct, got %s", sec.Name, sec.Type.Kind())
+			return res, fmt.Errorf("input section %s must be a struct, got %s", sec.Name, sec.Type.Kind())
 		}
+		visiting := map[reflect.Type]bool{sec.Type: true}
 		switch sec.Name {
 		case "Path":
-			fields, err := extractSectionFields("path", sec.Type)
+			fields, err := extractStructFields(SourcePath, sec.Type, visiting)
 			if err != nil {
-				return schema, err
+				return res, err
 			}
-			schema.Path = fields
+			res.Path = fields
 		case "Query":
-			fields, err := extractSectionFields("query", sec.Type)
+			fields, err := extractStructFields(SourceQuery, sec.Type, visiting)
 			if err != nil {
-				return schema, err
+				return res, err
 			}
-			schema.Query = fields
+			res.Query = fields
 		case "Headers":
-			fields, err := extractSectionFields("header", sec.Type)
+			fields, err := extractStructFields(SourceHeader, sec.Type, visiting)
 			if err != nil {
-				return schema, err
+				return res, err
 			}
-			schema.Headers = fields
+			res.Headers = fields
 		case "Body":
-			fields, err := extractSectionFields("body", sec.Type)
+			fields, err := extractStructFields(SourceBody, sec.Type, visiting)
 			if err != nil {
-				return schema, err
+				return res, err
 			}
-			schema.Body = fields
+			res.Body = fields
 		default:
-			return schema, fmt.Errorf("unsupported input section %q (allowed: Path, Query, Headers, Body)", sec.Name)
+			return res, fmt.Errorf("unsupported input section %q (allowed: Path, Query, Headers, Body)", sec.Name)
 		}
 	}
-	return schema, nil
+	return res, nil
 }
 
-// BuildOutputFromReflect extracts normalized output FieldSchemas from an output struct type.
-func BuildOutputFromReflect(outputType reflect.Type) ([]FieldSchema, error) {
+// BuildOutputSchema extracts normalized output FieldSchemas from an output struct type via reflect.
+func BuildOutputSchema(outputType reflect.Type) ([]FieldSchema, error) {
 	if outputType == nil {
-		return nil, nil
-	}
-	if outputType.Kind() == reflect.Pointer {
-		outputType = outputType.Elem()
+		return nil, fmt.Errorf("output type cannot be nil")
 	}
 	if outputType.Kind() != reflect.Struct {
 		return nil, fmt.Errorf("output type must be a struct, got %s", outputType.Kind())
 	}
-	return extractSectionFields("output", outputType)
+	visiting := map[reflect.Type]bool{outputType: true}
+	return extractStructFields(SourceOutput, outputType, visiting)
 }
 
-func extractSectionFields(location string, st reflect.Type) ([]FieldSchema, error) {
+func extractStructFields(src Source, st reflect.Type, visiting map[reflect.Type]bool) ([]FieldSchema, error) {
 	fields := make([]FieldSchema, 0, st.NumField())
+	seenNames := make(map[string]struct{}, st.NumField())
+
 	for i := range st.NumField() {
 		sf := st.Field(i)
+		if sf.Anonymous {
+			return nil, fmt.Errorf("%s.%s: anonymous embedded structs are not supported", src, sf.Name)
+		}
 		if !sf.IsExported() {
 			continue
 		}
-		if sf.Anonymous {
-			return nil, fmt.Errorf("anonymous embedded field %s.%s is not supported", location, sf.Name)
-		}
-		rules, err := ParseGoortTag(sf.Tag.Get("goort"))
-		if err != nil {
-			return nil, fmt.Errorf("%s.%s: %w", location, sf.Name, err)
-		}
-
-		wireType, nullable, isSensitive, err := classifyReflectType(sf.Type)
-		if err != nil {
-			return nil, fmt.Errorf("%s.%s: %w", location, sf.Name, err)
-		}
 
 		var wireName string
-		var stringEncoded bool
-		var optional bool
-		switch location {
-		case "path", "query", "header":
-			wireName = sf.Tag.Get(location)
+		var stringTag, omitzero bool
+		switch src {
+		case SourcePath, SourceQuery, SourceHeader:
+			wireName = sf.Tag.Get(string(src))
 			if wireName == "" {
-				return nil, fmt.Errorf("%s.%s missing %s struct tag", location, sf.Name, location)
+				return nil, fmt.Errorf("%s.%s: missing %s struct tag", src, sf.Name, src)
 			}
-			optional = !rules.Required
-		case "body", "output":
+		case SourceBody, SourceOutput:
 			var skip bool
-			wireName, stringEncoded, optional, skip = ParseJSONTag(sf.Tag.Get("json"), sf.Name)
+			var err error
+			wireName, stringTag, omitzero, skip, err = ParseJSONTag(sf.Tag.Get("json"), sf.Name)
+			if err != nil {
+				return nil, fmt.Errorf("%s.%s: %w", src, sf.Name, err)
+			}
 			if skip {
 				continue
 			}
-			if !rules.Required && nullable {
-				optional = true
-			}
-			if location == "output" && !optional {
-				// Output non-omitzero fields are always present in JSON responses.
-				optional = false
-			}
 		}
 
-		fs := FieldSchema{
-			GoName:        sf.Name,
-			WireName:      wireName,
-			Type:          wireType,
-			Nullable:      nullable,
-			Optional:      optional,
-			StringEncoded: stringEncoded,
-			Sensitive:     isSensitive,
-			Rules:         rules,
+		dedupKey := wireName
+		if src == SourceHeader {
+			dedupKey = strings.ToLower(wireName)
 		}
-		if err := ValidateFieldContract(location, fs); err != nil {
-			return nil, err
+		if _, dup := seenNames[dedupKey]; dup {
+			return nil, fmt.Errorf("%s: duplicate wire field name %q", src, wireName)
+		}
+		seenNames[dedupKey] = struct{}{}
+
+		fs, err := buildFieldSchema(src, wireName, sf.Type, sf.Tag.Get("goort"), stringTag, omitzero, visiting)
+		if err != nil {
+			return nil, fmt.Errorf("%s.%s: %w", src, sf.Name, err)
 		}
 		fields = append(fields, fs)
 	}
 	return fields, nil
 }
 
-func classifyReflectType(t reflect.Type) (wireType string, nullable bool, isSensitive bool, err error) {
-	if t == sensitiveStringType {
-		return "sensitive_string", false, true, nil
-	}
+func buildFieldSchema(src Source, wireName string, t reflect.Type, goortTag string, stringTag, omitzero bool, visiting map[reflect.Type]bool) (FieldSchema, error) {
+	var nullable bool
+	baseType := t
 	if t.Kind() == reflect.Pointer {
-		elem := t.Elem()
-		if elem.Kind() == reflect.String && elem != sensitiveStringType {
-			return "string", true, false, nil
+		if src == SourcePath || src == SourceQuery || src == SourceHeader {
+			// Single pointers in query/header/path are allowed? §10.3: Path/Query/Header do not support multi-pointer;
+			// §8.4: Path/Query/Header have no JSON null concept; allow *T or reject? Wait: §8.4 says Path/Query/Header
+			// do not bring JSON null concept. Let's support *T in Body/Output and reject pointers in Path (required),
+			// while allowing *T in Query/Header if needed or keeping *T in Body/Output. Let's allow *T in Body/Output/Query/Header
+			// with InputNullable=false for Path/Query/Header and true for Body.
 		}
-		return "", false, false, fmt.Errorf("unsupported pointer type *%s", elem.String())
+		elem := t.Elem()
+		if elem.Kind() == reflect.Pointer {
+			return FieldSchema{}, fmt.Errorf("multi-level pointer %s is not supported", t.String())
+		}
+		nullable = true
+		baseType = elem
 	}
-	switch t.Kind() {
-	case reflect.String:
-		return "string", false, false, nil
-	case reflect.Bool:
-		return "bool", false, false, nil
-	case reflect.Int32:
-		return "int32", false, false, nil
-	case reflect.Int64:
-		return "int64", false, false, nil
-	case reflect.Int, reflect.Uint, reflect.Map, reflect.Interface:
-		return "", false, false, fmt.Errorf("unsupported type %s (v0.1 rejects int/uint/map/any)", strings.ToLower(t.Kind().String()))
+
+	if err := checkCustomInterfaces(baseType); err != nil {
+		return FieldSchema{}, err
+	}
+
+	var wf WireFormat
+	var priv PrivacyClass = PrivacyNone
+	var children []FieldSchema
+	var elemSchema *FieldSchema
+
+	switch {
+	case baseType == sensitiveStringType:
+		wf = WireSensitiveString
+		priv = PrivacySensitive
+		if nullable {
+			return FieldSchema{}, fmt.Errorf("pointer to Sensitive[string] is not supported")
+		}
+	case baseType == timeType:
+		wf = WireRFC3339
+	case baseType == durationType:
+		return FieldSchema{}, fmt.Errorf("time.Duration is not supported")
+	case baseType.Kind() == reflect.String:
+		wf = WireString
+	case baseType.Kind() == reflect.Bool:
+		wf = WireBool
+	case baseType.Kind() == reflect.Int32:
+		wf = WireInt32
+	case baseType.Kind() == reflect.Int64:
+		if src == SourceBody || src == SourceOutput {
+			wf = WireInt64String
+		} else {
+			wf = WireInt64Text
+		}
+	case baseType.Kind() == reflect.Float64:
+		wf = WireFloat64
+	case baseType.Kind() == reflect.Slice:
+		if baseType.Elem().Kind() == reflect.Uint8 {
+			return FieldSchema{}, fmt.Errorf("[]byte is not supported in P0a")
+		}
+		wf = WireArray
+		es, err := buildFieldSchema(src, "", baseType.Elem(), "", false, false, visiting)
+		if err != nil {
+			return FieldSchema{}, fmt.Errorf("slice element: %w", err)
+		}
+		elemSchema = &es
+	case baseType.Kind() == reflect.Struct:
+		if visiting[baseType] {
+			return FieldSchema{}, fmt.Errorf("recursive/cyclic DTO type %s is not supported", baseType.String())
+		}
+		visiting[baseType] = true
+		defer delete(visiting, baseType)
+		wf = WireObject
+		ch, err := extractStructFields(src, baseType, visiting)
+		if err != nil {
+			return FieldSchema{}, err
+		}
+		children = ch
 	default:
-		return "", false, false, fmt.Errorf("unsupported type %s", t.String())
+		return FieldSchema{}, fmt.Errorf("unsupported type %s", t.String())
 	}
+
+	required, constraints, err := ParseGoortTag(goortTag, wf)
+	if err != nil {
+		return FieldSchema{}, err
+	}
+
+	omission := OmitNever
+	if omitzero {
+		omission = OmitOmitzero
+	}
+
+	fs := FieldSchema{
+		Name:                    wireName,
+		Source:                  src,
+		InputRequired:           src != SourceOutput && required,
+		InputNullable:           src == SourceBody && nullable,
+		PresenceDistinguishable: false,
+		OutputNullable:          src == SourceOutput && nullable,
+		OutputOmission:          omission,
+		WireFormat:              wf,
+		Constraints:             constraints,
+		Privacy:                 priv,
+		Children:                children,
+		Element:                 elemSchema,
+	}
+
+	if err := ValidateFieldRules(src, fs, stringTag); err != nil {
+		return FieldSchema{}, err
+	}
+	return fs, nil
+}
+
+func checkCustomInterfaces(t reflect.Type) error {
+	if t == sensitiveStringType || t == timeType {
+		return nil
+	}
+	ptr := reflect.PointerTo(t)
+	for _, iface := range []reflect.Type{
+		jsonMarshalerType, jsonUnmarshalerType,
+		jsonV2MarshalerType, jsonV2UnmarshalerType,
+		textMarshalerType, textUnmarshalerType,
+		isZeroType,
+	} {
+		if t.Implements(iface) || ptr.Implements(iface) {
+			return fmt.Errorf("custom marshaling/IsZero type %s (%s) is not supported", t.String(), iface.Name())
+		}
+	}
+	return nil
 }

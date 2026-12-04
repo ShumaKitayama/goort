@@ -2,54 +2,131 @@ package schema
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
 
-// ParseGoortTag parses the `goort:"..."` validation tag into ValidationRules.
-func ParseGoortTag(tag string) (ValidationRules, error) {
-	var rules ValidationRules
+// ParseGoortTag parses and validates `goort:"..."` constraints for a given WireFormat.
+func ParseGoortTag(tag string, wf WireFormat) (required bool, c Constraints, err error) {
 	if strings.TrimSpace(tag) == "" {
-		return rules, nil
+		return false, c, nil
 	}
-	for _, part := range strings.Split(tag, ",") {
+	seen := make(map[string]struct{})
+	for part := range strings.SplitSeq(tag, ",") {
 		part = strings.TrimSpace(part)
 		if part == "" {
-			continue
+			return false, c, fmt.Errorf("empty rule in goort tag %q", tag)
 		}
+		key := part
+		if k, _, hasEq := strings.Cut(part, "="); hasEq {
+			key = k
+		}
+		if _, dup := seen[key]; dup {
+			return false, c, fmt.Errorf("duplicate goort rule %q", key)
+		}
+		seen[key] = struct{}{}
+
 		switch {
 		case part == "required":
-			rules.Required = true
+			required = true
 		case part == "uuid":
-			rules.UUID = true
+			if wf != WireString && wf != WireSensitiveString {
+				return false, c, fmt.Errorf("uuid rule requires string type (got %s)", wf)
+			}
+			c.UUID = true
 		case part == "email":
-			rules.Email = true
+			if wf != WireString && wf != WireSensitiveString {
+				return false, c, fmt.Errorf("email rule requires string type (got %s)", wf)
+			}
+			c.Email = true
 		case strings.HasPrefix(part, "min="):
-			val, err := strconv.ParseInt(strings.TrimPrefix(part, "min="), 10, 64)
-			if err != nil {
-				return rules, fmt.Errorf("invalid min rule %q: %w", part, err)
+			valStr := strings.TrimPrefix(part, "min=")
+			if err := parseMinMax(&c, wf, valStr, true); err != nil {
+				return false, c, err
 			}
-			rules.Min = &val
 		case strings.HasPrefix(part, "max="):
-			val, err := strconv.ParseInt(strings.TrimPrefix(part, "max="), 10, 64)
-			if err != nil {
-				return rules, fmt.Errorf("invalid max rule %q: %w", part, err)
+			valStr := strings.TrimPrefix(part, "max=")
+			if err := parseMinMax(&c, wf, valStr, false); err != nil {
+				return false, c, err
 			}
-			rules.Max = &val
+		case strings.HasPrefix(part, "minLen="):
+			if wf != WireString && wf != WireSensitiveString {
+				return false, c, fmt.Errorf("minLen rule requires string type (got %s)", wf)
+			}
+			n, err := strconv.Atoi(strings.TrimPrefix(part, "minLen="))
+			if err != nil || n < 0 {
+				return false, c, fmt.Errorf("invalid minLen rule %q", part)
+			}
+			c.MinLen = new(n)
+		case strings.HasPrefix(part, "maxLen="):
+			if wf != WireString && wf != WireSensitiveString {
+				return false, c, fmt.Errorf("maxLen rule requires string type (got %s)", wf)
+			}
+			n, err := strconv.Atoi(strings.TrimPrefix(part, "maxLen="))
+			if err != nil || n < 0 {
+				return false, c, fmt.Errorf("invalid maxLen rule %q", part)
+			}
+			c.MaxLen = new(n)
 		default:
-			return rules, fmt.Errorf("unsupported goort tag rule %q", part)
+			return false, c, fmt.Errorf("unsupported goort tag rule %q", part)
 		}
 	}
-	return rules, nil
+
+	if c.UUID && c.Email {
+		return false, c, fmt.Errorf("uuid and email rules cannot be combined")
+	}
+	if c.MinInt != nil && c.MaxInt != nil && *c.MinInt > *c.MaxInt {
+		return false, c, fmt.Errorf("min (%d) exceeds max (%d)", *c.MinInt, *c.MaxInt)
+	}
+	if c.MinFloat != nil && c.MaxFloat != nil && *c.MinFloat > *c.MaxFloat {
+		return false, c, fmt.Errorf("min (%v) exceeds max (%v)", *c.MinFloat, *c.MaxFloat)
+	}
+	if c.MinLen != nil && c.MaxLen != nil && *c.MinLen > *c.MaxLen {
+		return false, c, fmt.Errorf("minLen (%d) exceeds maxLen (%d)", *c.MinLen, *c.MaxLen)
+	}
+	return required, c, nil
 }
 
-// ParseJSONTag parses a `json:"name,opts..."` tag.
-func ParseJSONTag(tag string, fallback string) (wireName string, stringEncoded bool, omitzero bool, skip bool) {
+func parseMinMax(c *Constraints, wf WireFormat, valStr string, isMin bool) error {
+	switch wf {
+	case WireInt32, WireInt64String, WireInt64Text:
+		v, err := strconv.ParseInt(valStr, 10, 64)
+		if err != nil {
+			return fmt.Errorf("invalid integer bound %q: %w", valStr, err)
+		}
+		if wf == WireInt32 && (v < math.MinInt32 || v > math.MaxInt32) {
+			return fmt.Errorf("int32 bound %d out of range", v)
+		}
+		if isMin {
+			c.MinInt = new(v)
+		} else {
+			c.MaxInt = new(v)
+		}
+		return nil
+	case WireFloat64:
+		v, err := strconv.ParseFloat(valStr, 64)
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+			return fmt.Errorf("invalid finite float64 bound %q", valStr)
+		}
+		if isMin {
+			c.MinFloat = new(v)
+		} else {
+			c.MaxFloat = new(v)
+		}
+		return nil
+	default:
+		return fmt.Errorf("min/max rule requires numeric type (got %s)", wf)
+	}
+}
+
+// ParseJSONTag parses a `json:"name,opts..."` tag, rejecting unsupported options such as omitempty.
+func ParseJSONTag(tag string, fallback string) (wireName string, stringTag bool, omitzero bool, skip bool, err error) {
 	if tag == "-" {
-		return "", false, false, true
+		return "", false, false, true, nil
 	}
 	if tag == "" {
-		return fallback, false, false, false
+		return fallback, false, false, false, nil
 	}
 	parts := strings.Split(tag, ",")
 	wireName = parts[0]
@@ -59,32 +136,44 @@ func ParseJSONTag(tag string, fallback string) (wireName string, stringEncoded b
 	for _, opt := range parts[1:] {
 		switch opt {
 		case "string":
-			stringEncoded = true
+			stringTag = true
 		case "omitzero":
 			omitzero = true
+		case "omitempty":
+			return "", false, false, false, fmt.Errorf("json omitempty is not supported in P0a; use omitzero")
+		default:
+			return "", false, false, false, fmt.Errorf("unsupported json tag option %q", opt)
 		}
 	}
-	return wireName, stringEncoded, omitzero, false
+	return wireName, stringTag, omitzero, false, nil
 }
 
-// ValidateFieldContract enforces common wire schema rules shared by AGC and runtime reflect.
-func ValidateFieldContract(location string, f FieldSchema) error {
-	switch f.Type {
-	case "string", "bool", "int32", "int64", "sensitive_string":
-	default:
-		return fmt.Errorf("unsupported wire type %q for field %s.%s", f.Type, location, f.GoName)
+// ValidateFieldRules enforces cross-field and source-specific schema rules.
+func ValidateFieldRules(src Source, f FieldSchema, stringTag bool) error {
+	if src == SourcePath || src == SourceQuery || src == SourceHeader {
+		switch f.WireFormat {
+		case WireArray, WireObject:
+			return fmt.Errorf("%s.%s: %s is not supported in %s", src, f.Name, f.WireFormat, src)
+		case WireSensitiveString:
+			return fmt.Errorf("%s.%s: Sensitive is only allowed in body", src, f.Name)
+		}
 	}
-	if f.Type == "int64" && !f.StringEncoded {
-		return fmt.Errorf("int64 field %s.%s must declare json:\",string\" wire encoding", location, f.GoName)
+	if src == SourceOutput && f.Privacy == PrivacySensitive {
+		return fmt.Errorf("output.%s: Sensitive is forbidden in response output", f.Name)
 	}
-	if f.Sensitive && location == "output" {
-		return fmt.Errorf("Sensitive field %s is forbidden in response output", f.GoName)
+	if f.WireFormat == WireInt64String && !stringTag {
+		return fmt.Errorf("%s.%s: int64 in %s must declare json:\",string\"", src, f.Name, src)
 	}
-	if f.Sensitive && location != "body" {
-		return fmt.Errorf("Sensitive field %s is only allowed in request body (got %s)", f.GoName, location)
+	if stringTag && f.WireFormat != WireInt64String {
+		return fmt.Errorf("%s.%s: json:\",string\" is only supported on int64 in P0a", src, f.Name)
 	}
-	if (f.Rules.Min != nil || f.Rules.Max != nil) && f.Type != "int32" && f.Type != "int64" {
-		return fmt.Errorf("min/max rules on %s.%s require integer type (got %s)", location, f.GoName, f.Type)
+	if f.Element != nil {
+		if f.Element.WireFormat == WireInt64String || f.Element.WireFormat == WireInt64Text {
+			return fmt.Errorf("%s.%s: int64 slice elements cannot guarantee json:\",string\" wire format in P0a", src, f.Name)
+		}
+		if src == SourceOutput && f.Element.Privacy == PrivacySensitive {
+			return fmt.Errorf("output.%s: Sensitive is forbidden in response output", f.Name)
+		}
 	}
 	return nil
 }
