@@ -1,0 +1,237 @@
+=== GOort v0.1-P0a Independent Verification ===
+Timestamp: 2026-12-04T18:59:38Z
+Git HEAD: 881feadd605731661fb387b913a4dc008b6f3df2
+Git Status:
+?? docs/evidence/
+OS/Arch: Darwin M1MacBook-Air.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:46:57 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8103 arm64
+CPU: Apple M1
+Go Version: go version go1.27.4 darwin/arm64
+Go Env: GOOS=darwin GOARCH=arm64 GOVERSION=go1.27.4 GOTOOLCHAIN=auto
+
+=== 1. Runtime Module Dependency Check (Zero External Deps) ===
+github.com/goort-dev/goort
+
+=== 2. Root Module Build & Vet (GOWORK=off) ===
+
+=== 3. Root Module Tests with Race Detector (GOWORK=off) ===
+=== RUN   TestGroupC_JSONStrictness
+=== RUN   TestGroupC_JSONStrictness/duplicate_key
+=== RUN   TestGroupC_JSONStrictness/invalid_utf8
+=== RUN   TestGroupC_JSONStrictness/unknown_field
+=== RUN   TestGroupC_JSONStrictness/case_mismatch
+=== RUN   TestGroupC_JSONStrictness/multiple_values
+=== RUN   TestGroupC_JSONStrictness/trailing_garbage
+=== RUN   TestGroupC_JSONStrictness/type_mismatch
+=== RUN   TestGroupC_JSONStrictness/non_pointer_null
+=== RUN   TestGroupC_JSONStrictness/missing_required
+=== RUN   TestGroupC_JSONStrictness/int64_numeric_literal
+=== RUN   TestGroupC_JSONStrictness/int64_overflow
+=== RUN   TestGroupC_JSONStrictness/int64_precision_values
+=== RUN   TestGroupC_JSONStrictness/zero_value_presence_and_nested_array_null
+=== RUN   TestGroupC_JSONStrictness/output_rejects_NaN_Inf
+--- PASS: TestGroupC_JSONStrictness (0.01s)
+    --- PASS: TestGroupC_JSONStrictness/duplicate_key (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/invalid_utf8 (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/unknown_field (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/case_mismatch (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/multiple_values (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/trailing_garbage (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/type_mismatch (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/non_pointer_null (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/missing_required (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/int64_numeric_literal (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/int64_overflow (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/int64_precision_values (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/zero_value_presence_and_nested_array_null (0.00s)
+    --- PASS: TestGroupC_JSONStrictness/output_rejects_NaN_Inf (0.00s)
+=== RUN   TestGroupD_InputIsolation
+=== RUN   TestGroupD_InputIsolation/body_cannot_override_path_or_header
+=== RUN   TestGroupD_InputIsolation/multi_value_query_and_header_rejected
+=== RUN   TestGroupD_InputIsolation/no_body_route_rejects_body_and_get_body_decl_rejected
+=== RUN   TestGroupD_InputIsolation/content_type_415
+--- PASS: TestGroupD_InputIsolation (0.00s)
+    --- PASS: TestGroupD_InputIsolation/body_cannot_override_path_or_header (0.00s)
+    --- PASS: TestGroupD_InputIsolation/multi_value_query_and_header_rejected (0.00s)
+    --- PASS: TestGroupD_InputIsolation/no_body_route_rejects_body_and_get_body_decl_rejected (0.00s)
+    --- PASS: TestGroupD_InputIsolation/content_type_415 (0.00s)
+=== RUN   TestGroupE_AuthorizationAndContextTrust
+=== RUN   TestGroupE_AuthorizationAndContextTrust/unauthenticated
+=== RUN   TestGroupE_AuthorizationAndContextTrust/provider_error_fail_closed
+=== RUN   TestGroupE_AuthorizationAndContextTrust/insufficient_permission
+=== RUN   TestGroupE_AuthorizationAndContextTrust/wrong_tenant
+=== RUN   TestGroupE_AuthorizationAndContextTrust/zero_value_contexts_invalid
+=== RUN   TestGroupE_AuthorizationAndContextTrust/missing_provider_rejected_at_startup
+--- PASS: TestGroupE_AuthorizationAndContextTrust (0.00s)
+    --- PASS: TestGroupE_AuthorizationAndContextTrust/unauthenticated (0.00s)
+    --- PASS: TestGroupE_AuthorizationAndContextTrust/provider_error_fail_closed (0.00s)
+    --- PASS: TestGroupE_AuthorizationAndContextTrust/insufficient_permission (0.00s)
+    --- PASS: TestGroupE_AuthorizationAndContextTrust/wrong_tenant (0.00s)
+    --- PASS: TestGroupE_AuthorizationAndContextTrust/zero_value_contexts_invalid (0.00s)
+    --- PASS: TestGroupE_AuthorizationAndContextTrust/missing_provider_rejected_at_startup (0.00s)
+=== RUN   TestGroupF_PrivacyAndErrors
+    regression_test.go:517: KNOWN_LIMITATION_OBSERVED fmt %v unexported Sensitive: leaked=true ({alice {sentinel.secret.999@example.test} [REDACTED]})
+--- PASS: TestGroupF_PrivacyAndErrors (0.00s)
+=== RUN   TestGroupG_SREAndHTTP
+=== RUN   TestGroupG_SREAndHTTP/503_and_permit_release
+=== RUN   TestGroupG_SREAndHTTP/413_chunked_unknown_content_length
+=== RUN   TestGroupG_SREAndHTTP/cooperative_cancellation_synctest
+=== RUN   TestGroupG_SREAndHTTP/HEAD_204_404_405_Allow_mount
+--- PASS: TestGroupG_SREAndHTTP (0.00s)
+    --- PASS: TestGroupG_SREAndHTTP/503_and_permit_release (0.00s)
+    --- PASS: TestGroupG_SREAndHTTP/413_chunked_unknown_content_length (0.00s)
+    --- PASS: TestGroupG_SREAndHTTP/cooperative_cancellation_synctest (0.00s)
+    --- PASS: TestGroupG_SREAndHTTP/HEAD_204_404_405_Allow_mount (0.00s)
+=== RUN   TestGroupH_ConcurrencyAndRace
+--- PASS: TestGroupH_ConcurrencyAndRace (0.00s)
+PASS
+ok  	github.com/goort-dev/goort	(cached)
+?   	github.com/goort-dev/goort/internal/binding	[no test files]
+=== RUN   TestSensitiveNoPublicEscapeHatches
+--- PASS: TestSensitiveNoPublicEscapeHatches (0.00s)
+=== RUN   TestSensitiveMaskingAndSerialization
+--- PASS: TestSensitiveMaskingAndSerialization (0.00s)
+PASS
+ok  	github.com/goort-dev/goort/internal/privacy	(cached)
+?   	github.com/goort-dev/goort/internal/runtime	[no test files]
+=== RUN   TestBuildInputSchema_SupportedTypes
+--- PASS: TestBuildInputSchema_SupportedTypes (0.00s)
+=== RUN   TestBuildSchema_Rejections
+=== RUN   TestBuildSchema_Rejections/int
+=== RUN   TestBuildSchema_Rejections/uint
+=== RUN   TestBuildSchema_Rejections/float32
+=== RUN   TestBuildSchema_Rejections/complex64
+=== RUN   TestBuildSchema_Rejections/uintptr
+=== RUN   TestBuildSchema_Rejections/any
+=== RUN   TestBuildSchema_Rejections/map
+=== RUN   TestBuildSchema_Rejections/chan
+=== RUN   TestBuildSchema_Rejections/func
+=== RUN   TestBuildSchema_Rejections/fixed_array
+=== RUN   TestBuildSchema_Rejections/duration
+=== RUN   TestBuildSchema_Rejections/bytes
+=== RUN   TestBuildSchema_Rejections/multi_ptr
+=== RUN   TestBuildSchema_Rejections/cyclic
+=== RUN   TestBuildSchema_Rejections/embedded
+=== RUN   TestBuildSchema_Rejections/custom_json
+=== RUN   TestBuildSchema_Rejections/custom_iszero
+=== RUN   TestBuildSchema_Rejections/int64_without_string_tag
+=== RUN   TestBuildSchema_Rejections/int64_slice
+=== RUN   TestBuildSchema_Rejections/omitempty_tag
+=== RUN   TestBuildSchema_Rejections/bad_section
+=== RUN   TestBuildSchema_Rejections/min_gt_max
+=== RUN   TestBuildSchema_Rejections/dup_header_case
+=== RUN   TestBuildSchema_Rejections/sensitive_in_output
+--- PASS: TestBuildSchema_Rejections (0.00s)
+    --- PASS: TestBuildSchema_Rejections/int (0.00s)
+    --- PASS: TestBuildSchema_Rejections/uint (0.00s)
+    --- PASS: TestBuildSchema_Rejections/float32 (0.00s)
+    --- PASS: TestBuildSchema_Rejections/complex64 (0.00s)
+    --- PASS: TestBuildSchema_Rejections/uintptr (0.00s)
+    --- PASS: TestBuildSchema_Rejections/any (0.00s)
+    --- PASS: TestBuildSchema_Rejections/map (0.00s)
+    --- PASS: TestBuildSchema_Rejections/chan (0.00s)
+    --- PASS: TestBuildSchema_Rejections/func (0.00s)
+    --- PASS: TestBuildSchema_Rejections/fixed_array (0.00s)
+    --- PASS: TestBuildSchema_Rejections/duration (0.00s)
+    --- PASS: TestBuildSchema_Rejections/bytes (0.00s)
+    --- PASS: TestBuildSchema_Rejections/multi_ptr (0.00s)
+    --- PASS: TestBuildSchema_Rejections/cyclic (0.00s)
+    --- PASS: TestBuildSchema_Rejections/embedded (0.00s)
+    --- PASS: TestBuildSchema_Rejections/custom_json (0.00s)
+    --- PASS: TestBuildSchema_Rejections/custom_iszero (0.00s)
+    --- PASS: TestBuildSchema_Rejections/int64_without_string_tag (0.00s)
+    --- PASS: TestBuildSchema_Rejections/int64_slice (0.00s)
+    --- PASS: TestBuildSchema_Rejections/omitempty_tag (0.00s)
+    --- PASS: TestBuildSchema_Rejections/bad_section (0.00s)
+    --- PASS: TestBuildSchema_Rejections/min_gt_max (0.00s)
+    --- PASS: TestBuildSchema_Rejections/dup_header_case (0.00s)
+    --- PASS: TestBuildSchema_Rejections/sensitive_in_output (0.00s)
+=== RUN   TestValidatePathAndOperationID
+--- PASS: TestValidatePathAndOperationID (0.00s)
+PASS
+ok  	github.com/goort-dev/goort/internal/schema	(cached)
+
+=== 4. Tools Module Build, Vet & Schema Parity Tests (GOWORK=off) ===
+=== RUN   TestSchemaParity_ByteExactMatch
+--- PASS: TestSchemaParity_ByteExactMatch (3.82s)
+=== RUN   TestSchemaParity_RejectionAgreement
+=== RUN   TestSchemaParity_RejectionAgreement/RejectInt
+=== RUN   TestSchemaParity_RejectionAgreement/RejectUint
+=== RUN   TestSchemaParity_RejectionAgreement/RejectFloat32
+=== RUN   TestSchemaParity_RejectionAgreement/RejectAny
+=== RUN   TestSchemaParity_RejectionAgreement/RejectMap
+=== RUN   TestSchemaParity_RejectionAgreement/RejectArray
+=== RUN   TestSchemaParity_RejectionAgreement/RejectDuration
+=== RUN   TestSchemaParity_RejectionAgreement/RejectBytes
+=== RUN   TestSchemaParity_RejectionAgreement/RejectMultiPtr
+=== RUN   TestSchemaParity_RejectionAgreement/RejectCyclic
+=== RUN   TestSchemaParity_RejectionAgreement/RejectEmbedded
+=== RUN   TestSchemaParity_RejectionAgreement/RejectCustomMarshaler
+=== RUN   TestSchemaParity_RejectionAgreement/RejectCustomIsZero
+=== RUN   TestSchemaParity_RejectionAgreement/RejectInt64NoString
+=== RUN   TestSchemaParity_RejectionAgreement/RejectInt64Slice
+=== RUN   TestSchemaParity_RejectionAgreement/RejectOmitempty
+=== RUN   TestSchemaParity_RejectionAgreement/RejectMinGtMax
+=== RUN   TestSchemaParity_RejectionAgreement/RejectDupField
+=== RUN   TestSchemaParity_RejectionAgreement/RejectDupHeader
+=== RUN   TestSchemaParity_RejectionAgreement/RejectBadTag
+=== RUN   TestSchemaParity_RejectionAgreement/RejectSensitiveOutput
+--- PASS: TestSchemaParity_RejectionAgreement (3.58s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectInt (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectUint (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectFloat32 (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectAny (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectMap (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectArray (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectDuration (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectBytes (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectMultiPtr (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectCyclic (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectEmbedded (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectCustomMarshaler (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectCustomIsZero (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectInt64NoString (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectInt64Slice (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectOmitempty (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectMinGtMax (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectDupField (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectDupHeader (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectBadTag (0.00s)
+    --- PASS: TestSchemaParity_RejectionAgreement/RejectSensitiveOutput (0.00s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/schemaparity	8.953s
+
+=== 5. Performance Benchmarks (10 iterations, GOWORK=off) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/goort-dev/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  336607	      3978 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  323846	      3345 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  373815	      3317 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  358795	      3318 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  365931	      3458 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  364260	      3341 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  363325	      3288 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  356577	      3370 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  359116	      3327 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkHealth-8        	  341312	      3360 ns/op	    6937 B/op	      31 allocs/op
+BenchmarkCreateOrder-8   	  138306	      8619 ns/op	    9610 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	  134848	      8531 ns/op	    9612 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	  140696	      8675 ns/op	    9611 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	  135063	      9793 ns/op	    9611 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	   77353	     14776 ns/op	    9611 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	   91878	     13774 ns/op	    9612 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	  118606	     11091 ns/op	    9610 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	   99193	     10676 ns/op	    9612 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	  122236	     12834 ns/op	    9612 B/op	      70 allocs/op
+BenchmarkCreateOrder-8   	  117205	      9622 ns/op	    9611 B/op	      70 allocs/op
+PASS
+ok  	github.com/goort-dev/goort	24.588s
+?   	github.com/goort-dev/goort/internal/binding	[no test files]
+PASS
+ok  	github.com/goort-dev/goort/internal/privacy	0.124s
+?   	github.com/goort-dev/goort/internal/runtime	[no test files]
+PASS
+ok  	github.com/goort-dev/goort/internal/schema	0.082s
+
+=== VERIFICATION COMPLETE: ALL CHECKS PASSED ===
