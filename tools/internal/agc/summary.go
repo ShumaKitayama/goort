@@ -324,7 +324,7 @@ func ExtractPackageSummary(rootDir string, pkg *LoadedPackage) PackageSummary {
 
 func computeSummaryDigest(sum PackageSummary) string {
 	sum.SummaryDigest = ""
-	b, _ := json.Marshal(sum)
+	b, _ := json.Marshal(sum, json.Deterministic(true))
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:])
 }

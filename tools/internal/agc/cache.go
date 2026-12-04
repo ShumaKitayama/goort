@@ -261,7 +261,7 @@ func writeAtomicJSON(path string, v any) error {
 }
 
 func computePayloadDigest(v any) string {
-	b, _ := json.Marshal(v)
+	b, _ := json.Marshal(v, json.Deterministic(true))
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:])
 }

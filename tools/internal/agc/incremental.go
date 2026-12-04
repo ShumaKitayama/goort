@@ -54,7 +54,7 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 		report.LoaderName = "LimitedPackagesLoader"
 
 		tLoad := time.Now()
-		pkgs, err := LimitedPackagesLoader{}.Load(bc.Dir, bc.Patterns, bc.BuildFlags)
+		pkgs, err := LimitedPackagesLoader{}.Load(dir, bc.Patterns, bc.BuildFlags)
 		report.Phases.LoadParseTypecheckMs = msSince(tLoad)
 		if err != nil {
 			report.Phases.TotalMs = msSince(totalStart)
@@ -64,7 +64,7 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 		tExt := time.Now()
 		summaries := make([]*PackageSummary, 0, len(pkgs))
 		for _, p := range pkgs {
-			s := ExtractPackageSummary(bc.Dir, p)
+			s := ExtractPackageSummary(dir, p)
 			summaries = append(summaries, &s)
 			report.ReanalyzedPackages = append(report.ReanalyzedPackages, p.PkgPath)
 		}
@@ -87,7 +87,7 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 		if attempt > 0 {
 			report.Retries = attempt
 		}
-		res, rep, retryNeeded := runIncrementalAttempt(bc, toolDigest, buildDigest, manifestKey, report)
+		res, rep, retryNeeded := runIncrementalAttempt(dir, bc, toolDigest, buildDigest, manifestKey, report)
 		if !retryNeeded {
 			rep.Phases.TotalMs = msSince(totalStart)
 			if sz, err := CacheSizeBytes(bc.WorkspaceRoot); err == nil {
@@ -102,6 +102,7 @@ func AnalyzeIncremental(dir string, patterns []string, buildFlags []string, opts
 }
 
 func runIncrementalAttempt(
+	rawDir string,
 	bc BuildContext,
 	toolDigest, buildDigest, manifestKey string,
 	report ExecutionReport,
@@ -132,7 +133,7 @@ func runIncrementalAttempt(
 		// Partial incremental path: if manifest exists and no structural directory/file-addition mismatch
 		// prevents targeted package loading, re-analyze only changed packages and affected dependents.
 		if err == nil && len(changedPkgs) > 0 && len(changedPkgs) < len(manifest.Packages) {
-			res, rep, retry, handled := tryTargetedIncremental(bc, toolDigest, buildDigest, manifestKey, manifest, changedPkgs, newFilesMap, report)
+			res, rep, retry, handled := tryTargetedIncremental(rawDir, bc, toolDigest, buildDigest, manifestKey, manifest, changedPkgs, newFilesMap, report)
 			if retry {
 				return AnalysisResult{}, rep, true
 			}
@@ -148,7 +149,7 @@ func runIncrementalAttempt(
 	// Full workspace load via LimitedPackagesLoader (cold cache, buildContext change, or structural change).
 	report.LoaderName = "LimitedPackagesLoader"
 	tLoad := time.Now()
-	pkgs, err := LimitedPackagesLoader{}.Load(bc.Dir, bc.Patterns, bc.BuildFlags)
+	pkgs, err := LimitedPackagesLoader{}.Load(rawDir, bc.Patterns, bc.BuildFlags)
 	report.Phases.LoadParseTypecheckMs += msSince(tLoad)
 	if err != nil {
 		return AnalysisResult{LoadErr: err}, report, false
@@ -177,7 +178,7 @@ func runIncrementalAttempt(
 	}
 	summariesByPath := make(map[string]*PackageSummary, len(pkgs))
 	for _, p := range pkgs {
-		s := ExtractPackageSummary(bc.Dir, p)
+		s := ExtractPackageSummary(rawDir, p)
 		summariesByPath[p.PkgPath] = &s
 	}
 	report.Phases.ExtractSummaryMs += msSince(tExt)
@@ -316,6 +317,7 @@ func checkManifestInputs(workspaceRoot string, manifest WorkspaceManifest) (bool
 }
 
 func tryTargetedIncremental(
+	rawDir string,
 	bc BuildContext,
 	toolDigest, buildDigest, manifestKey string,
 	manifest WorkspaceManifest,
@@ -354,7 +356,7 @@ func tryTargetedIncremental(
 
 	// Re-analyze changed packages first.
 	tLoad := time.Now()
-	loadedChanged, err := LimitedPackagesLoader{}.Load(bc.Dir, changedPkgs, bc.BuildFlags)
+	loadedChanged, err := LimitedPackagesLoader{}.Load(rawDir, changedPkgs, bc.BuildFlags)
 	report.Phases.LoadParseTypecheckMs += msSince(tLoad)
 	if err != nil {
 		return AnalysisResult{LoadErr: err}, report, false, true
@@ -374,7 +376,7 @@ func tryTargetedIncremental(
 			}
 		}
 		oldSum := summariesByPath[lp.PkgPath]
-		newSum := ExtractPackageSummary(bc.Dir, lp)
+		newSum := ExtractPackageSummary(rawDir, lp)
 		summariesByPath[lp.PkgPath] = &newSum
 		report.ReanalyzedPackages = append(report.ReanalyzedPackages, lp.PkgPath)
 		report.CacheMisses++
@@ -410,7 +412,7 @@ func tryTargetedIncremental(
 	if len(dirtyDependents) > 0 {
 		slices.Sort(dirtyDependents)
 		tLoad2 := time.Now()
-		loadedDeps, err := LimitedPackagesLoader{}.Load(bc.Dir, dirtyDependents, bc.BuildFlags)
+		loadedDeps, err := LimitedPackagesLoader{}.Load(rawDir, dirtyDependents, bc.BuildFlags)
 		report.Phases.LoadParseTypecheckMs += msSince(tLoad2)
 		if err != nil {
 			return AnalysisResult{LoadErr: err}, report, false, true
@@ -418,7 +420,7 @@ func tryTargetedIncremental(
 		tExt2 := time.Now()
 		for _, lp := range loadedDeps {
 			pkgFiles[lp.PkgPath] = newFilesMap[lp.PkgPath]
-			newSum := ExtractPackageSummary(bc.Dir, lp)
+			newSum := ExtractPackageSummary(rawDir, lp)
 			summariesByPath[lp.PkgPath] = &newSum
 			report.ReanalyzedPackages = append(report.ReanalyzedPackages, lp.PkgPath)
 			report.CacheMisses++
