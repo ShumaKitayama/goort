@@ -42,6 +42,25 @@ func TestLoaderCandidatesParity(t *testing.T) {
 				t.Fatalf("%s parity mismatch on %s:\nref=%s\ngot=%s", cand.name, dir, string(refBytes), string(gotBytes))
 			}
 		}
+
+		// Verify PackageSummary + AggregateSummaries parity
+		pkgs, err := LimitedPackagesLoader{}.Load(dir, []string{"./..."}, nil)
+		if err != nil {
+			t.Fatalf("LimitedPackagesLoader.Load(%s): %v", dir, err)
+		}
+		summaries := make([]*PackageSummary, 0, len(pkgs))
+		for _, p := range pkgs {
+			s := ExtractPackageSummary(dir, p)
+			summaries = append(summaries, &s)
+		}
+		agg := AggregateSummaries([]string{"./..."}, nil, summaries)
+		aggBytes, err := json.Marshal(agg)
+		if err != nil {
+			t.Fatalf("marshal aggregate: %v", err)
+		}
+		if string(refBytes) != string(aggBytes) {
+			t.Fatalf("PackageSummary aggregate parity mismatch on %s:\nref=%s\nagg=%s", dir, string(refBytes), string(aggBytes))
+		}
 	}
 }
 
