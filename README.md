@@ -81,6 +81,23 @@ The [RFC](docs/rfc/goort-RFC-v1.1.md) describes how GOort aims to use Go declara
 
 From the repository root, run `./scripts/verify_p0b.sh`. It checks the root, tools, and OpenTelemetry modules independently and runs the existing fuzz targets and benchmarks. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and [ADR-022](docs/adr/ADR-022-p0b-security-and-reliability.md) for recorded results and their test conditions.
 
+## Developer CLI (`v0.1-P0c-3`)
+
+Build the static analysis CLI and `go vet` tool locally from `tools/`:
+
+```sh
+mkdir -p bin
+(
+  cd tools
+  GOWORK=off go build -o ../bin/goort ./cmd/goort
+  GOWORK=off go build -o ../bin/goort-vet ./cmd/goort-vet
+)
+./bin/goort check --format=json
+./bin/goort graph --projection=contract --format=json
+```
+
+See [CLI Reference](docs/cli/reference.md), [JSON Protocol](docs/cli/protocol.md), and [AI Workflow](docs/cli/ai-workflow.md).
+
 ## License
 
 This repository does not currently publish a project license.

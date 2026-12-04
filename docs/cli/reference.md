@@ -1,0 +1,64 @@
+# GOort CLI Reference (`v0.1-P0c-3`)
+
+## 1. Local Development Build
+
+From the repository root:
+
+```sh
+mkdir -p bin
+(
+  cd tools
+  GOWORK=off go build -o ../bin/goort ./cmd/goort
+  GOWORK=off go build -o ../bin/goort-vet ./cmd/goort-vet
+)
+```
+
+> [!NOTE]
+> `tools/go.mod` uses a local `replace github.com/goort-dev/goort => ..` directive. Do not assume `go install ...@latest` works against unpublished modules, and do not commit `bin/` binaries.
+
+---
+
+## 2. Commands
+
+| Command | Purpose |
+|---|---|
+| `goort check [flags] [packages]` | Run static contract, schema, auth, privacy, and reliability checks |
+| `goort graph [flags] [packages]` | Retrieve Canonical Application Graph (`all`, `contract`, `structure`, `evidence`, or single `--operation`) |
+| `goort impact --target=<kind>:<id> [flags]` | Compute static impact for `operation:<id>`, `package:<pkg>`, or `type:<pkg.Type>` |
+| `goort explain <ruleId> \| --all` | Explain a canonical rule from the Rule Catalog |
+| `goort cache status \| clear` | Inspect AGC cache size/cap or safely delete `.goort/cache/v1` |
+| `goort version` | Print CLI, AGC, Protocol, Schema IR, Rule Set, Cache, Go, and commit versions |
+| `goort help` | Show CLI usage and exit codes |
+| `go vet -vettool=bin/goort-vet ./...` | Run package-local GOort rules via standard `go vet` |
+
+---
+
+## 3. Common Flags
+
+| Flag | Default | Description |
+|---|---|---|
+| `--format=text\|json` | `text` | Output format (`--json` is an alias for `--format=json`) |
+| `--dir=<path>` | `.` | Workspace directory |
+| `--entrypoint=<id>` | `""` | Filter by `entrypointId` |
+| `--no-cache` | `false` | Disable AGC cache read/write (does not delete existing cache or disable `GOCACHE`) |
+| `--tags=<tags>` | `""` | Go build tags |
+| `--timeout=<duration>` | `0` | Analysis timeout (e.g. `30s`) |
+| `--max-bytes=<n>` | `268435456` | AGC cache capacity limit in bytes (default 256 MiB, or `GOORT_CACHE_MAX_BYTES`) |
+
+### Command-Specific Flags
+- `graph`: `--projection=all|contract|structure|evidence`, `--operation=<operationId>`, `--limit=<n>`
+- `impact`: `--target=operation:<id> | package:<pkgPath> | type:<pkgPath.TypeName>`
+- `explain`: `--all`
+
+---
+
+## 4. Exit Codes & Static Scope
+
+| Exit Code | Meaning |
+|---:|---|
+| `0` | Completed with no `ERROR` diagnostics or mandatory `UNKNOWN` items |
+| `1` | Static violation (`ERROR`), mandatory `UNKNOWN`, or missing/ambiguous target/rule |
+| `2` | Invalid arguments/flags, Go syntax/load/type error, or timeout |
+| `130` | Interrupted via `SIGINT`/`SIGTERM` |
+
+`Exit 0` verifies only the supported static scope (`runtimeRegistryParity` remains `NOT_RUN`, `businessAuthorization` remains `UNKNOWN`). Target `main()` / `init()` / handlers are never executed.
