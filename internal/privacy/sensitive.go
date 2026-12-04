@@ -28,78 +28,73 @@ var (
 
 // Sensitive wraps a string-backed PII or secret value and prevents accidental
 // exposure via fmt, slog, encoding/json, encoding/json/v2, or encoding.TextMarshaler.
+//
+// The raw value is held only inside a closure, so reflection-based formatters
+// (fmt on unexported struct fields) observe a func pointer rather than the value.
 // It intentionally does NOT implement Reveal(), driver.Valuer.Value(), or UnsafeExpose().
+// The zero value is valid and represents an empty value.
 type Sensitive[T ~string] struct {
-	raw T
+	get func() T
 }
 
-// FromTrustedString constructs a Sensitive[T] from an internal trusted value
-// (e.g. test fixtures or trusted adapters).
+// FromTrustedString constructs a Sensitive[T] from an internal trusted value.
 func FromTrustedString[T ~string](v T) Sensitive[T] {
-	return Sensitive[T]{raw: v}
+	return Sensitive[T]{get: func() T { return v }}
+}
+
+func (s Sensitive[T]) value() T {
+	if s.get == nil {
+		return ""
+	}
+	return s.get()
 }
 
 // String implements fmt.Stringer and always returns a fixed mask.
-func (s Sensitive[T]) String() string {
-	return redactedMask
-}
+func (s Sensitive[T]) String() string { return redactedMask }
 
 // GoString implements fmt.GoStringer and always returns a fixed mask.
-func (s Sensitive[T]) GoString() string {
-	return "privacy.Sensitive(" + redactedMask + ")"
-}
+func (s Sensitive[T]) GoString() string { return "privacy.Sensitive(" + redactedMask + ")" }
 
 // Format implements fmt.Formatter and always writes a fixed mask.
-func (s Sensitive[T]) Format(f fmt.State, verb rune) {
+func (s Sensitive[T]) Format(f fmt.State, _ rune) {
 	_, _ = io.WriteString(f, redactedMask)
 }
 
 // LogValue implements slog.LogValuer and always returns a fixed mask.
-func (s Sensitive[T]) LogValue() slog.Value {
-	return slog.StringValue(redactedMask)
-}
+func (s Sensitive[T]) LogValue() slog.Value { return slog.StringValue(redactedMask) }
 
 // MarshalJSON implements json.Marshaler (v1) and refuses to serialize the raw value.
-func (s Sensitive[T]) MarshalJSON() ([]byte, error) {
-	return nil, ErrSensitiveSerialization
-}
+func (s Sensitive[T]) MarshalJSON() ([]byte, error) { return nil, ErrSensitiveSerialization }
 
 // MarshalJSONTo implements json/v2.MarshalerTo and refuses to serialize the raw value.
-func (s Sensitive[T]) MarshalJSONTo(enc *jsontext.Encoder) error {
-	return ErrSensitiveSerialization
-}
+func (s Sensitive[T]) MarshalJSONTo(*jsontext.Encoder) error { return ErrSensitiveSerialization }
 
 // MarshalText implements encoding.TextMarshaler and refuses to serialize the raw value.
-func (s Sensitive[T]) MarshalText() ([]byte, error) {
-	return nil, ErrSensitiveSerialization
-}
+func (s Sensitive[T]) MarshalText() ([]byte, error) { return nil, ErrSensitiveSerialization }
 
-// UnmarshalJSON implements json.Unmarshaler (v1) and decodes a JSON string into raw.
-// Errors never include the raw input value.
+// UnmarshalJSON implements json.Unmarshaler (v1). Errors never include the raw input.
 func (s *Sensitive[T]) UnmarshalJSON(data []byte) error {
 	var str string
 	if err := jsonv2.Unmarshal(data, &str); err != nil {
 		return ErrInvalidSensitiveInput
 	}
-	s.raw = T(str)
+	v := T(str)
+	s.get = func() T { return v }
 	return nil
 }
 
-// UnmarshalJSONFrom implements json/v2.UnmarshalerFrom and decodes a JSON string into raw.
-// Errors never include the raw input value.
+// UnmarshalJSONFrom implements json/v2.UnmarshalerFrom. Errors never include the raw input.
 func (s *Sensitive[T]) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	tok, err := dec.ReadToken()
-	if err != nil {
-		return ErrInvalidSensitiveInput
-	}
-	if tok.Kind() != '"' {
+	if err != nil || tok.Kind() != '"' {
 		return ErrInvalidSensitiveInput
 	}
 	str := tok.String()
 	if !utf8.ValidString(str) {
 		return ErrInvalidSensitiveInput
 	}
-	s.raw = T(str)
+	v := T(str)
+	s.get = func() T { return v }
 	return nil
 }
 
@@ -108,23 +103,20 @@ func (s *Sensitive[T]) UnmarshalText(text []byte) error {
 	if !utf8.Valid(text) {
 		return ErrInvalidSensitiveInput
 	}
-	s.raw = T(text)
+	v := T(text)
+	s.get = func() T { return v }
 	return nil
 }
 
 // IsEmpty reports whether the wrapped string is empty.
-func IsEmpty[T ~string](s Sensitive[T]) bool {
-	return len(s.raw) == 0
-}
+func IsEmpty[T ~string](s Sensitive[T]) bool { return len(s.value()) == 0 }
 
-// RuneLen returns the Unicode code point count of the wrapped string without exposing raw.
-func RuneLen[T ~string](s Sensitive[T]) int {
-	return utf8.RuneCountInString(string(s.raw))
-}
+// RuneLen returns the Unicode code point count without exposing the raw value.
+func RuneLen[T ~string](s Sensitive[T]) int { return utf8.RuneCountInString(string(s.value())) }
 
 // ValidateEmail checks syntactic email validity without returning or echoing the raw value.
 func ValidateEmail[T ~string](s Sensitive[T]) error {
-	v := string(s.raw)
+	v := string(s.value())
 	if v == "" || strings.ContainsAny(v, " \t\r\n") {
 		return ErrInvalidEmail
 	}

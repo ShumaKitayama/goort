@@ -514,7 +514,12 @@ func TestGroupF_PrivacyAndErrors(t *testing.T) {
 		unexported: privacy.FromTrustedString(validSentinel),
 		Exported:   privacy.FromTrustedString(validSentinel),
 	}
-	t.Logf("KNOWN_LIMITATION_OBSERVED fmt %%v unexported Sensitive: leaked=%v (%s)", strings.Contains(fmt.Sprintf("%v", parent), validSentinel), fmt.Sprintf("%v", parent))
+	// P0b: the P0a known limitation (unexported field fmt leak) must now be fixed.
+	for _, verb := range []string{"%v", "%+v", "%#v"} {
+		if out := fmt.Sprintf(verb, parent); strings.Contains(out, validSentinel) {
+			t.Fatalf("P0b regression: unexported Sensitive field leaked via %s: %s", verb, out)
+		}
+	}
 }
 
 func TestGroupG_SREAndHTTP(t *testing.T) {
