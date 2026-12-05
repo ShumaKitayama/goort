@@ -1,0 +1,65 @@
+=== GOort v0.1-P0d-1 Verification ===
+Date: 2026-12-05T00:19:53Z
+Commit: cd9413c765beb4e854d52ed734d8d5318a77371c
+Go: go version go1.27.4 darwin/arm64
+OS/Arch: Darwin/arm64
+
+--- [1] Root module zero external dependencies check ---
+github.com/goort-dev/goort
+PASS: root module has zero external dependencies
+
+--- [2] Build, vet, and uncached race tests: root ---
+ok  	github.com/goort-dev/goort	1.556s
+ok  	github.com/goort-dev/goort/internal/binding	1.329s
+ok  	github.com/goort-dev/goort/internal/privacy	1.316s
+ok  	github.com/goort-dev/goort/internal/runtime	1.314s
+ok  	github.com/goort-dev/goort/internal/schema	1.303s
+
+--- [3] Build, vet, and uncached race tests: adapters/otel ---
+ok  	github.com/goort-dev/goort/adapters/otel	1.443s
+
+--- [4] Build, vet, and uncached race tests: tools (all packages) ---
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+?   	github.com/goort-dev/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/agc	122.749s
+ok  	github.com/goort-dev/goort/tools/internal/analysis	5.887s
+ok  	github.com/goort-dev/goort/tools/internal/cli	11.347s
+ok  	github.com/goort-dev/goort/tools/internal/contracts	1.419s
+?   	github.com/goort-dev/goort/tools/internal/protocol	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/schemaparity	16.541s
+ok  	github.com/goort-dev/goort/tools/parity	43.098s
+
+--- [5] Fuzz tests (3s each) ---
+fuzz: elapsed: 0s, gathering baseline coverage: 0/77 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 77/77 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 37595 (12531/sec), new interesting: 27 (total: 104)
+fuzz: elapsed: 4s, execs: 37595 (0/sec), new interesting: 27 (total: 104)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	4.564s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/177 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 177/177 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 114342 (38113/sec), new interesting: 20 (total: 197)
+fuzz: elapsed: 4s, execs: 114342 (0/sec), new interesting: 20 (total: 197)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	4.248s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/128 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 128/128 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 68000 (22666/sec), new interesting: 22 (total: 150)
+fuzz: elapsed: 4s, execs: 68000 (0/sec), new interesting: 22 (total: 150)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	4.249s
+
+--- [6] Benchmarks ---
+goos: darwin
+goarch: arm64
+pkg: github.com/goort-dev/goort/tools/internal/contracts
+cpu: Apple M1
+BenchmarkLoadSnapshotDir_Medium-8   	     100	   2236023 ns/op	  545667 B/op	    4851 allocs/op
+BenchmarkDiff_MediumNoChange-8      	     100	     11906 ns/op	   24450 B/op	      87 allocs/op
+BenchmarkDiff_Large300Routes-8      	     100	    159411 ns/op	  303121 B/op	     673 allocs/op
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	1.754s
+
+=== ALL P0d-1 VERIFICATION CHECKS PASSED ===
