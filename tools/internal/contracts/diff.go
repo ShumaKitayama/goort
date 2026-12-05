@@ -375,7 +375,7 @@ func diffFieldList(ep, op, prefix string, isInput bool, oldF, newF []schema.Fiel
 			if isInput {
 				compat = evalInputFieldAdded(nf)
 			} else {
-				compat = evalOutputFieldAdded()
+				compat = evalOutputFieldAdded(nf)
 			}
 			evs = append(evs, newChange("FIELD_ADDED", ep, op, path, nil, nf, compat))
 			evs = append(evs, emitNestedAddedFields(ep, op, path, nf, nestedFieldCompat("nested within an added field; compatibility is evaluated at the parent field"))...)

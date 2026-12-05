@@ -99,11 +99,26 @@ func evalInputFieldRemoved(f schema.FieldSchema) DirectionalCompatibility {
 	}
 }
 
-func evalOutputFieldAdded() DirectionalCompatibility {
+func evalOutputFieldAdded(f schema.FieldSchema) DirectionalCompatibility {
+	newToOld := CompatBreaking
+	assumptions := []string{
+		"arbitrary old client unknown-field tolerance is not proven before P1a SDK",
+	}
+	switch {
+	case f.OutputOmission == schema.OmitOmitzero:
+		newToOld = CompatCompatible
+		assumptions = append(assumptions, "new client already treats omitzero output field as optional")
+	case f.OutputNullable:
+		newToOld = CompatPotentiallyBreaking
+		assumptions = append(assumptions, "old server omits nullable output field expected by new client")
+	default:
+		newToOld = CompatBreaking
+		assumptions = append(assumptions, "old server omits required non-omitzero output field expected by new client")
+	}
 	return DirectionalCompatibility{
 		OldClientToNewServer: CompatPotentiallyBreaking,
-		NewClientToOldServer: CompatPotentiallyBreaking,
-		Assumptions:          []string{"arbitrary client unknown-field tolerance is not proven before P1a SDK"},
+		NewClientToOldServer: newToOld,
+		Assumptions:          assumptions,
 	}
 }
 

@@ -304,28 +304,30 @@ func isApprovedPermission(cfg PolicyConfig, epID, perm string) bool {
 
 func evalCompatibilityChange(ch contracts.ChangeEvent, cfg PolicyConfig) Finding {
 	compat := ch.Compatibility
-	// If policy explicitly allows unknown output fields and this is an output FIELD_ADDED, relax POTENTIALLY_BREAKING -> COMPATIBLE.
+	var extraAssumptions []string
+	// AllowUnknownOutputFields ONLY means old clients ignore unknown fields from the new server
+	// (OldClientToNewServer). It NEVER relaxes NewClientToOldServer compatibility.
 	if cfg.CompatibilityAssumptions.AllowUnknownOutputFields && ch.Kind == "FIELD_ADDED" && strings.HasPrefix(ch.ContractPath, "output.") {
 		compat.OldClientToNewServer = contracts.CompatCompatible
-		compat.NewClientToOldServer = contracts.CompatCompatible
 		ch.Compatibility = compat
+		extraAssumptions = append(extraAssumptions, "allowUnknownOutputFields applied to oldClientToNewServer only")
 	}
 
 	switch ch.Kind {
 	case "OPERATION_REMOVED", "APP_REMOVED", "METHOD_CHANGED", "ROUTE_PATTERN_CHANGED":
-		return makeFinding("GOORT-RATCHET-COMP-001", ch, cfg, nil)
+		return makeFinding("GOORT-RATCHET-COMP-001", ch, cfg, extraAssumptions)
 	}
 	if compat.OldClientToNewServer == contracts.CompatBreaking {
-		return makeFinding("GOORT-RATCHET-COMP-001", ch, cfg, nil)
+		return makeFinding("GOORT-RATCHET-COMP-001", ch, cfg, extraAssumptions)
 	}
 	if compat.NewClientToOldServer == contracts.CompatBreaking ||
 		compat.OldClientToNewServer == contracts.CompatPotentiallyBreaking ||
 		compat.NewClientToOldServer == contracts.CompatPotentiallyBreaking ||
 		compat.OldClientToNewServer == contracts.CompatUnknown ||
 		compat.NewClientToOldServer == contracts.CompatUnknown {
-		return makeFinding("GOORT-RATCHET-COMP-003", ch, cfg, nil)
+		return makeFinding("GOORT-RATCHET-COMP-003", ch, cfg, extraAssumptions)
 	}
-	return makeFinding("GOORT-RATCHET-COMP-004", ch, cfg, nil)
+	return makeFinding("GOORT-RATCHET-COMP-004", ch, cfg, extraAssumptions)
 }
 
 func evalPrivacyChange(ch contracts.ChangeEvent, cfg PolicyConfig) (Finding, bool) {

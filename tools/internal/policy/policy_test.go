@@ -281,3 +281,52 @@ func TestAuditP0d2_PrivacyAndFullPolicyProtection(t *testing.T) {
 		t.Fatal("expected PolicyDigest to change when RequiredVerifications changes")
 	}
 }
+
+func TestH05_DirectionalOutputCompatibility(t *testing.T) {
+	app := makeApp("public-api", 48)
+	base := makeSnapSet([]contracts.AppSnapshotEnvelope{app}, []contracts.OperationSnapshotEnvelope{
+		makeOp("public-api", "orders.get", "GET", "/orders/{id}", 200, "public", "", nil, []schema.FieldSchema{
+			{Name: "id", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireString, Privacy: schema.PrivacyNonSensitive},
+		}),
+	})
+
+	// 1. Adding required (non-omitzero) output field: NewClientToOldServer MUST be BREAKING,
+	// and AllowUnknownOutputFields MUST NOT relax NewClientToOldServer to COMPATIBLE.
+	candReq := makeSnapSet([]contracts.AppSnapshotEnvelope{app}, []contracts.OperationSnapshotEnvelope{
+		makeOp("public-api", "orders.get", "GET", "/orders/{id}", 200, "public", "", nil, []schema.FieldSchema{
+			{Name: "id", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireString, Privacy: schema.PrivacyNonSensitive},
+			{Name: "total", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireInt32, Privacy: schema.PrivacyNonSensitive},
+		}),
+	})
+	diffReq := contracts.DiffSnapshotSets(base, candReq)
+	if diffReq.Compatibility.OldClientToNewServer != contracts.CompatPotentiallyBreaking ||
+		diffReq.Compatibility.NewClientToOldServer != contracts.CompatBreaking {
+		t.Fatalf("unexpected directional compat for required output add: %+v", diffReq.Compatibility)
+	}
+	cfgAllowUnknown := BuiltinDefaultPolicy()
+	cfgAllowUnknown.CompatibilityAssumptions.AllowUnknownOutputFields = true
+	resReq := Evaluate(diffReq, cfgAllowUnknown, "file")
+	if resReq.Decision != DecisionReview {
+		t.Fatalf("AllowUnknownOutputFields must still REVIEW required output add (NewClientToOldServer=BREAKING), got %s", resReq.Decision)
+	}
+	if len(resReq.Findings) == 0 || resReq.Findings[0].Compatibility.NewClientToOldServer != contracts.CompatBreaking ||
+		resReq.Findings[0].Compatibility.OldClientToNewServer != contracts.CompatCompatible {
+		t.Fatalf("expected Old->New=COMPATIBLE and New->Old=BREAKING, got %+v", resReq.Findings)
+	}
+
+	// 2. Adding optional (omitzero) output field with AllowUnknownOutputFields=true -> PASS (INFO)
+	candOpt := makeSnapSet([]contracts.AppSnapshotEnvelope{app}, []contracts.OperationSnapshotEnvelope{
+		makeOp("public-api", "orders.get", "GET", "/orders/{id}", 200, "public", "", nil, []schema.FieldSchema{
+			{Name: "id", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireString, Privacy: schema.PrivacyNonSensitive},
+			{Name: "note", Source: schema.SourceOutput, OutputOmission: schema.OmitOmitzero, OutputNullable: true, WireFormat: schema.WireString, Privacy: schema.PrivacyNonSensitive},
+		}),
+	})
+	diffOpt := contracts.DiffSnapshotSets(base, candOpt)
+	if diffOpt.Compatibility.NewClientToOldServer != contracts.CompatCompatible {
+		t.Fatalf("expected NewClientToOldServer=COMPATIBLE for omitzero output add, got %+v", diffOpt.Compatibility)
+	}
+	resOpt := Evaluate(diffOpt, cfgAllowUnknown, "file")
+	if resOpt.Decision != DecisionPass {
+		t.Fatalf("expected PASS for omitzero non_sensitive output add with AllowUnknownOutputFields=true, got %s findings=%+v", resOpt.Decision, resOpt.Findings)
+	}
+}
