@@ -5,19 +5,29 @@ import (
 	"go/ast"
 	"go/types"
 	"slices"
+	"time"
+
+	"github.com/goort-dev/goort/internal/schema"
 )
 
 type optionsOverrides struct {
-	AppID                string
-	TrustedOrigins       []string
-	TrustedOriginsStatic bool
-	GlobalConcurrency    *int
-	ReadConcurrency      *int
-	WriteConcurrency     *int
-	MaxConcurrency       *int
-	DeadlineMs           *int64
-	MaxBodyBytes         *int64
-	MaxResponseBytes     *int64
+	AppID                    string
+	TrustedOrigins           []string
+	TrustedOriginsStatic     bool
+	GlobalConcurrency        *int
+	GlobalConcurrencyDynamic bool
+	ReadConcurrency          *int
+	ReadConcurrencyDynamic   bool
+	WriteConcurrency         *int
+	WriteConcurrencyDynamic  bool
+	MaxConcurrency           *int
+	MaxConcurrencyDynamic    bool
+	DeadlineMs               *int64
+	DeadlineDynamic          bool
+	MaxBodyBytes             *int64
+	MaxBodyBytesDynamic      bool
+	MaxResponseBytes         *int64
+	MaxResponseBytesDynamic  bool
 }
 
 type entrypointResolved struct {
@@ -185,6 +195,22 @@ func AnalyzeWithLoader(loader Loader, dir string, patterns []string, buildFlags 
 						origins = []string{}
 					}
 					csrfContract.TrustedOrigins = origins
+					if len(origins) == 0 {
+						csrfContract.TrustedOriginsState = "STATIC_EMPTY"
+					} else {
+						csrfContract.TrustedOriginsState = "STATIC_NON_EMPTY"
+					}
+				} else {
+					csrfContract.TrustedOriginsState = "UNKNOWN"
+					st.addDiag(Diagnostic{
+						SchemaVersion: GraphVersion, RuleID: "GOORT-SEC-003", Severity: SeverityWarn, Axis: "security",
+						EntrypointID: ep.ID, Verdict: VerdictUnknown,
+						Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "csrf_trusted_origins"},
+						SourceLocation: makeSourceLocation(dir, pkg.Fset, newCall.Pos()),
+						Message:        "Options.TrustedOrigins is dynamic and cannot be statically verified.",
+						Remediation:    "Declare Options.TrustedOrigins using a static []string literal of constant strings.",
+						NextAction:     ActionEscalateToHuman,
+					})
 				}
 
 				graph.ContractEntrypoints = append(graph.ContractEntrypoints, ContractEntrypoint{
@@ -386,6 +412,13 @@ func (st *analyzerState) resolveEntrypoint(pkg *LoadedPackage, fnDecl *ast.FuncD
 		// Check if it's an identifier referencing a package-level var/const or unknown
 		ep.Overrides.TrustedOriginsStatic = false
 		ep.Overrides.GlobalConcurrency = nil
+		ep.Overrides.GlobalConcurrencyDynamic = true
+		ep.Overrides.ReadConcurrencyDynamic = true
+		ep.Overrides.WriteConcurrencyDynamic = true
+		ep.Overrides.MaxConcurrencyDynamic = true
+		ep.Overrides.DeadlineDynamic = true
+		ep.Overrides.MaxBodyBytesDynamic = true
+		ep.Overrides.MaxResponseBytesDynamic = true
 		return ep, true
 	}
 
@@ -438,40 +471,80 @@ func (st *analyzerState) resolveEntrypoint(pkg *LoadedPackage, fnDecl *ast.FuncD
 				ep.Overrides.TrustedOrigins = origins
 			}
 		case "MaxGlobalConcurrency":
-			n, ok := evalIntConst(pkg, kv.Value)
-			if ok {
-				v := int(n)
-				ep.Overrides.GlobalConcurrency = &v
+			if n, ok := evalIntConst(pkg, kv.Value); ok {
+				if n < 0 {
+					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.MaxGlobalConcurrency")
+				} else if n > 0 {
+					v := int(n)
+					ep.Overrides.GlobalConcurrency = &v
+				}
 			} else {
 				ep.Overrides.GlobalConcurrency = nil
+				ep.Overrides.GlobalConcurrencyDynamic = true
 			}
 		case "MaxReadConcurrency":
 			if n, ok := evalIntConst(pkg, kv.Value); ok {
-				v := int(n)
-				ep.Overrides.ReadConcurrency = &v
+				if n < 0 {
+					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.MaxReadConcurrency")
+				} else if n > 0 {
+					v := int(n)
+					ep.Overrides.ReadConcurrency = &v
+				}
+			} else {
+				ep.Overrides.ReadConcurrencyDynamic = true
 			}
 		case "MaxWriteConcurrency":
 			if n, ok := evalIntConst(pkg, kv.Value); ok {
-				v := int(n)
-				ep.Overrides.WriteConcurrency = &v
+				if n < 0 {
+					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.MaxWriteConcurrency")
+				} else if n > 0 {
+					v := int(n)
+					ep.Overrides.WriteConcurrency = &v
+				}
+			} else {
+				ep.Overrides.WriteConcurrencyDynamic = true
 			}
 		case "MaxConcurrency":
 			if n, ok := evalIntConst(pkg, kv.Value); ok {
-				v := int(n)
-				ep.Overrides.MaxConcurrency = &v
+				if n < 0 {
+					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.MaxConcurrency")
+				} else if n > 0 {
+					v := int(n)
+					ep.Overrides.MaxConcurrency = &v
+				}
+			} else {
+				ep.Overrides.MaxConcurrencyDynamic = true
 			}
 		case "Deadline":
 			if n, ok := evalIntConst(pkg, kv.Value); ok {
-				ms := n / 1_000_000
-				ep.Overrides.DeadlineMs = &ms
+				if n < 0 {
+					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.Deadline")
+				} else if n > 0 {
+					ms := n / 1_000_000
+					ep.Overrides.DeadlineMs = &ms
+				}
+			} else {
+				ep.Overrides.DeadlineDynamic = true
 			}
 		case "MaxBodyBytes":
 			if n, ok := evalIntConst(pkg, kv.Value); ok {
-				ep.Overrides.MaxBodyBytes = &n
+				if n < 0 {
+					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.MaxBodyBytes")
+				} else if n > 0 {
+					ep.Overrides.MaxBodyBytes = &n
+				}
+			} else {
+				ep.Overrides.MaxBodyBytesDynamic = true
 			}
 		case "MaxResponseBytes":
 			if n, ok := evalIntConst(pkg, kv.Value); ok {
-				ep.Overrides.MaxResponseBytes = &n
+				if n < 0 {
+					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.MaxResponseBytes")
+				} else if n > 0 {
+					ep.Overrides.MaxResponseBytes = &n
+				}
+			} else {
+				ep.Overrides.MaxResponseBytesDynamic = true
 			}
 		}
 	}
@@ -596,43 +669,75 @@ func (st *analyzerState) addDynamicRouteDiag(pkg *LoadedPackage, node ast.Node, 
 	})
 }
 
-func resolveEffectiveLimits(profile string, ov optionsOverrides) LimitsContract {
-	var dl, body, resp int64
-	var profConc int
-	if profile == "InteractiveRead" {
-		dl = 5000
-		body = 0
-		resp = 4 * 1024 * 1024
-		profConc = 32
-		if ov.ReadConcurrency != nil {
-			profConc = *ov.ReadConcurrency
-		}
-	} else {
-		dl = 10000
-		body = 1 * 1024 * 1024
-		resp = 4 * 1024 * 1024
-		profConc = 16
-		if ov.WriteConcurrency != nil {
-			profConc = *ov.WriteConcurrency
-		}
+func (st *analyzerState) addNegativeSREDiag(pkg *LoadedPackage, node ast.Node, epID, field string) {
+	st.addDiag(Diagnostic{
+		SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "reliability",
+		EntrypointID: epID, Verdict: VerdictViolated,
+		Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "sre_options"},
+		SourceLocation: makeSourceLocation(st.rootDir, pkg.Fset, node.Pos()),
+		Message:        fmt.Sprintf("%s must not be negative (goort.New rejects negative SRE limits).", field),
+		Remediation:    "Use 0 (default) or a positive constant value.",
+		NextAction:     ActionFix,
+	})
+}
+
+func resolveEffectiveLimits(method, profile string, ov optionsOverrides) LimitsContract {
+	var sreOpts schema.SREOptions
+	if ov.GlobalConcurrency != nil {
+		sreOpts.MaxGlobalConcurrency = *ov.GlobalConcurrency
+	}
+	if ov.ReadConcurrency != nil {
+		sreOpts.MaxReadConcurrency = *ov.ReadConcurrency
+	}
+	if ov.WriteConcurrency != nil {
+		sreOpts.MaxWriteConcurrency = *ov.WriteConcurrency
 	}
 	if ov.MaxConcurrency != nil {
-		profConc = *ov.MaxConcurrency
+		sreOpts.MaxConcurrency = *ov.MaxConcurrency
 	}
 	if ov.DeadlineMs != nil {
-		dl = *ov.DeadlineMs
+		sreOpts.Deadline = time.Duration(*ov.DeadlineMs) * time.Millisecond
 	}
-	if ov.MaxBodyBytes != nil && profile != "InteractiveRead" {
-		body = *ov.MaxBodyBytes
+	if ov.MaxBodyBytes != nil {
+		sreOpts.MaxBodyBytes = *ov.MaxBodyBytes
 	}
 	if ov.MaxResponseBytes != nil {
-		resp = *ov.MaxResponseBytes
+		sreOpts.MaxResponseBytes = *ov.MaxResponseBytes
 	}
-	return LimitsContract{
+
+	resolved, err := schema.ResolveEffectiveLimits(sreOpts, profile, method)
+	if err != nil {
+		return LimitsContract{}
+	}
+
+	dl := resolved.DeadlineMs
+	body := resolved.MaxBodyBytes
+	resp := resolved.MaxResponseBytes
+	profConc := resolved.MaxProfileConcurrency
+
+	out := LimitsContract{
 		DeadlineMs:            &dl,
 		MaxBodyBytes:          &body,
 		MaxResponseBytes:      &resp,
 		MaxProfileConcurrency: &profConc,
 		MaxGlobalConcurrency:  ov.GlobalConcurrency,
 	}
+	if ov.DeadlineDynamic {
+		out.DeadlineMs = nil
+	}
+	if ov.MaxBodyBytesDynamic && method != "GET" && method != "HEAD" && resolved.Profile != schema.ProfileInteractiveRead {
+		out.MaxBodyBytes = nil
+	}
+	if ov.MaxResponseBytesDynamic {
+		out.MaxResponseBytes = nil
+	}
+	if ov.MaxConcurrencyDynamic ||
+		(resolved.Profile == schema.ProfileInteractiveRead && ov.ReadConcurrencyDynamic && ov.MaxConcurrency == nil) ||
+		(resolved.Profile == schema.ProfileInteractiveWrite && ov.WriteConcurrencyDynamic && ov.MaxConcurrency == nil) {
+		out.MaxProfileConcurrency = nil
+	}
+	if ov.GlobalConcurrencyDynamic {
+		out.MaxGlobalConcurrency = nil
+	}
+	return out
 }

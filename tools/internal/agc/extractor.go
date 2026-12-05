@@ -224,14 +224,14 @@ func (a *analyzerState) extractOperation(
 
 	effProfile := spec.Profile
 	if effProfile == "" {
-		if bi.Method == http.MethodGet {
+		if bi.Method == http.MethodGet || bi.Method == http.MethodHead {
 			effProfile = "InteractiveRead"
 		} else {
 			effProfile = "InteractiveWrite"
 		}
 	}
 
-	limits := resolveEffectiveLimits(effProfile, ep.Overrides)
+	limits := resolveEffectiveLimits(bi.Method, effProfile, ep.Overrides)
 
 	sensitiveFields := collectSensitiveFields(inSchema)
 	if sensitiveFields == nil {

@@ -71,16 +71,17 @@ func New(opts Options, routes ...Route) (*App, error) {
 		return nil, errors.New("goort.New: at least one route is required")
 	}
 
-	for name, v := range map[string]int{
-		"MaxGlobalConcurrency": opts.MaxGlobalConcurrency, "MaxReadConcurrency": opts.MaxReadConcurrency,
-		"MaxWriteConcurrency": opts.MaxWriteConcurrency, "MaxConcurrency": opts.MaxConcurrency,
-	} {
-		if v < 0 {
-			return nil, fmt.Errorf("goort.New: %s must not be negative", name)
-		}
+	sreOpts := schema.SREOptions{
+		Deadline:             opts.Deadline,
+		MaxBodyBytes:         opts.MaxBodyBytes,
+		MaxResponseBytes:     opts.MaxResponseBytes,
+		MaxGlobalConcurrency: opts.MaxGlobalConcurrency,
+		MaxReadConcurrency:   opts.MaxReadConcurrency,
+		MaxWriteConcurrency:  opts.MaxWriteConcurrency,
+		MaxConcurrency:       opts.MaxConcurrency,
 	}
-	if opts.Deadline < 0 || opts.MaxBodyBytes < 0 || opts.MaxResponseBytes < 0 {
-		return nil, errors.New("goort.New: negative SRE limits are not allowed")
+	if err := schema.ValidateSREOptions(sreOpts); err != nil {
+		return nil, fmt.Errorf("goort.New: %w", err)
 	}
 
 	csrf := http.NewCrossOriginProtection()
@@ -203,19 +204,16 @@ func New(opts Options, routes ...Route) (*App, error) {
 			}
 		}
 
-		profile, okProfile := resolveProfile(r.profile, r.method)
-		if !okProfile {
-			return nil, fmt.Errorf("goort.New: route %q has unknown profile %q", r.id, r.profile)
+		resolvedSRE, err := schema.ResolveEffectiveLimits(sreOpts, string(r.profile), r.method)
+		if err != nil {
+			return nil, fmt.Errorf("goort.New: route %q: %w", r.id, err)
 		}
-		limits := defaultLimitsFor(profile, r.method)
-		if opts.Deadline != 0 {
-			limits.Deadline = opts.Deadline
-		}
-		if opts.MaxBodyBytes != 0 && r.method != http.MethodGet {
-			limits.MaxBodyBytes = opts.MaxBodyBytes
-		}
-		if opts.MaxResponseBytes != 0 {
-			limits.MaxResponseBytes = opts.MaxResponseBytes
+		profile := Profile(resolvedSRE.Profile)
+		limits := Limits{
+			Deadline:         resolvedSRE.Deadline,
+			MaxBodyBytes:     resolvedSRE.MaxBodyBytes,
+			MaxResponseBytes: resolvedSRE.MaxResponseBytes,
+			MaxConcurrency:   resolvedSRE.MaxProfileConcurrency,
 		}
 		if limits.Deadline <= 0 || limits.MaxResponseBytes <= 0 || limits.MaxBodyBytes < 0 {
 			return nil, fmt.Errorf("goort.New: route %q has invalid SRE limits", r.id)

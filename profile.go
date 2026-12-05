@@ -1,6 +1,10 @@
 package goort
 
-import "time"
+import (
+	"time"
+
+	"github.com/goort-dev/goort/internal/schema"
+)
 
 // Profile selects conservative SRE execution defaults for a route.
 type Profile string
@@ -20,37 +24,20 @@ type Limits struct {
 
 // DefaultGlobalConcurrency is the provisional App-wide concurrency cap
 // (sum of the default Read and Write profile caps); to be evaluated by load tests.
-const DefaultGlobalConcurrency = 48
+const DefaultGlobalConcurrency = schema.DefaultGlobalConcurrency
 
 // resolveProfile applies the method-based default and rejects unknown profiles.
 func resolveProfile(p Profile, method string) (Profile, bool) {
-	switch p {
-	case InteractiveRead, InteractiveWrite:
-		return p, true
-	case "":
-		if method == "GET" || method == "HEAD" {
-			return InteractiveRead, true
-		}
-		return InteractiveWrite, true
-	default:
-		return "", false
-	}
+	eff, ok := schema.ResolveProfile(string(p), method)
+	return Profile(eff), ok
 }
 
 func defaultLimitsFor(p Profile, method string) Limits {
-	p, _ = resolveProfile(p, method)
-	if p == InteractiveRead {
-		return Limits{
-			Deadline:         5 * time.Second,
-			MaxBodyBytes:     0,
-			MaxResponseBytes: 4 * 1024 * 1024,
-			MaxConcurrency:   32,
-		}
-	}
+	res, _ := schema.ResolveEffectiveLimits(schema.SREOptions{}, string(p), method)
 	return Limits{
-		Deadline:         10 * time.Second,
-		MaxBodyBytes:     1 * 1024 * 1024,
-		MaxResponseBytes: 4 * 1024 * 1024,
-		MaxConcurrency:   16,
+		Deadline:         res.Deadline,
+		MaxBodyBytes:     res.MaxBodyBytes,
+		MaxResponseBytes: res.MaxResponseBytes,
+		MaxConcurrency:   res.MaxProfileConcurrency,
 	}
 }

@@ -45,11 +45,12 @@ type PrivacyContract struct {
 
 // CSRFContract avoids abstract booleans and captures mechanism, static origins, and preconditions.
 type CSRFContract struct {
-	Mechanism      string   `json:"mechanism"`
-	TrustedOrigins []string `json:"trustedOrigins"` // nil -> JSON null when dynamic/unknown
-	BypassPatterns []string `json:"bypassPatterns"`
-	Preconditions  []string `json:"preconditions"`
-	Scope          string   `json:"scope"`
+	Mechanism           string   `json:"mechanism"`
+	TrustedOrigins      []string `json:"trustedOrigins"` // nil -> JSON null when dynamic/unknown
+	TrustedOriginsState string   `json:"trustedOriginsState,omitzero"` // "STATIC_EMPTY" | "STATIC_NON_EMPTY" | "UNKNOWN"
+	BypassPatterns      []string `json:"bypassPatterns"`
+	Preconditions       []string `json:"preconditions"`
+	Scope               string   `json:"scope"`
 }
 
 type ContractEntrypoint struct {

@@ -16,6 +16,7 @@ type Status string
 const (
 	StatusMatch    Status = "MATCH"
 	StatusMismatch Status = "MISMATCH"
+	StatusUnknown  Status = "UNKNOWN"
 	StatusNotRun   Status = "NOT_RUN"
 )
 
@@ -100,7 +101,16 @@ func CompareContractJSON(contractJSON []byte, entrypointID string, snap goort.Re
 			Actual:   snap.CSRF.Mechanism,
 		})
 	}
-	if staticEP.CSRFContract.TrustedOrigins != nil && !slices.Equal(staticEP.CSRFContract.TrustedOrigins, snap.CSRF.TrustedOrigins) {
+	hasUnknown := false
+	if staticEP.CSRFContract.TrustedOriginsState == "UNKNOWN" || (staticEP.CSRFContract.TrustedOrigins == nil && staticEP.CSRFContract.TrustedOriginsState != "STATIC_EMPTY") {
+		hasUnknown = true
+		rep.Diffs = append(rep.Diffs, Diff{
+			Layer:    "entrypoint",
+			Field:    "csrf.trustedOrigins",
+			Expected: "<unknown/dynamic>",
+			Actual:   fmt.Sprintf("%v", snap.CSRF.TrustedOrigins),
+		})
+	} else if staticEP.CSRFContract.TrustedOrigins != nil && !slices.Equal(staticEP.CSRFContract.TrustedOrigins, snap.CSRF.TrustedOrigins) {
 		rep.Diffs = append(rep.Diffs, Diff{
 			Layer:    "entrypoint",
 			Field:    "csrf.trustedOrigins",
@@ -155,9 +165,22 @@ func CompareContractJSON(contractJSON []byte, entrypointID string, snap goort.Re
 	}
 
 	if len(rep.Diffs) > 0 {
-		rep.Status = StatusMismatch
+		if hasUnknown && !hasNonUnknownDiff(rep.Diffs) {
+			rep.Status = StatusUnknown
+		} else {
+			rep.Status = StatusMismatch
+		}
 	}
 	return rep, nil
+}
+
+func hasNonUnknownDiff(diffs []Diff) bool {
+	for _, d := range diffs {
+		if d.Expected != "<unknown/dynamic>" {
+			return true
+		}
+	}
+	return false
 }
 
 func compareOperation(rep *Report, s agc.ContractOperation, r goort.RegistryOperation) {

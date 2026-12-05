@@ -57,16 +57,23 @@ type RouteArgRef struct {
 
 // OptionsSummary is the JSON-serializable form of optionsOverrides.
 type OptionsSummary struct {
-	AppID                string   `json:"appId,omitempty"`
-	TrustedOrigins       []string `json:"trustedOrigins,omitempty"`
-	TrustedOriginsStatic bool     `json:"trustedOriginsStatic"`
-	GlobalConcurrency    *int     `json:"globalConcurrency,omitzero"`
-	ReadConcurrency      *int     `json:"readConcurrency,omitzero"`
-	WriteConcurrency     *int     `json:"writeConcurrency,omitzero"`
-	MaxConcurrency       *int     `json:"maxConcurrency,omitzero"`
-	DeadlineMs           *int64   `json:"deadlineMs,omitzero"`
-	MaxBodyBytes         *int64   `json:"maxBodyBytes,omitzero"`
-	MaxResponseBytes     *int64   `json:"maxResponseBytes,omitzero"`
+	AppID                    string   `json:"appId,omitempty"`
+	TrustedOrigins           []string `json:"trustedOrigins,omitempty"`
+	TrustedOriginsStatic     bool     `json:"trustedOriginsStatic"`
+	GlobalConcurrency        *int     `json:"globalConcurrency,omitzero"`
+	GlobalConcurrencyDynamic bool     `json:"globalConcurrencyDynamic,omitzero"`
+	ReadConcurrency          *int     `json:"readConcurrency,omitzero"`
+	ReadConcurrencyDynamic   bool     `json:"readConcurrencyDynamic,omitzero"`
+	WriteConcurrency         *int     `json:"writeConcurrency,omitzero"`
+	WriteConcurrencyDynamic  bool     `json:"writeConcurrencyDynamic,omitzero"`
+	MaxConcurrency           *int     `json:"maxConcurrency,omitzero"`
+	MaxConcurrencyDynamic    bool     `json:"maxConcurrencyDynamic,omitzero"`
+	DeadlineMs               *int64   `json:"deadlineMs,omitzero"`
+	DeadlineDynamic          bool     `json:"deadlineDynamic,omitzero"`
+	MaxBodyBytes             *int64   `json:"maxBodyBytes,omitzero"`
+	MaxBodyBytesDynamic      bool     `json:"maxBodyBytesDynamic,omitzero"`
+	MaxResponseBytes         *int64   `json:"maxResponseBytes,omitzero"`
+	MaxResponseBytesDynamic  bool     `json:"maxResponseBytesDynamic,omitzero"`
 }
 
 // EntrypointSummary captures a single goort.New(...) call within a function declaration.
@@ -87,31 +94,45 @@ func builderKey(loc SourceLocation) string {
 
 func toOptionsSummary(ov optionsOverrides) OptionsSummary {
 	return OptionsSummary{
-		AppID:                ov.AppID,
-		TrustedOrigins:       slices.Clone(ov.TrustedOrigins),
-		TrustedOriginsStatic: ov.TrustedOriginsStatic,
-		GlobalConcurrency:    ov.GlobalConcurrency,
-		ReadConcurrency:      ov.ReadConcurrency,
-		WriteConcurrency:     ov.WriteConcurrency,
-		MaxConcurrency:       ov.MaxConcurrency,
-		DeadlineMs:           ov.DeadlineMs,
-		MaxBodyBytes:         ov.MaxBodyBytes,
-		MaxResponseBytes:     ov.MaxResponseBytes,
+		AppID:                    ov.AppID,
+		TrustedOrigins:           slices.Clone(ov.TrustedOrigins),
+		TrustedOriginsStatic:     ov.TrustedOriginsStatic,
+		GlobalConcurrency:        ov.GlobalConcurrency,
+		GlobalConcurrencyDynamic: ov.GlobalConcurrencyDynamic,
+		ReadConcurrency:          ov.ReadConcurrency,
+		ReadConcurrencyDynamic:   ov.ReadConcurrencyDynamic,
+		WriteConcurrency:         ov.WriteConcurrency,
+		WriteConcurrencyDynamic:  ov.WriteConcurrencyDynamic,
+		MaxConcurrency:           ov.MaxConcurrency,
+		MaxConcurrencyDynamic:    ov.MaxConcurrencyDynamic,
+		DeadlineMs:               ov.DeadlineMs,
+		DeadlineDynamic:          ov.DeadlineDynamic,
+		MaxBodyBytes:             ov.MaxBodyBytes,
+		MaxBodyBytesDynamic:      ov.MaxBodyBytesDynamic,
+		MaxResponseBytes:         ov.MaxResponseBytes,
+		MaxResponseBytesDynamic:  ov.MaxResponseBytesDynamic,
 	}
 }
 
 func fromOptionsSummary(os OptionsSummary) optionsOverrides {
 	return optionsOverrides{
-		AppID:                os.AppID,
-		TrustedOrigins:       slices.Clone(os.TrustedOrigins),
-		TrustedOriginsStatic: os.TrustedOriginsStatic,
-		GlobalConcurrency:    os.GlobalConcurrency,
-		ReadConcurrency:      os.ReadConcurrency,
-		WriteConcurrency:     os.WriteConcurrency,
-		MaxConcurrency:       os.MaxConcurrency,
-		DeadlineMs:           os.DeadlineMs,
-		MaxBodyBytes:         os.MaxBodyBytes,
-		MaxResponseBytes:     os.MaxResponseBytes,
+		AppID:                    os.AppID,
+		TrustedOrigins:           slices.Clone(os.TrustedOrigins),
+		TrustedOriginsStatic:     os.TrustedOriginsStatic,
+		GlobalConcurrency:        os.GlobalConcurrency,
+		GlobalConcurrencyDynamic: os.GlobalConcurrencyDynamic,
+		ReadConcurrency:          os.ReadConcurrency,
+		ReadConcurrencyDynamic:   os.ReadConcurrencyDynamic,
+		WriteConcurrency:         os.WriteConcurrency,
+		WriteConcurrencyDynamic:  os.WriteConcurrencyDynamic,
+		MaxConcurrency:           os.MaxConcurrency,
+		MaxConcurrencyDynamic:    os.MaxConcurrencyDynamic,
+		DeadlineMs:               os.DeadlineMs,
+		DeadlineDynamic:          os.DeadlineDynamic,
+		MaxBodyBytes:             os.MaxBodyBytes,
+		MaxBodyBytesDynamic:      os.MaxBodyBytesDynamic,
+		MaxResponseBytes:         os.MaxResponseBytes,
+		MaxResponseBytesDynamic:  os.MaxResponseBytesDynamic,
 	}
 }
 
@@ -290,6 +311,13 @@ func ExtractPackageSummary(rootDir string, pkg *LoadedPackage) PackageSummary {
 					origins = []string{}
 				}
 				csrfContract.TrustedOrigins = origins
+				if len(origins) == 0 {
+					csrfContract.TrustedOriginsState = "STATIC_EMPTY"
+				} else {
+					csrfContract.TrustedOriginsState = "STATIC_NON_EMPTY"
+				}
+			} else {
+				csrfContract.TrustedOriginsState = "UNKNOWN"
 			}
 
 			epSum := EntrypointSummary{
@@ -503,6 +531,7 @@ func AggregateSummaries(patterns []string, buildFlags []string, summaries []*Pac
 	}
 
 	seenEntrypoints := make(map[string]bool)
+	var hasMandUnknown bool
 
 	for _, s := range sorted {
 		for _, ep := range s.Entrypoints {
@@ -524,6 +553,17 @@ func AggregateSummaries(patterns []string, buildFlags []string, summaries []*Pac
 				GlobalConcurrency: ep.Overrides.GlobalConcurrency,
 				CSRFContract:      ep.CSRFContract,
 			})
+			if ep.CSRFContract.TrustedOriginsState == "UNKNOWN" {
+				diags = append(diags, Diagnostic{
+					SchemaVersion: GraphVersion, RuleID: "GOORT-SEC-003", Severity: SeverityWarn, Axis: "security",
+					EntrypointID: ep.EntrypointID, Verdict: VerdictUnknown,
+					Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "csrf_trusted_origins"},
+					SourceLocation: ep.SourceLocation,
+					Message:        "Options.TrustedOrigins is dynamic and cannot be statically verified.",
+					Remediation:    "Declare Options.TrustedOrigins using a static []string literal of constant strings.",
+					NextAction:     ActionEscalateToHuman,
+				})
+			}
 			graph.StructureEntrypoints = append(graph.StructureEntrypoints, StructureEntrypoint{
 				EntrypointID:   ep.EntrypointID,
 				ExplicitAppID:  ep.ExplicitAppID,
@@ -595,7 +635,7 @@ func AggregateSummaries(patterns []string, buildFlags []string, summaries []*Pac
 				sop := b.StructureOp
 				cop.EntrypointID = ep.EntrypointID
 				sop.EntrypointID = ep.EntrypointID
-				cop.Reliability.EffectiveLimits = resolveEffectiveLimits(b.Profile, ov)
+				cop.Reliability.EffectiveLimits = resolveEffectiveLimits(cop.Method, b.Profile, ov)
 
 				if seenOpIDs[cop.OperationID] {
 					diags = append(diags, Diagnostic{
@@ -688,6 +728,6 @@ func AggregateSummaries(patterns []string, buildFlags []string, summaries []*Pac
 		Contract:            cp,
 		Structure:           sp,
 		Evidence:            ep,
-		HasMandatoryUnknown: false,
+		HasMandatoryUnknown: hasMandUnknown,
 	}
 }
