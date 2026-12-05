@@ -12,7 +12,7 @@
 - `float64`: Must be finite; `NaN` and `±Inf` are rejected.
 - `time.Time`: RFC 3339 (`rfc3339`).
 - `required` / `optional` / `nullable` / `omitzero`: `*T` without `omitzero` encodes `null` when `nil`; `omitzero` omits zero values.
-- `[]T`: `nil` slice vs empty `[]` follow `encoding/json/v2` rules (`nil` -> `null` or omitted with `omitzero`; non-nil empty `[]T{}` -> `[]`).
+- `[]T`: Non-omitted `nil` slices and empty `[]T{}` both serialize as JSON `[]` (`FormatNilSliceAsEmpty(true)` in `internal/binding`), never `null`. When `omitzero` is specified, a `nil` slice is omitted from the JSON object.
 
 ## 3. OpenAPI `HEAD` Representation Options for P1a
 *(Analysis only; OpenAPI generator is deferred to P1a)*

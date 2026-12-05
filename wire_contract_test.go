@@ -17,7 +17,8 @@ import (
 )
 
 type wireNestedDTO struct {
-	Code string `json:"code" goort:"required,non_sensitive"`
+	Code  string   `json:"code" goort:"required,non_sensitive"`
+	Items []string `json:"items,omitzero" goort:"non_sensitive"`
 }
 
 type wirePostIn struct {
@@ -166,6 +167,22 @@ func TestWireContract_RealLoopbackHTTP(t *testing.T) {
 	}
 	if _, hasNullable := gotMap["nullable"]; !hasNullable || gotMap["nullable"] != nil {
 		t.Fatalf("nullable nil field without omitzero must be JSON null, got %s", getBody)
+	}
+	// A05: non-omitted nil slice MUST serialize as [] (empty JSON array), NEVER null
+	nilSliceVal, hasNilSlice := gotMap["nilSlice"].([]any)
+	if !hasNilSlice || len(nilSliceVal) != 0 {
+		t.Fatalf("A05: non-omitted nilSlice must serialize as JSON [], got %#v (body=%s)", gotMap["nilSlice"], getBody)
+	}
+	emptyArrVal, hasEmptyArr := gotMap["emptyArr"].([]any)
+	if !hasEmptyArr || len(emptyArrVal) != 0 {
+		t.Fatalf("A05: emptyArr must serialize as JSON [], got %#v", gotMap["emptyArr"])
+	}
+	nestedMap, ok := gotMap["nested"].(map[string]any)
+	if !ok {
+		t.Fatalf("expected nested object, got %#v", gotMap["nested"])
+	}
+	if _, hasNestedOmittedItems := nestedMap["items"]; hasNestedOmittedItems {
+		t.Fatalf("A05: omitzero nil slice in nested DTO must be omitted, got %#v", nestedMap)
 	}
 
 	respHead, err := client.Head(baseURL + "/items/9007199254740993")

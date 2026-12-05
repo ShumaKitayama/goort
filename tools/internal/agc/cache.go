@@ -56,6 +56,7 @@ type WorkspaceManifest struct {
 	Key                string                     `json:"key"`
 	BuildContextDigest string                     `json:"buildContextDigest"`
 	ToolDigest         string                     `json:"toolDigest"`
+	PackageTreeDigest  string                     `json:"packageTreeDigest"`
 	Packages           map[string]ManifestPkgInfo `json:"packages"`
 	GraphKey           string                     `json:"graphKey"`
 	EntryDigest        string                     `json:"entryDigest"`

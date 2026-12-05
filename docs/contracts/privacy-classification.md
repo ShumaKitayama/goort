@@ -9,7 +9,7 @@
 - `GOORT-RATCHET-PRIV-001` (`BLOCK`, SafetyFloor): Downgrading `sensitive` to `non_sensitive`, `unknown`, or legacy `none`.
 - `GOORT-RATCHET-PRIV-002` (`INFO`): Upgrading a field to `sensitive`.
 - `GOORT-RATCHET-PRIV-003` (`REVIEW`, SafetyFloor): Adding any new field (including inside a new Operation, new App, nested struct, or slice element) with `unknown`/`none` classification, or removing `non_sensitive`.
-- `GOORT-RATCHET-PRIV-004` (`REVIEW`, SafetyFloor): Changing an existing `unknown`/`none` field to explicit `non_sensitive` (requires human confirmation).
+- `GOORT-RATCHET-PRIV-004` (`REVIEW`, SafetyFloor): Adding any new leaf field declared `non_sensitive` (A01), or changing an existing `unknown`/`none` field to explicit `non_sensitive` (requires human confirmation).
 
 ## 3. v1 -> v2 Migration
 `SchemaIRVersion` is bumped to `goort.schema/v2` and `SnapshotSchemaVersion` to `goort.snapshot/v2`. Legacy `goort.snapshot/v1` `"none"` values are recognized via `IsUnclassified()` and NEVER implicitly upgraded to `non_sensitive`.

@@ -2,8 +2,11 @@ package agc
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -319,10 +322,12 @@ func runIncrementalAttempt(
 		Key:    graphKey,
 		Result: res,
 	})
+	pkgTreeDigest, _ := computeWorkspacePackageTreeDigest(bc.WorkspaceRoot)
 	_ = writeManifest(bc.WorkspaceRoot, WorkspaceManifest{
 		Key:                manifestKey,
 		BuildContextDigest: buildDigest,
 		ToolDigest:         toolDigest,
+		PackageTreeDigest:  pkgTreeDigest,
 		Packages:           newManifestPkgs,
 		GraphKey:           graphKey,
 	})
@@ -331,7 +336,61 @@ func runIncrementalAttempt(
 	return res, report, false
 }
 
+func computeWorkspacePackageTreeDigest(rootDir string) (string, error) {
+	absRoot, err := filepath.Abs(rootDir)
+	if err != nil {
+		return "", err
+	}
+	dirFiles := make(map[string][]string)
+	err = filepath.WalkDir(absRoot, func(path string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		name := d.Name()
+		if d.IsDir() {
+			if path != absRoot && (strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || name == "node_modules") {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if strings.HasSuffix(name, ".go") {
+			relDir, relErr := filepath.Rel(absRoot, filepath.Dir(path))
+			if relErr != nil {
+				return relErr
+			}
+			slashDir := filepath.ToSlash(relDir)
+			dirFiles[slashDir] = append(dirFiles[slashDir], name)
+		}
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	dirs := make([]string, 0, len(dirFiles))
+	for d := range dirFiles {
+		dirs = append(dirs, d)
+	}
+	slices.Sort(dirs)
+
+	h := sha256.New()
+	writeLenStr(h, "goort.agc.pkgtree/v1")
+	for _, d := range dirs {
+		writeLenStr(h, d)
+		files := dirFiles[d]
+		slices.Sort(files)
+		for _, f := range files {
+			writeLenStr(h, f)
+		}
+	}
+	return "sha256:" + hex.EncodeToString(h.Sum(nil)), nil
+}
+
 func checkManifestInputs(workspaceRoot string, manifest WorkspaceManifest) (bool, []string, map[string][]FileFingerprint, error) {
+	curTree, tErr := computeWorkspacePackageTreeDigest(workspaceRoot)
+	if tErr != nil || manifest.PackageTreeDigest == "" || curTree != manifest.PackageTreeDigest {
+		return false, nil, nil, fmt.Errorf("workspace package tree changed")
+	}
+
 	allMatch := true
 	var changed []string
 	newFiles := make(map[string][]FileFingerprint, len(manifest.Packages))
@@ -559,10 +618,12 @@ func tryTargetedIncremental(
 		Key:    graphKey,
 		Result: res,
 	})
+	pkgTreeDigest, _ := computeWorkspacePackageTreeDigest(bc.WorkspaceRoot)
 	_ = writeManifest(bc.WorkspaceRoot, WorkspaceManifest{
 		Key:                manifestKey,
 		BuildContextDigest: buildDigest,
 		ToolDigest:         toolDigest,
+		PackageTreeDigest:  pkgTreeDigest,
 		Packages:           newManifestPkgs,
 		GraphKey:           graphKey,
 	})
