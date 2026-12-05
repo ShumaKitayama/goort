@@ -85,7 +85,16 @@ func CompareContractJSON(contractJSON []byte, entrypointID string, snap goort.Re
 		return rep, nil
 	}
 
-	if staticEP.GlobalConcurrency != nil && *staticEP.GlobalConcurrency != snap.GlobalConcurrency {
+	hasUnknown := false
+	if staticEP.GlobalConcurrency == nil {
+		hasUnknown = true
+		rep.Diffs = append(rep.Diffs, Diff{
+			Layer:    "entrypoint",
+			Field:    "globalConcurrency",
+			Expected: "<unknown/dynamic>",
+			Actual:   fmt.Sprintf("%d", snap.GlobalConcurrency),
+		})
+	} else if *staticEP.GlobalConcurrency != snap.GlobalConcurrency {
 		rep.Diffs = append(rep.Diffs, Diff{
 			Layer:    "entrypoint",
 			Field:    "globalConcurrency",
@@ -101,7 +110,6 @@ func CompareContractJSON(contractJSON []byte, entrypointID string, snap goort.Re
 			Actual:   snap.CSRF.Mechanism,
 		})
 	}
-	hasUnknown := false
 	if staticEP.CSRFContract.TrustedOriginsState == "UNKNOWN" || (staticEP.CSRFContract.TrustedOrigins == nil && staticEP.CSRFContract.TrustedOriginsState != "STATIC_EMPTY") {
 		hasUnknown = true
 		rep.Diffs = append(rep.Diffs, Diff{
@@ -165,13 +173,22 @@ func CompareContractJSON(contractJSON []byte, entrypointID string, snap goort.Re
 	}
 
 	if len(rep.Diffs) > 0 {
-		if hasUnknown && !hasNonUnknownDiff(rep.Diffs) {
+		if !hasNonUnknownDiff(rep.Diffs) && (hasUnknown || hasAnyUnknownDiff(rep.Diffs)) {
 			rep.Status = StatusUnknown
 		} else {
 			rep.Status = StatusMismatch
 		}
 	}
 	return rep, nil
+}
+
+func hasAnyUnknownDiff(diffs []Diff) bool {
+	for _, d := range diffs {
+		if d.Expected == "<unknown/dynamic>" {
+			return true
+		}
+	}
+	return false
 }
 
 func hasNonUnknownDiff(diffs []Diff) bool {
@@ -204,19 +221,36 @@ func compareOperation(rep *Report, s agc.ContractOperation, r goort.RegistryOper
 		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "profile", Expected: s.Reliability.Profile, Actual: r.Profile})
 	}
 	lim := s.Reliability.EffectiveLimits
-	if lim.DeadlineMs != nil && *lim.DeadlineMs != r.EffectiveLimits.DeadlineMs {
-		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.deadlineMs", Expected: fmt.Sprintf("%d", *lim.DeadlineMs), Actual: fmt.Sprintf("%d", r.EffectiveLimits.DeadlineMs)})
+	switch {
+	case lim.DeadlineNs == nil && lim.DeadlineMs == nil:
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.deadline", Expected: "<unknown/dynamic>", Actual: fmt.Sprintf("%dns", r.EffectiveLimits.DeadlineNs)})
+	case lim.DeadlineNs != nil && r.EffectiveLimits.DeadlineNs != 0:
+		if *lim.DeadlineNs != r.EffectiveLimits.DeadlineNs {
+			rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.deadlineNs", Expected: fmt.Sprintf("%d", *lim.DeadlineNs), Actual: fmt.Sprintf("%d", r.EffectiveLimits.DeadlineNs)})
+		}
+	case lim.DeadlineMs != nil:
+		if *lim.DeadlineMs != r.EffectiveLimits.DeadlineMs {
+			rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.deadlineMs", Expected: fmt.Sprintf("%d", *lim.DeadlineMs), Actual: fmt.Sprintf("%d", r.EffectiveLimits.DeadlineMs)})
+		}
 	}
-	if lim.MaxBodyBytes != nil && *lim.MaxBodyBytes != r.EffectiveLimits.MaxBodyBytes {
+	if lim.MaxBodyBytes == nil {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxBodyBytes", Expected: "<unknown/dynamic>", Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxBodyBytes)})
+	} else if *lim.MaxBodyBytes != r.EffectiveLimits.MaxBodyBytes {
 		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxBodyBytes", Expected: fmt.Sprintf("%d", *lim.MaxBodyBytes), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxBodyBytes)})
 	}
-	if lim.MaxResponseBytes != nil && *lim.MaxResponseBytes != r.EffectiveLimits.MaxResponseBytes {
+	if lim.MaxResponseBytes == nil {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxResponseBytes", Expected: "<unknown/dynamic>", Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxResponseBytes)})
+	} else if *lim.MaxResponseBytes != r.EffectiveLimits.MaxResponseBytes {
 		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxResponseBytes", Expected: fmt.Sprintf("%d", *lim.MaxResponseBytes), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxResponseBytes)})
 	}
-	if lim.MaxProfileConcurrency != nil && *lim.MaxProfileConcurrency != r.EffectiveLimits.MaxProfileConcurrency {
+	if lim.MaxProfileConcurrency == nil {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxProfileConcurrency", Expected: "<unknown/dynamic>", Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxProfileConcurrency)})
+	} else if *lim.MaxProfileConcurrency != r.EffectiveLimits.MaxProfileConcurrency {
 		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxProfileConcurrency", Expected: fmt.Sprintf("%d", *lim.MaxProfileConcurrency), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxProfileConcurrency)})
 	}
-	if lim.MaxGlobalConcurrency != nil && *lim.MaxGlobalConcurrency != r.EffectiveLimits.MaxGlobalConcurrency {
+	if lim.MaxGlobalConcurrency == nil {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxGlobalConcurrency", Expected: "<unknown/dynamic>", Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxGlobalConcurrency)})
+	} else if *lim.MaxGlobalConcurrency != r.EffectiveLimits.MaxGlobalConcurrency {
 		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxGlobalConcurrency", Expected: fmt.Sprintf("%d", *lim.MaxGlobalConcurrency), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxGlobalConcurrency)})
 	}
 

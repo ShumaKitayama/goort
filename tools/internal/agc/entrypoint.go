@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/types"
+	"net/http"
 	"slices"
 	"time"
 
@@ -22,7 +23,7 @@ type optionsOverrides struct {
 	WriteConcurrencyDynamic  bool
 	MaxConcurrency           *int
 	MaxConcurrencyDynamic    bool
-	DeadlineMs               *int64
+	DeadlineNs               *int64
 	DeadlineDynamic          bool
 	MaxBodyBytes             *int64
 	MaxBodyBytesDynamic      bool
@@ -468,6 +469,20 @@ func (st *analyzerState) resolveEntrypoint(pkg *LoadedPackage, fnDecl *ast.FuncD
 			if !allConst {
 				ep.Overrides.TrustedOriginsStatic = false
 			} else {
+				csrfChecker := http.NewCrossOriginProtection()
+				for _, orig := range origins {
+					if err := csrfChecker.AddTrustedOrigin(orig); err != nil {
+						st.addDiag(Diagnostic{
+							SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "security",
+							EntrypointID: ep.ID, Verdict: VerdictViolated,
+							Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "csrf_trusted_origins"},
+							SourceLocation: makeSourceLocation(st.rootDir, pkg.Fset, kv.Value.Pos()),
+							Message:        fmt.Sprintf("Invalid static Options.TrustedOrigins entry %q: %v", orig, err),
+							Remediation:    "Use valid scheme://host[:port] origins accepted by net/http.CrossOriginProtection.",
+							NextAction:     ActionFix,
+						})
+					}
+				}
 				ep.Overrides.TrustedOrigins = origins
 			}
 		case "MaxGlobalConcurrency":
@@ -520,8 +535,8 @@ func (st *analyzerState) resolveEntrypoint(pkg *LoadedPackage, fnDecl *ast.FuncD
 				if n < 0 {
 					st.addNegativeSREDiag(pkg, kv.Value, ep.ID, "Options.Deadline")
 				} else if n > 0 {
-					ms := n / 1_000_000
-					ep.Overrides.DeadlineMs = &ms
+					ns := n
+					ep.Overrides.DeadlineNs = &ns
 				}
 			} else {
 				ep.Overrides.DeadlineDynamic = true
@@ -695,8 +710,8 @@ func resolveEffectiveLimits(method, profile string, ov optionsOverrides) LimitsC
 	if ov.MaxConcurrency != nil {
 		sreOpts.MaxConcurrency = *ov.MaxConcurrency
 	}
-	if ov.DeadlineMs != nil {
-		sreOpts.Deadline = time.Duration(*ov.DeadlineMs) * time.Millisecond
+	if ov.DeadlineNs != nil {
+		sreOpts.Deadline = time.Duration(*ov.DeadlineNs)
 	}
 	if ov.MaxBodyBytes != nil {
 		sreOpts.MaxBodyBytes = *ov.MaxBodyBytes
@@ -710,13 +725,15 @@ func resolveEffectiveLimits(method, profile string, ov optionsOverrides) LimitsC
 		return LimitsContract{}
 	}
 
-	dl := resolved.DeadlineMs
+	dlMs := resolved.DeadlineMs
+	dlNs := resolved.DeadlineNs
 	body := resolved.MaxBodyBytes
 	resp := resolved.MaxResponseBytes
 	profConc := resolved.MaxProfileConcurrency
 
 	out := LimitsContract{
-		DeadlineMs:            &dl,
+		DeadlineMs:            &dlMs,
+		DeadlineNs:            &dlNs,
 		MaxBodyBytes:          &body,
 		MaxResponseBytes:      &resp,
 		MaxProfileConcurrency: &profConc,
@@ -724,6 +741,7 @@ func resolveEffectiveLimits(method, profile string, ov optionsOverrides) LimitsC
 	}
 	if ov.DeadlineDynamic {
 		out.DeadlineMs = nil
+		out.DeadlineNs = nil
 	}
 	if ov.MaxBodyBytesDynamic && method != "GET" && method != "HEAD" && resolved.Profile != schema.ProfileInteractiveRead {
 		out.MaxBodyBytes = nil

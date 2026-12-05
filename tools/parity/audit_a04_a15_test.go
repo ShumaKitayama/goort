@@ -121,7 +121,7 @@ func NewApp() (*g.App, error) {
 func TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC(t *testing.T) {
 	for _, badOrigin := range []string{
 		"https://app.example.test/path",
-		"ftp://bad.example.test",
+		"https://app.example.test?q=1",
 		"not-an-origin",
 	} {
 		t.Run(badOrigin, func(t *testing.T) {

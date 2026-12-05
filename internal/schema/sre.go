@@ -37,11 +37,20 @@ type SREOptions struct {
 type ResolvedSRELimits struct {
 	Profile               string
 	Deadline              time.Duration
+	DeadlineNs            int64
 	DeadlineMs            int64
 	MaxBodyBytes          int64
 	MaxResponseBytes      int64
 	MaxProfileConcurrency int
 	MaxGlobalConcurrency  int
+}
+
+// ResolveAppConcurrency resolves App-level global, read, and write concurrency caps.
+func ResolveAppConcurrency(opts SREOptions) (globalCap, readCap, writeCap int) {
+	globalCap = cmp.Or(opts.MaxGlobalConcurrency, DefaultGlobalConcurrency)
+	readCap = cmp.Or(opts.MaxConcurrency, opts.MaxReadConcurrency, DefaultReadConcurrency)
+	writeCap = cmp.Or(opts.MaxConcurrency, opts.MaxWriteConcurrency, DefaultWriteConcurrency)
+	return globalCap, readCap, writeCap
 }
 
 // ValidateSREOptions rejects any negative SRE option values.
@@ -91,9 +100,7 @@ func ResolveEffectiveLimits(opts SREOptions, profile, method string) (ResolvedSR
 		return ResolvedSRELimits{}, fmt.Errorf("unknown profile %q", profile)
 	}
 
-	globalCap := cmp.Or(opts.MaxGlobalConcurrency, DefaultGlobalConcurrency)
-	readCap := cmp.Or(opts.MaxConcurrency, opts.MaxReadConcurrency, DefaultReadConcurrency)
-	writeCap := cmp.Or(opts.MaxConcurrency, opts.MaxWriteConcurrency, DefaultWriteConcurrency)
+	globalCap, readCap, writeCap := ResolveAppConcurrency(opts)
 
 	var dl time.Duration
 	var body, resp int64
@@ -126,6 +133,7 @@ func ResolveEffectiveLimits(opts SREOptions, profile, method string) (ResolvedSR
 	return ResolvedSRELimits{
 		Profile:               effProfile,
 		Deadline:              dl,
+		DeadlineNs:            dl.Nanoseconds(),
 		DeadlineMs:            dl.Milliseconds(),
 		MaxBodyBytes:          body,
 		MaxResponseBytes:      resp,

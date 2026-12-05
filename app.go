@@ -1,7 +1,6 @@
 package goort
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -91,9 +90,7 @@ func New(opts Options, routes ...Route) (*App, error) {
 		}
 	}
 
-	globalCap := cmp.Or(opts.MaxGlobalConcurrency, DefaultGlobalConcurrency)
-	readCap := cmp.Or(opts.MaxConcurrency, opts.MaxReadConcurrency, defaultLimitsFor(InteractiveRead, "GET").MaxConcurrency)
-	writeCap := cmp.Or(opts.MaxConcurrency, opts.MaxWriteConcurrency, defaultLimitsFor(InteractiveWrite, "POST").MaxConcurrency)
+	globalCap, readCap, writeCap := schema.ResolveAppConcurrency(sreOpts)
 	global := runtime.NewLimiter(globalCap)
 	profileLimiters := map[Profile]*runtime.Limiter{
 		InteractiveRead:  runtime.NewLimiter(readCap),
@@ -300,6 +297,7 @@ func New(opts Options, routes ...Route) (*App, error) {
 			Profile: string(profile),
 			EffectiveLimits: RegistryLimits{
 				DeadlineMs:            limits.Deadline.Milliseconds(),
+				DeadlineNs:            limits.Deadline.Nanoseconds(),
 				MaxBodyBytes:          limits.MaxBodyBytes,
 				MaxResponseBytes:      limits.MaxResponseBytes,
 				MaxProfileConcurrency: profileCaps[profile],

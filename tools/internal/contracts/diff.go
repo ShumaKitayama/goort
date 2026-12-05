@@ -294,8 +294,12 @@ func diffReliability(ep, op string, oldR, newR agc.ReliabilityContract) []Change
 		evs = append(evs, newChange("PROFILE_CHANGED", ep, op, "reliability.profile", oldR.Profile, newR.Profile, compat))
 	}
 	ol, nl := oldR.EffectiveLimits, newR.EffectiveLimits
-	if !int64PtrEqual(ol.DeadlineMs, nl.DeadlineMs) {
-		evs = append(evs, newChange("TIMEOUT_CHANGED", ep, op, "reliability.effectiveLimits.deadlineMs", ol.DeadlineMs, nl.DeadlineMs, compat))
+	if !int64PtrEqual(ol.DeadlineNs, nl.DeadlineNs) || (ol.DeadlineNs == nil && nl.DeadlineNs == nil && !int64PtrEqual(ol.DeadlineMs, nl.DeadlineMs)) {
+		beforeDL, afterDL := ol.DeadlineNs, nl.DeadlineNs
+		if beforeDL == nil && afterDL == nil {
+			beforeDL, afterDL = ol.DeadlineMs, nl.DeadlineMs
+		}
+		evs = append(evs, newChange("TIMEOUT_CHANGED", ep, op, "reliability.effectiveLimits.deadline", beforeDL, afterDL, compat))
 	}
 	if !int64PtrEqual(ol.MaxBodyBytes, nl.MaxBodyBytes) {
 		evs = append(evs, newChange("REQUEST_LIMIT_CHANGED", ep, op, "reliability.effectiveLimits.maxBodyBytes", ol.MaxBodyBytes, nl.MaxBodyBytes, compat))

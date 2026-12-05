@@ -68,7 +68,7 @@ type OptionsSummary struct {
 	WriteConcurrencyDynamic  bool     `json:"writeConcurrencyDynamic,omitzero"`
 	MaxConcurrency           *int     `json:"maxConcurrency,omitzero"`
 	MaxConcurrencyDynamic    bool     `json:"maxConcurrencyDynamic,omitzero"`
-	DeadlineMs               *int64   `json:"deadlineMs,omitzero"`
+	DeadlineNs               *int64   `json:"deadlineNs,omitzero"`
 	DeadlineDynamic          bool     `json:"deadlineDynamic,omitzero"`
 	MaxBodyBytes             *int64   `json:"maxBodyBytes,omitzero"`
 	MaxBodyBytesDynamic      bool     `json:"maxBodyBytesDynamic,omitzero"`
@@ -105,7 +105,7 @@ func toOptionsSummary(ov optionsOverrides) OptionsSummary {
 		WriteConcurrencyDynamic:  ov.WriteConcurrencyDynamic,
 		MaxConcurrency:           ov.MaxConcurrency,
 		MaxConcurrencyDynamic:    ov.MaxConcurrencyDynamic,
-		DeadlineMs:               ov.DeadlineMs,
+		DeadlineNs:               ov.DeadlineNs,
 		DeadlineDynamic:          ov.DeadlineDynamic,
 		MaxBodyBytes:             ov.MaxBodyBytes,
 		MaxBodyBytesDynamic:      ov.MaxBodyBytesDynamic,
@@ -127,7 +127,7 @@ func fromOptionsSummary(os OptionsSummary) optionsOverrides {
 		WriteConcurrencyDynamic:  os.WriteConcurrencyDynamic,
 		MaxConcurrency:           os.MaxConcurrency,
 		MaxConcurrencyDynamic:    os.MaxConcurrencyDynamic,
-		DeadlineMs:               os.DeadlineMs,
+		DeadlineNs:               os.DeadlineNs,
 		DeadlineDynamic:          os.DeadlineDynamic,
 		MaxBodyBytes:             os.MaxBodyBytes,
 		MaxBodyBytesDynamic:      os.MaxBodyBytesDynamic,

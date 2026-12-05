@@ -56,7 +56,11 @@ func ValidateOperationSemantics(op agc.ContractOperation) error {
 	}
 
 	lim := op.Reliability.EffectiveLimits
-	if lim.DeadlineMs != nil && *lim.DeadlineMs <= 0 {
+	if lim.DeadlineNs != nil {
+		if *lim.DeadlineNs <= 0 {
+			return fmt.Errorf("operation %s/%s: deadlineNs must be > 0, got %d", op.EntrypointID, op.OperationID, *lim.DeadlineNs)
+		}
+	} else if lim.DeadlineMs != nil && *lim.DeadlineMs <= 0 {
 		return fmt.Errorf("operation %s/%s: deadlineMs must be > 0, got %d", op.EntrypointID, op.OperationID, *lim.DeadlineMs)
 	}
 	if lim.MaxBodyBytes != nil && *lim.MaxBodyBytes < 0 {

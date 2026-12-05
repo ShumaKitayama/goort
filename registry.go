@@ -51,6 +51,7 @@ type RegistryAccess struct {
 // RegistryLimits describes the effective SRE runtime limits for an operation.
 type RegistryLimits struct {
 	DeadlineMs            int64 `json:"deadlineMs"`
+	DeadlineNs            int64 `json:"deadlineNs,omitzero"`
 	MaxBodyBytes          int64 `json:"maxBodyBytes"`
 	MaxResponseBytes      int64 `json:"maxResponseBytes"`
 	MaxProfileConcurrency int   `json:"maxProfileConcurrency"`
