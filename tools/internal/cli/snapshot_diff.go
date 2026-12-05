@@ -11,6 +11,7 @@ import (
 
 	"github.com/goort-dev/goort/tools/internal/agc"
 	"github.com/goort-dev/goort/tools/internal/contracts"
+	"github.com/goort-dev/goort/tools/internal/policy"
 	"github.com/goort-dev/goort/tools/internal/protocol"
 )
 
@@ -188,12 +189,13 @@ func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) i
 
 func runDiff(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var cf commonFlags
-	var baseDir, candDir, operation string
+	var baseDir, candDir, operation, policyPath string
 	fs := flag.NewFlagSet("diff", flag.ContinueOnError)
 	registerCommonFlags(fs, &cf)
 	fs.StringVar(&baseDir, "base", "", "baseline snapshot directory")
 	fs.StringVar(&candDir, "candidate", "", "candidate snapshot directory (default: <dir>/.goort/contracts)")
 	fs.StringVar(&operation, "operation", "", "filter displayed changes by operationId")
+	fs.StringVar(&policyPath, "policy", "", "optional policy evaluation (builtin or path to .goort/policy.json)")
 
 	if err := parseFlags(fs, args, commonBoolFlags); err != nil {
 		return failArgs("diff", "text", err, stdout, stderr)
@@ -223,9 +225,28 @@ func runDiff(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 
 	fullDiff := contracts.DiffSnapshotSets(baseSet, candSet)
 
+	var polRes *policy.PolicyResult
+	if policyPath != "" {
+		cfg := policy.BuiltinDefaultPolicy()
+		src := "builtin"
+		if policyPath != "builtin" {
+			loaded, err := policy.LoadPolicyFile(policyPath)
+			if err != nil {
+				return emitDiffInvalid(format, "policy", err, stdout, stderr)
+			}
+			cfg = loaded
+			src = "file"
+		}
+		pr := policy.Evaluate(fullDiff, cfg, src)
+		polRes = &pr
+		fullDiff.PolicyEvaluation = string(pr.Decision)
+		if pr.Validity != "VALID" {
+			return emitDiffInvalid(format, "policy", errors.New("policy evaluation marked diff INVALID"), stdout, stderr)
+		}
+	}
+
 	// Filter only displayed events if --entrypoint or --operation is specified;
 	// fullDiff.ChangeSetDigest, BaselineDigest, CandidateDigest, and Compatibility remain over full sets.
-	displayChanges := fullDiff.Changes
 	if cf.entrypoint != "" || operation != "" {
 		filtered := make([]contracts.ChangeEvent, 0)
 		for _, ch := range fullDiff.Changes {
@@ -238,7 +259,22 @@ func runDiff(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			filtered = append(filtered, ch)
 		}
 		fullDiff.Changes = filtered
-		_ = displayChanges
+	}
+
+	var dataOut any = fullDiff
+	if polRes != nil {
+		dataOut = map[string]any{
+			"validity":         fullDiff.Validity,
+			"baselineDigest":   fullDiff.BaselineDigest,
+			"candidateDigest":  fullDiff.CandidateDigest,
+			"changeSetDigest":  fullDiff.ChangeSetDigest,
+			"hasChanges":       fullDiff.HasChanges,
+			"compatibility":    fullDiff.Compatibility,
+			"policyEvaluation": fullDiff.PolicyEvaluation,
+			"changes":          fullDiff.Changes,
+			"renameCandidates": fullDiff.RenameCandidates,
+			"policy":           polRes,
+		}
 	}
 
 	if format == "json" {
@@ -255,7 +291,7 @@ func runDiff(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			RuntimeRegistryParity: "NOT_RUN",
 			BusinessAuthorization: "UNKNOWN",
 		}
-		env.Data = fullDiff
+		env.Data = dataOut
 		_ = protocol.EncodeJSON(stdout, env)
 		return 0
 	}

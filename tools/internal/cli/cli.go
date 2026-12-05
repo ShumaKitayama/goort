@@ -12,7 +12,9 @@ import (
 	"time"
 
 	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/goort-dev/goort/tools/internal/policy"
 	"github.com/goort-dev/goort/tools/internal/protocol"
+	"github.com/goort-dev/goort/tools/internal/ratchet"
 )
 
 const ExitCancelled = 130
@@ -195,10 +197,20 @@ func hasErrorDiag(diags []agc.Diagnostic, hasMandUnknown bool) bool {
 
 func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var cf commonFlags
+	var ratchetFlag, bootstrapFlag bool
+	var baseDir, candDir, policyPath string
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	registerCommonFlags(fs, &cf)
+	fs.BoolVar(&ratchetFlag, "ratchet", false, "enable P0d-2 Contract Ratchet 3-way reconciliation & policy check")
+	fs.BoolVar(&bootstrapFlag, "bootstrap", false, "explicit initial baseline bootstrap (REVIEW)")
+	fs.StringVar(&baseDir, "base", "", "baseline snapshot directory (required for --ratchet unless --bootstrap)")
+	fs.StringVar(&candDir, "candidate", "", "candidate snapshot directory (default: <dir>/.goort/contracts)")
+	fs.StringVar(&policyPath, "policy", "builtin", "policy source (builtin or path to .goort/policy.json)")
 
-	if err := parseFlags(fs, args, commonBoolFlags); err != nil {
+	checkBoolFlags := map[string]bool{
+		"json": true, "no-cache": true, "ratchet": true, "bootstrap": true, "h": true, "help": true,
+	}
+	if err := parseFlags(fs, args, checkBoolFlags); err != nil {
 		return failArgs("check", "text", err, stdout, stderr)
 	}
 	format, err := cf.resolveFormat()
@@ -209,6 +221,59 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 
 	runCtx, cancel := cf.withTimeout(ctx)
 	defer cancel()
+
+	if ratchetFlag {
+		if cf.entrypoint != "" || len(patterns) > 0 {
+			return failArgs("check", format, errors.New("--ratchet requires full workspace scope (--entrypoint and package filters are forbidden)"), stdout, stderr)
+		}
+		ratRes, chk, exitCode := ratchet.EvaluateLocalRatchet(runCtx, ratchet.ReconcileRequest{
+			Dir:          cf.dir,
+			BuildFlags:   cf.buildFlags(),
+			BaseDir:      baseDir,
+			CandidateDir: candDir,
+			PolicyPath:   policyPath,
+			Bootstrap:    bootstrapFlag,
+		})
+		if exitCode == 2 || exitCode == ExitCancelled {
+			if ratRes.Error != "" && format == "json" {
+				return handleLoadError(runCtx, "check", format, errors.New(ratRes.Error), &chk.Report, stdout, stderr)
+			}
+			return failArgs("check", format, errors.New(ratRes.Error), stdout, stderr)
+		}
+		status := "PASS"
+		staticVerdict := "PASS"
+		if exitCode != 0 {
+			status = "FAIL"
+			if ratRes.Validity != "VALID" {
+				staticVerdict = "FAIL"
+			}
+		}
+		if format == "json" {
+			env := protocol.NewEnvelope("check")
+			env.Status = status
+			env.ExitCode = exitCode
+			env.Scope = &protocol.ScopeInfo{Kind: "contract_ratchet", Entrypoints: chk.Entrypoints}
+			env.Verification = &protocol.VerificationSummary{
+				StaticAnalysis:        staticVerdict,
+				RuntimeRegistryParity: "NOT_RUN",
+				BusinessAuthorization: "UNKNOWN",
+			}
+			env.Diagnostics = chk.Diagnostics
+			env.Data = map[string]any{"ratchet": ratRes}
+			env.Execution = &chk.Report
+			if ratRes.Error != "" {
+				env.Error = ratRes.Error
+			}
+			_ = protocol.EncodeJSON(stdout, env)
+			return exitCode
+		}
+		fmt.Fprintf(stdout, "goort check --ratchet: validity=%s decision=%s approval=%s trustTier=%d\n",
+			ratRes.Validity, ratRes.Decision, ratRes.ApprovalState, ratRes.TrustTier)
+		if ratRes.Error != "" {
+			fmt.Fprintf(stderr, "  error: %s\n", ratRes.Error)
+		}
+		return exitCode
+	}
 
 	svc := agc.NewService()
 	res := svc.Check(runCtx, agc.CommonRequest{
@@ -437,17 +502,28 @@ func runExplain(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if allFlag {
-		rules := agc.AllRules()
+		agcRules := agc.AllRules()
+		ratchetRules := policy.AllRatchetRules()
 		if format == "json" {
+			combined := make([]any, 0, len(agcRules)+len(ratchetRules))
+			for _, r := range agcRules {
+				combined = append(combined, r)
+			}
+			for _, r := range ratchetRules {
+				combined = append(combined, r)
+			}
 			env := protocol.NewEnvelope("explain")
 			env.Status = "PASS"
 			env.ExitCode = 0
-			env.Data = rules
+			env.Data = combined
 			_ = protocol.EncodeJSON(stdout, env)
 			return 0
 		}
-		for _, r := range rules {
-			fmt.Fprintf(stdout, "%-16s [%-5s] %s\n", r.RuleID, r.DefaultSeverity, r.Title)
+		for _, r := range agcRules {
+			fmt.Fprintf(stdout, "%-22s [%-5s] %s\n", r.RuleID, r.DefaultSeverity, r.Title)
+		}
+		for _, r := range ratchetRules {
+			fmt.Fprintf(stdout, "%-22s [%-5s] %s\n", r.RuleID, r.DefaultDecision, r.Title)
 		}
 		return 0
 	}
@@ -457,6 +533,19 @@ func runExplain(args []string, stdout, stderr io.Writer) int {
 		return failArgs("explain", format, fmt.Errorf("expected exactly one <ruleId> or --all"), stdout, stderr)
 	}
 	ruleID := pos[0]
+	if rSpec, ok := policy.LookupRatchetRule(ruleID); ok {
+		if format == "json" {
+			env := protocol.NewEnvelope("explain")
+			env.Status = "PASS"
+			env.ExitCode = 0
+			env.Data = rSpec
+			_ = protocol.EncodeJSON(stdout, env)
+			return 0
+		}
+		fmt.Fprintf(stdout, "%s — %s (%s / %s)\n  Description: %s\n  Rationale: %s\n  Remediation: %s\n  NextAction: %s\n",
+			rSpec.RuleID, rSpec.Title, rSpec.Axis, rSpec.DefaultDecision, rSpec.Description, rSpec.Rationale, rSpec.Remediation, rSpec.NextAction)
+		return 0
+	}
 	spec, ok := agc.NewService().Explain(ruleID)
 	if !ok {
 		diag := agc.Diagnostic{
