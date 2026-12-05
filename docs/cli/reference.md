@@ -22,12 +22,12 @@ mkdir -p bin
 
 | Command | Purpose |
 |---|---|
-| `goort check [flags] [packages]` | Run static contract, schema, auth, privacy, and reliability checks |
+| `goort check [flags] [packages]` | Run static checks; pass `--ratchet --base=<dir>` for 3-way Contract Ratchet & 4-axis policy evaluation |
 | `goort graph [flags] [packages]` | Retrieve Canonical Application Graph (`all`, `contract`, `structure`, `evidence`, or single `--operation`) |
 | `goort impact --target=<kind>:<id> [flags]` | Compute static impact for `operation:<id>`, `package:<pkg>`, or `type:<pkg.Type>` |
-| `goort explain <ruleId> \| --all` | Explain a canonical rule from the Rule Catalog |
+| `goort explain <ruleId> \| --all` | Explain a canonical AGC or Ratchet rule from the Rule Catalog |
 | `goort snapshot [--check \| --write]` | Verify committed snapshots against Fresh AGC (`--check`, default) or write canonical snapshots (`--write`) |
-| `goort diff --base=<dir> [--candidate=<dir>]` | Compare two contract snapshot directories semantically (`policyEvaluation: NOT_RUN`) |
+| `goort diff --base=<dir> [--candidate=<dir>]` | Compare two contract snapshot directories semantically (pass `--policy=builtin\|<path>` for 4-axis evaluation) |
 | `goort cache status \| clear` | Inspect AGC cache size/cap or safely delete `.goort/cache/v1` |
 | `goort version` | Print CLI, AGC, Protocol, Schema IR, Rule Set, Cache, Go, and commit versions |
 | `goort help` | Show CLI usage and exit codes |
