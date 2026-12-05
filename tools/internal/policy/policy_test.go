@@ -314,7 +314,8 @@ func TestH05_DirectionalOutputCompatibility(t *testing.T) {
 		t.Fatalf("expected Old->New=COMPATIBLE and New->Old=BREAKING, got %+v", resReq.Findings)
 	}
 
-	// 2. Adding optional (omitzero) output field with AllowUnknownOutputFields=true -> PASS (INFO)
+	// 2. Adding optional (omitzero) output field with AllowUnknownOutputFields=true ->
+	// Compatibility axis is INFO/PASS, while Privacy axis still requires REVIEW (PRIV-004, A01).
 	candOpt := makeSnapSet([]contracts.AppSnapshotEnvelope{app}, []contracts.OperationSnapshotEnvelope{
 		makeOp("public-api", "orders.get", "GET", "/orders/{id}", 200, "public", "", nil, []schema.FieldSchema{
 			{Name: "id", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireString, Privacy: schema.PrivacyNonSensitive},
@@ -326,7 +327,7 @@ func TestH05_DirectionalOutputCompatibility(t *testing.T) {
 		t.Fatalf("expected NewClientToOldServer=COMPATIBLE for omitzero output add, got %+v", diffOpt.Compatibility)
 	}
 	resOpt := Evaluate(diffOpt, cfgAllowUnknown, "file")
-	if resOpt.Decision != DecisionPass {
-		t.Fatalf("expected PASS for omitzero non_sensitive output add with AllowUnknownOutputFields=true, got %s findings=%+v", resOpt.Decision, resOpt.Findings)
+	if resOpt.Axes.Compatibility != DecisionInfo || resOpt.Axes.Privacy != DecisionReview || resOpt.Decision != DecisionReview {
+		t.Fatalf("expected Compatibility=INFO and Privacy=REVIEW for omitzero non_sensitive output add, got axes=%+v decision=%s", resOpt.Axes, resOpt.Decision)
 	}
 }

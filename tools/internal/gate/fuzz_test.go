@@ -32,7 +32,7 @@ func TestProperty_ApprovalSubjectAll17FieldsInvalidate(t *testing.T) {
 		{"PolicyDigest", func(s *ApprovalSubject) { s.PolicyDigest = "sha256:pol-changed" }},
 		{"BuildContextDigest", func(s *ApprovalSubject) { s.BuildContextDigest = "sha256:bc-changed" }},
 		{"TrustedVerifierIdentity", func(s *ApprovalSubject) { s.TrustedVerifierIdentity = "sha256:ver-changed" }},
-		{"EvalSemanticsVersion", func(s *ApprovalSubject) { s.EvalSemanticsVersion = "goort.ratchet.eval/v2" }},
+		{"EvalSemanticsVersion", func(s *ApprovalSubject) { s.EvalSemanticsVersion = "goort.ratchet.eval/v99" }},
 		{"RequiredVerificationSetDigest", func(s *ApprovalSubject) { s.RequiredVerificationSetDigest = "sha256:reqver-changed" }},
 		{"ApprovalRequirements", func(s *ApprovalSubject) { s.ApprovalRequirements = []string{"req-0001"} }},
 	}

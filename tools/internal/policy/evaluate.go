@@ -339,6 +339,8 @@ func evalPrivacyChange(ch contracts.ChangeEvent, cfg PolicyConfig) (Finding, boo
 				return makeFinding("GOORT-RATCHET-PRIV-003", ch, cfg, []string{"added field has no explicit privacy classification; plain Go types are never assumed non-sensitive"}), true
 			case nf.Privacy == schema.PrivacySensitive:
 				return makeFinding("GOORT-RATCHET-PRIV-002", ch, cfg, nil), true
+			case nf.Privacy == schema.PrivacyNonSensitive && nf.WireFormat != schema.WireObject && nf.WireFormat != schema.WireArray:
+				return makeFinding("GOORT-RATCHET-PRIV-004", ch, cfg, []string{"newly added leaf field declared non_sensitive requires human privacy review"}), true
 			}
 		}
 		return Finding{}, false

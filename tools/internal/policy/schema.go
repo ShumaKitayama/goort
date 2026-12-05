@@ -16,7 +16,7 @@ import (
 const (
 	PolicySchemaVersion        = "goort.policy/v1"
 	PolicyRuleSetVersion       = "goort.ratchet.rules/v1"
-	PolicyEvalSemanticsVersion = "goort.ratchet.eval/v1"
+	PolicyEvalSemanticsVersion = "goort.ratchet.eval/v2"
 	MaxPolicyFileBytes         = 1024 * 1024
 )
 
