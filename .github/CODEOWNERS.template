@@ -1,0 +1,14 @@
+# GOort Contract Ratchet & Independent Outer Harness CODEOWNERS Template
+# Replace @OWNER_OR_TEAM with your repository's trusted maintainers/security reviewers.
+# Enable "Require review from Code Owners" in GitHub Branch Protection / Rulesets.
+
+/.goort/contracts/                  @OWNER_OR_TEAM
+/.goort/policy.json                 @OWNER_OR_TEAM
+/.github/workflows/goort-gate.yml   @OWNER_OR_TEAM
+/scripts/goort-gate.sh              @OWNER_OR_TEAM
+/tools/internal/agc/                @OWNER_OR_TEAM
+/tools/internal/contracts/          @OWNER_OR_TEAM
+/tools/internal/policy/             @OWNER_OR_TEAM
+/tools/internal/ratchet/            @OWNER_OR_TEAM
+/tools/internal/gate/               @OWNER_OR_TEAM
+/tools/internal/cli/                @OWNER_OR_TEAM

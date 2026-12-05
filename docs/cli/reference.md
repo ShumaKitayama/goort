@@ -64,3 +64,22 @@ mkdir -p bin
 | `130` | Interrupted via `SIGINT`/`SIGTERM` |
 
 `Exit 0` verifies only the supported static scope (`runtimeRegistryParity` remains `NOT_RUN`, `businessAuthorization` remains `UNKNOWN`). Target `main()` / `init()` / handlers are never executed.
+
+### `goort gate`
+Runs the Independent Outer Harness Gate verification against a Candidate workspace using a trusted `ProtectedContext`, Approved Baseline, and Protected Policy:
+
+```sh
+goort gate \
+  --base-contracts=/trusted/contracts \
+  --policy=/trusted/policy.json \
+  --candidate-dir=/workspace/candidate \
+  --context=/trusted/context.json \
+  [--reviews=/local/reviews.json] \
+  [--evidence=/trusted/evidence.json] \
+  [--github-api=https://api.github.com] \
+  [--format=text|json]
+```
+
+- Self-attested flags (`--trusted`, `--tier`, `--approved`, `--skip-required-verification`, `--parity-result`) are strictly rejected with Exit `2`.
+- Local runs (`local_simulation` / `--reviews`) always report `trustTier: 0` and `enforcementLevel: "LOCAL_SIMULATION"`.
+- Exit `0`: Gate `PASS`; Exit `1`: `INVALID`, `REJECTED`, unsatisfied approval, or failed/`NOT_RUN` required check; Exit `2`: argument/environment/API/I/O error; Exit `130`: cancelled.
