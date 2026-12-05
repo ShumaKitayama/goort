@@ -17,16 +17,19 @@ import (
 
 func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var cf commonFlags
-	var checkFlag, writeFlag bool
-	var contractsDir string
+	var checkFlag, writeFlag, migrateFlag bool
+	var contractsDir, fromDir, toDir string
 	fs := flag.NewFlagSet("snapshot", flag.ContinueOnError)
 	registerCommonFlags(fs, &cf)
 	fs.BoolVar(&checkFlag, "check", false, "verify committed snapshots match Fresh AGC (default)")
 	fs.BoolVar(&writeFlag, "write", false, "write canonical snapshots from Fresh AGC")
+	fs.BoolVar(&migrateFlag, "migrate-v1-to-v2", false, "explicitly migrate goort.snapshot/v1 baseline to goort.snapshot/v2")
 	fs.StringVar(&contractsDir, "contracts-dir", "", "contracts snapshot directory (default: <dir>/.goort/contracts)")
+	fs.StringVar(&fromDir, "from", "", "source v1 snapshot directory (for --migrate-v1-to-v2)")
+	fs.StringVar(&toDir, "to", "", "destination v2 snapshot directory (for --migrate-v1-to-v2)")
 
 	boolFlags := map[string]bool{
-		"json": true, "no-cache": true, "check": true, "write": true, "h": true, "help": true,
+		"json": true, "no-cache": true, "check": true, "write": true, "migrate-v1-to-v2": true, "h": true, "help": true,
 	}
 	if err := parseFlags(fs, args, boolFlags); err != nil {
 		return failArgs("snapshot", "text", err, stdout, stderr)
@@ -34,6 +37,26 @@ func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	format, err := cf.resolveFormat()
 	if err != nil {
 		return failArgs("snapshot", "text", err, stdout, stderr)
+	}
+	if migrateFlag {
+		if checkFlag || writeFlag {
+			return failArgs("snapshot", format, errors.New("--migrate-v1-to-v2 cannot be combined with --check or --write"), stdout, stderr)
+		}
+		rep, err := contracts.MigrateV1ToV2(fromDir, toDir)
+		if err != nil {
+			return failArgs("snapshot", format, err, stdout, stderr)
+		}
+		if format == "json" {
+			env := protocol.NewEnvelope("snapshot")
+			env.Status = "REVIEW"
+			env.ExitCode = 0
+			env.Data = map[string]any{"migration": rep}
+			_ = protocol.EncodeJSON(stdout, env)
+			return 0
+		}
+		fmt.Fprintf(stdout, "goort snapshot --migrate-v1-to-v2: OK apps=%d ops=%d unknownFields=%d v1=%s v2=%s (approvalRequired=%v)\n",
+			rep.AppCount, rep.OperationCount, rep.UnclassifiedFieldsMarkedAsUnknown, rep.V1AggregateDigest, rep.V2AggregateDigest, rep.ApprovalRequired)
+		return 0
 	}
 	if checkFlag && writeFlag {
 		return failArgs("snapshot", format, errors.New("--check and --write cannot be used together"), stdout, stderr)

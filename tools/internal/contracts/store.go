@@ -25,8 +25,18 @@ type WritePlan struct {
 	Unchanged []string `json:"unchanged"`
 }
 
-// LoadSnapshotDir strictly loads and validates all App and Operation snapshots under dir.
+// SnapshotSchemaVersionV1 is the legacy P0d-1/P0d-2 snapshot format version.
+const SnapshotSchemaVersionV1 = "goort.snapshot/v1"
+
+// LoadSnapshotDir strictly loads and validates all App and Operation snapshots under dir
+// for the current SnapshotSchemaVersion (v2).
 func LoadSnapshotDir(dir string) (SnapshotSet, error) {
+	return LoadSnapshotDirForVersion(dir, SnapshotSchemaVersion)
+}
+
+// LoadSnapshotDirForVersion strictly loads and validates all App and Operation snapshots under dir,
+// requiring every envelope to match expectedVersion.
+func LoadSnapshotDirForVersion(dir, expectedVersion string) (SnapshotSet, error) {
 	if strings.TrimSpace(dir) == "" {
 		return SnapshotSet{}, errors.New("snapshot directory path is empty")
 	}
@@ -50,10 +60,10 @@ func LoadSnapshotDir(dir string) (SnapshotSet, error) {
 	}
 	defer root.Close()
 
-	return loadFromRoot(root)
+	return loadFromRoot(root, expectedVersion)
 }
 
-func loadFromRoot(root *os.Root) (SnapshotSet, error) {
+func loadFromRoot(root *os.Root, expectedVersion string) (SnapshotSet, error) {
 	topEntries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
 		return SnapshotSet{}, err
@@ -135,7 +145,7 @@ func loadFromRoot(root *os.Root) (SnapshotSet, error) {
 				if err := jsonv2.Unmarshal(raw, &env, jsonv2.RejectUnknownMembers(true)); err != nil {
 					return SnapshotSet{}, fmt.Errorf("decode %s: %w", relPath, err)
 				}
-				if err := validateAppEnvelope(name, env); err != nil {
+				if err := validateAppEnvelopeVersion(name, env, expectedVersion); err != nil {
 					return SnapshotSet{}, fmt.Errorf("%s: %w", relPath, err)
 				}
 				if formatted, fErr := FormatSnapshotFile(env); fErr == nil && !bytes.Equal(raw, formatted) {
@@ -158,7 +168,7 @@ func loadFromRoot(root *os.Root) (SnapshotSet, error) {
 			if err := jsonv2.Unmarshal(raw, &env, jsonv2.RejectUnknownMembers(true)); err != nil {
 				return SnapshotSet{}, fmt.Errorf("decode %s: %w", relPath, err)
 			}
-			if err := validateOperationEnvelope(name, opID, env); err != nil {
+			if err := validateOperationEnvelopeVersion(name, opID, env, expectedVersion); err != nil {
 				return SnapshotSet{}, fmt.Errorf("%s: %w", relPath, err)
 			}
 			if formatted, fErr := FormatSnapshotFile(env); fErr == nil && !bytes.Equal(raw, formatted) {
@@ -261,8 +271,12 @@ func checkNoDuplicateJSONKeys(raw []byte) error {
 }
 
 func validateAppEnvelope(dirAppID string, env AppSnapshotEnvelope) error {
-	if env.SnapshotSchemaVersion != SnapshotSchemaVersion {
-		return fmt.Errorf("unsupported snapshotSchemaVersion %q", env.SnapshotSchemaVersion)
+	return validateAppEnvelopeVersion(dirAppID, env, SnapshotSchemaVersion)
+}
+
+func validateAppEnvelopeVersion(dirAppID string, env AppSnapshotEnvelope, expectedVersion string) error {
+	if env.SnapshotSchemaVersion != expectedVersion {
+		return fmt.Errorf("unsupported snapshotSchemaVersion %q (expected %q)", env.SnapshotSchemaVersion, expectedVersion)
 	}
 	if env.Kind != "app" {
 		return fmt.Errorf("unexpected kind %q (expected app)", env.Kind)
@@ -284,8 +298,12 @@ func validateAppEnvelope(dirAppID string, env AppSnapshotEnvelope) error {
 }
 
 func validateOperationEnvelope(dirAppID, fileOpID string, env OperationSnapshotEnvelope) error {
-	if env.SnapshotSchemaVersion != SnapshotSchemaVersion {
-		return fmt.Errorf("unsupported snapshotSchemaVersion %q", env.SnapshotSchemaVersion)
+	return validateOperationEnvelopeVersion(dirAppID, fileOpID, env, SnapshotSchemaVersion)
+}
+
+func validateOperationEnvelopeVersion(dirAppID, fileOpID string, env OperationSnapshotEnvelope, expectedVersion string) error {
+	if env.SnapshotSchemaVersion != expectedVersion {
+		return fmt.Errorf("unsupported snapshotSchemaVersion %q (expected %q)", env.SnapshotSchemaVersion, expectedVersion)
 	}
 	if env.Kind != "operation" {
 		return fmt.Errorf("unexpected kind %q (expected operation)", env.Kind)
