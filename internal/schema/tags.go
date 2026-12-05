@@ -28,6 +28,8 @@ func ParseGoortTag(tag string, wf WireFormat) (required bool, c Constraints, err
 		seen[key] = struct{}{}
 
 		switch {
+		case part == "non_sensitive":
+			// Privacy declaration; consumed by ClassifyPrivacy, no constraint effect.
 		case part == "required":
 			required = true
 		case part == "uuid":
@@ -86,6 +88,30 @@ func ParseGoortTag(tag string, wf WireFormat) (required bool, c Constraints, err
 		return false, c, fmt.Errorf("minLen (%d) exceeds maxLen (%d)", *c.MinLen, *c.MaxLen)
 	}
 	return required, c, nil
+}
+
+// HasNonSensitiveTag reports whether a `goort:"..."` tag explicitly declares non_sensitive.
+func HasNonSensitiveTag(tag string) bool {
+	for part := range strings.SplitSeq(tag, ",") {
+		if strings.TrimSpace(part) == "non_sensitive" {
+			return true
+		}
+	}
+	return false
+}
+
+// ClassifyPrivacy derives the PrivacyClass of a non-Sensitive[T] field.
+// Containers (object/array) are structural and carry PrivacyNonSensitive; leaves are
+// PrivacyUnknown unless explicitly tagged `goort:"non_sensitive"`.
+func ClassifyPrivacy(wf WireFormat, tag string) PrivacyClass {
+	switch wf {
+	case WireObject, WireArray:
+		return PrivacyNonSensitive
+	}
+	if HasNonSensitiveTag(tag) {
+		return PrivacyNonSensitive
+	}
+	return PrivacyUnknown
 }
 
 func parseMinMax(c *Constraints, wf WireFormat, valStr string, isMin bool) error {

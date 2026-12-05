@@ -41,9 +41,26 @@ const (
 type PrivacyClass string
 
 const (
-	PrivacyNone      PrivacyClass = "none"
+	// PrivacyNone is the legacy (goort.schema/v1) value. It is retained only so that
+	// legacy data can be recognized; it is NEVER produced by v2 extraction and is
+	// NEVER implicitly reinterpreted as PrivacyNonSensitive.
+	PrivacyNone PrivacyClass = "none"
+	// PrivacySensitive marks a field explicitly declared Sensitive[T].
 	PrivacySensitive PrivacyClass = "sensitive"
+	// PrivacyNonSensitive marks a leaf field explicitly declared non-sensitive via
+	// `goort:"non_sensitive"`. Container fields (object/array) carry the structural
+	// value PrivacyNonSensitive because their leaves carry the real classification.
+	PrivacyNonSensitive PrivacyClass = "non_sensitive"
+	// PrivacyUnknown marks a leaf field whose sensitivity has not been classified.
+	// A plain Go type is never assumed to be non-sensitive.
+	PrivacyUnknown PrivacyClass = "unknown"
 )
+
+// IsUnclassified reports whether p represents an unconfirmed classification
+// (unknown, empty, or the legacy "none" value).
+func (p PrivacyClass) IsUnclassified() bool {
+	return p == PrivacyUnknown || p == "" || p == PrivacyNone
+}
 
 // Constraints holds validated field constraints without float64 precision loss for integers.
 type Constraints struct {

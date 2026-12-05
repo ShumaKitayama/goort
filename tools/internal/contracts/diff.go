@@ -110,6 +110,7 @@ func DiffSnapshotSets(base, cand SnapshotSet) DiffResult {
 			addedOps = append(addedOps, co.Contract)
 			changes = append(changes, newChange("OPERATION_ADDED", k.ep, k.op, "operation", nil, co.ContractDigest,
 				DirectionalCompatibility{OldClientToNewServer: CompatCompatible, NewClientToOldServer: CompatBreaking}))
+			changes = append(changes, emitAddedOperationFields(k.ep, k.op, co.Contract)...)
 		}
 	}
 
@@ -377,6 +378,60 @@ func diffFieldList(ep, op, prefix string, isInput bool, oldF, newF []schema.Fiel
 				compat = evalOutputFieldAdded()
 			}
 			evs = append(evs, newChange("FIELD_ADDED", ep, op, path, nil, nf, compat))
+			evs = append(evs, emitNestedAddedFields(ep, op, path, nf, nestedFieldCompat("nested within an added field; compatibility is evaluated at the parent field"))...)
+		}
+	}
+	return evs
+}
+
+// nestedFieldCompat is the neutral compatibility attached to FIELD_ADDED events that only exist
+// so that every nested field of a newly added Operation/field is individually evaluated
+// by the Policy Engine (Privacy coverage). The parent event carries the real compatibility.
+func nestedFieldCompat(note string) DirectionalCompatibility {
+	return DirectionalCompatibility{
+		OldClientToNewServer: CompatCompatible,
+		NewClientToOldServer: CompatCompatible,
+		Assumptions:          []string{note},
+	}
+}
+
+// emitNestedAddedFields recursively emits FIELD_ADDED events for every child and slice element of f.
+func emitNestedAddedFields(ep, op, path string, f schema.FieldSchema, compat DirectionalCompatibility) []ChangeEvent {
+	var evs []ChangeEvent
+	for _, ch := range f.Children {
+		cp := path + ".children." + ch.Name
+		evs = append(evs, newChange("FIELD_ADDED", ep, op, cp, nil, ch, compat))
+		evs = append(evs, emitNestedAddedFields(ep, op, cp, ch, compat)...)
+	}
+	if f.Element != nil {
+		ep2 := path + ".element"
+		evs = append(evs, newChange("FIELD_ADDED", ep, op, ep2, nil, *f.Element, compat))
+		evs = append(evs, emitNestedAddedFields(ep, op, ep2, *f.Element, compat)...)
+	}
+	return evs
+}
+
+// emitAddedOperationFields emits FIELD_ADDED events for every (recursively nested) input and
+// output field of a newly added Operation so Privacy and other field-level rules cover the
+// entire new contract surface, not merely its digest.
+func emitAddedOperationFields(ep, op string, c agc.ContractOperation) []ChangeEvent {
+	compat := nestedFieldCompat("field of a newly added operation; operation-level compatibility is evaluated by OPERATION_ADDED")
+	var evs []ChangeEvent
+	sections := []struct {
+		prefix string
+		fields []schema.FieldSchema
+	}{
+		{"input.path", c.InputSchema.Path},
+		{"input.query", c.InputSchema.Query},
+		{"input.headers", c.InputSchema.Headers},
+		{"input.body", c.InputSchema.Body},
+		{"output", c.OutputSchema},
+	}
+	for _, s := range sections {
+		for _, f := range s.fields {
+			p := s.prefix + "." + f.Name
+			evs = append(evs, newChange("FIELD_ADDED", ep, op, p, nil, f, compat))
+			evs = append(evs, emitNestedAddedFields(ep, op, p, f, compat)...)
 		}
 	}
 	return evs

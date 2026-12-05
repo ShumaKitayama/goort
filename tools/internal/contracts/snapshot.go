@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	SnapshotSchemaVersion  = "goort.snapshot/v1"
+	SnapshotSchemaVersion  = "goort.snapshot/v2"
 	DiffEngineVersion      = "goort.diff/v1"
 	AggregateDigestVersion = "goort.aggregate/v1"
 	ChangeSetDigestVersion = "goort.changeset/v1"

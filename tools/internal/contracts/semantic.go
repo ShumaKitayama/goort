@@ -143,7 +143,12 @@ func validateFieldSemantics(op agc.ContractOperation, section string, allowSensi
 		}
 	}
 	if f.Element != nil {
-		if err := validateFieldSemantics(op, section+"."+f.Name+"[]", allowSensitive, isOutput, *f.Element); err != nil {
+		el := *f.Element
+		if el.Name == "" {
+			// Slice elements are anonymous by construction; only named fields must be non-empty.
+			el.Name = "[]"
+		}
+		if err := validateFieldSemantics(op, section+"."+f.Name+"[]", allowSensitive, isOutput, el); err != nil {
 			return err
 		}
 	}

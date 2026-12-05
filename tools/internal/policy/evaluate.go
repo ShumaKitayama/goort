@@ -332,10 +332,10 @@ func evalPrivacyChange(ch contracts.ChangeEvent, cfg PolicyConfig) (Finding, boo
 	switch ch.Kind {
 	case "FIELD_ADDED":
 		if nf, ok := ch.After.(schema.FieldSchema); ok {
-			if nf.Privacy == "" || nf.Privacy == "unknown" {
-				return makeFinding("GOORT-RATCHET-PRIV-003", ch, cfg, []string{"new field requires privacy classification review"}), true
-			}
-			if nf.Privacy == schema.PrivacySensitive {
+			switch {
+			case nf.Privacy.IsUnclassified():
+				return makeFinding("GOORT-RATCHET-PRIV-003", ch, cfg, []string{"added field has no explicit privacy classification; plain Go types are never assumed non-sensitive"}), true
+			case nf.Privacy == schema.PrivacySensitive:
 				return makeFinding("GOORT-RATCHET-PRIV-002", ch, cfg, nil), true
 			}
 		}
@@ -344,11 +344,15 @@ func evalPrivacyChange(ch contracts.ChangeEvent, cfg PolicyConfig) (Finding, boo
 	case "SENSITIVE_CLASSIFICATION_CHANGED":
 		if oldP, ok := ch.Before.(schema.PrivacyClass); ok {
 			newP, _ := ch.After.(schema.PrivacyClass)
-			if oldP == schema.PrivacySensitive && newP != schema.PrivacySensitive {
+			switch {
+			case oldP == schema.PrivacySensitive && newP != schema.PrivacySensitive:
 				return makeFinding("GOORT-RATCHET-PRIV-001", ch, cfg, nil), true
-			}
-			if oldP != schema.PrivacySensitive && newP == schema.PrivacySensitive {
+			case oldP != schema.PrivacySensitive && newP == schema.PrivacySensitive:
 				return makeFinding("GOORT-RATCHET-PRIV-002", ch, cfg, nil), true
+			case oldP == schema.PrivacyNonSensitive && newP.IsUnclassified():
+				return makeFinding("GOORT-RATCHET-PRIV-003", ch, cfg, []string{"explicit non_sensitive classification was removed (now unclassified)"}), true
+			case oldP.IsUnclassified() && newP == schema.PrivacyNonSensitive:
+				return makeFinding("GOORT-RATCHET-PRIV-004", ch, cfg, nil), true
 			}
 		}
 		// Operation-level sensitiveInputFields list changed

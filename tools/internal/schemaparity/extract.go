@@ -157,7 +157,7 @@ func buildFieldSchema(src schema.Source, wireName string, t types.Type, goortTag
 	}
 
 	var wf schema.WireFormat
-	priv := schema.PrivacyNone
+	var priv schema.PrivacyClass
 	var children []schema.FieldSchema
 	var elemSchema *schema.FieldSchema
 
@@ -199,7 +199,11 @@ func buildFieldSchema(src schema.Source, wireName string, t types.Type, goortTag
 				return schema.FieldSchema{}, fmt.Errorf("[]byte is not supported in P0a")
 			}
 			wf = schema.WireArray
-			es, err := buildFieldSchema(src, "", u.Elem(), "", false, false, visiting)
+			elemTag := ""
+			if schema.HasNonSensitiveTag(goortTag) {
+				elemTag = "non_sensitive"
+			}
+			es, err := buildFieldSchema(src, "", u.Elem(), elemTag, false, false, visiting)
 			if err != nil {
 				return schema.FieldSchema{}, fmt.Errorf("slice element: %w", err)
 			}
@@ -224,6 +228,13 @@ func buildFieldSchema(src schema.Source, wireName string, t types.Type, goortTag
 	required, constraints, err := schema.ParseGoortTag(goortTag, wf)
 	if err != nil {
 		return schema.FieldSchema{}, err
+	}
+	if priv == schema.PrivacySensitive {
+		if schema.HasNonSensitiveTag(goortTag) {
+			return schema.FieldSchema{}, fmt.Errorf("Sensitive[T] field cannot be tagged non_sensitive")
+		}
+	} else {
+		priv = schema.ClassifyPrivacy(wf, goortTag)
 	}
 
 	omission := schema.OmitNever

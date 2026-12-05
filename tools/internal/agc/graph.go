@@ -11,7 +11,7 @@ import (
 
 const (
 	GraphVersion    = "0.1"
-	SchemaIRVersion = "goort.schema/v1"
+	SchemaIRVersion = "goort.schema/v2"
 )
 
 type AccessContract struct {
