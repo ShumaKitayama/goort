@@ -1,0 +1,166 @@
+=== GOort v0.1-P0d-3 Verification ===
+Date: 2026-12-05T01:54:00Z
+Baseline Tag (P0d-2): 030321fd07bd30f266b8917ab06da8064358fdb8
+Current Commit: b85f83e53b0d470b134e812b0c0c19989586d2ec
+Current Tree: f94e6624a78c7e5773f7be5993d05adb3b68bc8a
+Go: go version go1.27.4 darwin/arm64
+OS/Arch: Darwin/arm64
+Git Status (short):
+?? docs/evidence/v0.1-P0d3-verification.log
+
+--- [1] Root module zero external dependencies check ---
+github.com/goort-dev/goort
+PASS: root module has zero external dependencies
+
+--- [2] P0d-2 Baseline Regression (verify_p0d2.sh) ---
+=== GOort v0.1-P0d-2 Verification ===
+Date: 2026-12-05T01:54:00Z
+Commit: b85f83e53b0d470b134e812b0c0c19989586d2ec
+Go: go version go1.27.4 darwin/arm64
+OS/Arch: Darwin/arm64
+
+--- [1] Root module zero external dependencies check ---
+github.com/goort-dev/goort
+PASS: root module has zero external dependencies
+
+--- [2] Build, vet, and uncached race tests: root ---
+ok  	github.com/goort-dev/goort	1.559s
+ok  	github.com/goort-dev/goort/internal/binding	1.359s
+ok  	github.com/goort-dev/goort/internal/privacy	1.337s
+ok  	github.com/goort-dev/goort/internal/runtime	1.337s
+ok  	github.com/goort-dev/goort/internal/schema	1.324s
+
+--- [3] Build, vet, and uncached race tests: adapters/otel ---
+ok  	github.com/goort-dev/goort/adapters/otel	1.172s
+
+--- [4] Build, vet, and uncached race tests: tools (all packages) ---
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+?   	github.com/goort-dev/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/agc	198.129s
+ok  	github.com/goort-dev/goort/tools/internal/analysis	8.636s
+ok  	github.com/goort-dev/goort/tools/internal/cli	57.244s
+ok  	github.com/goort-dev/goort/tools/internal/contracts	1.305s
+ok  	github.com/goort-dev/goort/tools/internal/gate	37.167s
+ok  	github.com/goort-dev/goort/tools/internal/policy	1.421s
+?   	github.com/goort-dev/goort/tools/internal/protocol	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/ratchet	37.699s
+ok  	github.com/goort-dev/goort/tools/internal/schemaparity	46.123s
+ok  	github.com/goort-dev/goort/tools/parity	101.801s
+
+--- [5] Policy & Contracts Fuzz tests (3s each) ---
+fuzz: elapsed: 0s, gathering baseline coverage: 0/200 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 200/200 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 56806 (18934/sec), new interesting: 11 (total: 211)
+fuzz: elapsed: 4s, execs: 56806 (0/sec), new interesting: 11 (total: 211)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/policy	4.461s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/5 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 5/5 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 95144 (31705/sec), new interesting: 1 (total: 6)
+fuzz: elapsed: 3s, execs: 95144 (0/sec), new interesting: 1 (total: 6)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/policy	3.244s
+
+--- [6] Benchmarks ---
+goos: darwin
+goarch: arm64
+pkg: github.com/goort-dev/goort/tools/internal/policy
+cpu: Apple M1
+BenchmarkPolicyEvaluate_MediumChange-8     	     100	      4289 ns/op	    6136 B/op	      40 allocs/op
+BenchmarkPolicyEvaluate_Large300Routes-8   	     100	     27533 ns/op	   42757 B/op	     118 allocs/op
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/policy	0.353s
+goos: darwin
+goarch: arm64
+pkg: github.com/goort-dev/goort/tools/internal/contracts
+cpu: Apple M1
+BenchmarkLoadSnapshotDir_Medium-8   	     100	   2699963 ns/op	  548426 B/op	    4868 allocs/op
+BenchmarkDiff_MediumNoChange-8      	     100	     12927 ns/op	   24448 B/op	      87 allocs/op
+BenchmarkDiff_Large300Routes-8      	     100	    223522 ns/op	  303172 B/op	     694 allocs/op
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	2.604s
+
+=== ALL P0d-2 VERIFICATION CHECKS PASSED ===
+
+--- [3] P0d-3 Gate & CLI Race Tests ---
+go: writing stat cache: mkdir /Users/kitayamashuuma/go/pkg/mod/cache/download/github.com/goort-dev: operation not permitted
+=== RUN   TestP0d3_PerformanceTargets
+    bench_test.go:33: skipping latency p95 target under -race instrumentation
+--- SKIP: TestP0d3_PerformanceTargets (0.00s)
+=== RUN   TestProperty_ApprovalSubjectAll17FieldsInvalidate
+--- PASS: TestProperty_ApprovalSubjectAll17FieldsInvalidate (0.00s)
+=== RUN   TestGroupB_ContextStrictParsingAndIdentity
+--- PASS: TestGroupB_ContextStrictParsingAndIdentity (0.03s)
+=== RUN   TestGroupC_ApprovalSubjectNormalizationAndDeterminism
+--- PASS: TestGroupC_ApprovalSubjectNormalizationAndDeterminism (0.00s)
+=== RUN   TestGroupDE_ApprovalResolverAndInvalidation
+--- PASS: TestGroupDE_ApprovalResolverAndInvalidation (0.00s)
+=== RUN   TestGroupD_GitHubReviewProviderPaginationAndFailClosed
+--- PASS: TestGroupD_GitHubReviewProviderPaginationAndFailClosed (0.00s)
+=== RUN   TestGroupF_IsolationEnvAndGoMod
+--- PASS: TestGroupF_IsolationEnvAndGoMod (0.00s)
+=== RUN   TestGroupGI_EndToEndGateAndAdversarialMatrix
+--- PASS: TestGroupGI_EndToEndGateAndAdversarialMatrix (6.88s)
+=== RUN   TestGroupJ_ReferenceWorkflowStaticChecks
+--- PASS: TestGroupJ_ReferenceWorkflowStaticChecks (0.00s)
+=== RUN   FuzzParseApprovalBlock
+=== RUN   FuzzParseApprovalBlock/seed#0
+=== RUN   FuzzParseApprovalBlock/seed#1
+--- PASS: FuzzParseApprovalBlock (0.00s)
+    --- PASS: FuzzParseApprovalBlock/seed#0 (0.00s)
+    --- PASS: FuzzParseApprovalBlock/seed#1 (0.00s)
+=== RUN   FuzzParseProtectedContext
+=== RUN   FuzzParseProtectedContext/seed#0
+=== RUN   FuzzParseProtectedContext/seed#1
+--- PASS: FuzzParseProtectedContext (0.00s)
+    --- PASS: FuzzParseProtectedContext/seed#0 (0.00s)
+    --- PASS: FuzzParseProtectedContext/seed#1 (0.00s)
+=== RUN   FuzzApprovalSubjectDigest
+=== RUN   FuzzApprovalSubjectDigest/seed#0
+--- PASS: FuzzApprovalSubjectDigest (0.00s)
+    --- PASS: FuzzApprovalSubjectDigest/seed#0 (0.00s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	8.139s
+=== RUN   TestCLI_GateE2EAndForbiddenFlags
+--- PASS: TestCLI_GateE2EAndForbiddenFlags (4.63s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/cli	5.828s
+
+--- [4] P0d-3 Gate Fuzz Tests (3s each) ---
+fuzz: elapsed: 0s, gathering baseline coverage: 0/49 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 49/49 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 106091 (35362/sec), new interesting: 26 (total: 75)
+fuzz: elapsed: 4s, execs: 106091 (0/sec), new interesting: 26 (total: 75)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	26.781s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/68 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 68/68 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 51093 (17029/sec), new interesting: 76 (total: 144)
+fuzz: elapsed: 4s, execs: 51093 (0/sec), new interesting: 76 (total: 144)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	26.921s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/42 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 42/42 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 50080 (16692/sec), new interesting: 6 (total: 48)
+fuzz: elapsed: 3s, execs: 50080 (0/sec), new interesting: 6 (total: 48)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	27.036s
+
+--- [5] P0d-2 Audit & P0d-3 Performance Benchmarks (100 warm Nearest-Rank p95) ---
+=== RUN   TestP0d2_StandaloneP95Evidence
+    bench_test.go:109: PolicyEngine_Medium_p95=10.834µs DiffPlusPolicy_Medium_p95=67.708µs (N=100 warm nearest-rank)
+--- PASS: TestP0d2_StandaloneP95Evidence (0.00s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/policy	0.132s
+=== RUN   TestP0d3_PerformanceTargets
+    bench_test.go:133: ApprovalPlusGate_p95=4.125µs (target<=10ms) FreshLocalGate_Medium_p95=250.778333ms (target<=500ms) [N=100 warm nearest-rank]
+--- PASS: TestP0d3_PerformanceTargets (21.50s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	21.829s
+
+--- [6] Trust Tier 1 Live GitHub Protection Note ---
+Trust Tier 1: NOT VERIFIED in local verification run (GitHub Rulesets/Branch Protection require live repository verification).
+
+=== ALL P0d-3 LOCAL VERIFICATION CHECKS PASSED ===
