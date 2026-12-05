@@ -48,6 +48,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return runSnapshot(ctx, rest, stdout, stderr)
 	case "diff":
 		return runDiff(ctx, rest, stdout, stderr)
+	case "gate":
+		return runGate(ctx, rest, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "goort: unknown command %q\nRun 'goort help' for usage.\n", sub)
 		return 2
@@ -700,6 +702,7 @@ Commands:
   cache clear   Safely remove GOort-managed AGC cache
   snapshot      Check (--check) or write (--write) canonical contract snapshots
   diff          Compare baseline and candidate contract snapshot directories
+  gate          Run Independent Outer Harness Gate verification
   version       Show CLI, AGC, Protocol, Schema IR, Rule Set, and Cache versions
   help          Show this help message
 
