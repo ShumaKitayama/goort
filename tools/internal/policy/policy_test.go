@@ -233,3 +233,51 @@ func FuzzPolicyEvaluate(f *testing.F) {
 		}
 	})
 }
+
+func TestAuditP0d2_PrivacyAndFullPolicyProtection(t *testing.T) {
+	// §3.1: Sensitive -> unknown triggers BLOCK
+	chSensToUnknown := contracts.ChangeEvent{
+		ChangeID:     "chg-priv-1",
+		Kind:         "SENSITIVE_CLASSIFICATION_CHANGED",
+		EntrypointID: "public-api",
+		OperationID:  "orders.create",
+		ContractPath: "input.body.ssn.privacy",
+		Before:       schema.PrivacySensitive,
+		After:        schema.PrivacyClass("unknown"),
+	}
+	res1 := Evaluate(contracts.DiffResult{Validity: "VALID", Changes: []contracts.ChangeEvent{chSensToUnknown}}, BuiltinDefaultPolicy(), "builtin")
+	if res1.Decision != DecisionBlock {
+		t.Fatalf("expected Sensitive -> unknown to yield BLOCK, got %s", res1.Decision)
+	}
+
+	// §3.1: New field lacking privacy classification yields REVIEW
+	chNewUnclassified := contracts.ChangeEvent{
+		ChangeID:     "chg-priv-2",
+		Kind:         "FIELD_ADDED",
+		EntrypointID: "public-api",
+		OperationID:  "orders.create",
+		ContractPath: "input.body.taxId",
+		After:        schema.FieldSchema{Name: "taxId", WireFormat: schema.WireString, Privacy: ""},
+		Compatibility: contracts.DirectionalCompatibility{
+			OldClientToNewServer: contracts.CompatCompatible,
+			NewClientToOldServer: contracts.CompatCompatible,
+		},
+	}
+	res2 := Evaluate(contracts.DiffResult{Validity: "VALID", Changes: []contracts.ChangeEvent{chNewUnclassified}}, BuiltinDefaultPolicy(), "builtin")
+	if res2.Decision != DecisionReview {
+		t.Fatalf("expected unclassified new field to yield REVIEW, got %s", res2.Decision)
+	}
+
+	// §3.4: PolicyDigest binds PrivilegedApprovers and RequiredVerifications
+	p1 := BuiltinDefaultPolicy()
+	p2 := BuiltinDefaultPolicy()
+	p2.PrivilegedApprovers = []PrivilegedApprover{{UserID: 42, Login: "alice", Role: "security"}}
+	if ComputePolicyDigest(p1) == ComputePolicyDigest(p2) {
+		t.Fatal("expected PolicyDigest to change when PrivilegedApprovers changes")
+	}
+	p3 := BuiltinDefaultPolicy()
+	p3.RequiredVerifications = []string{"runtime_registry_parity"}
+	if ComputePolicyDigest(p1) == ComputePolicyDigest(p3) {
+		t.Fatal("expected PolicyDigest to change when RequiredVerifications changes")
+	}
+}

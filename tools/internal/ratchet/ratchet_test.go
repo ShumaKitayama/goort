@@ -108,4 +108,26 @@ func TestThreeWayReconciliationAndTamperDetection(t *testing.T) {
 	if codeBoot != 1 || ratBoot.Validity != "VALID" || ratBoot.Decision != policy.DecisionReview || !ratBoot.Bootstrap {
 		t.Fatalf("expected explicit bootstrap REVIEW Exit 1, got code=%d rat=%+v", codeBoot, ratBoot)
 	}
+
+	// §3.6: Bootstrap MUST be refused when baseline contracts already exist
+	ratBootRefused, _, codeBootRefused := EvaluateLocalRatchet(t.Context(), ReconcileRequest{
+		Dir:          ws,
+		BaseDir:      baseDir,
+		CandidateDir: candDir,
+		Bootstrap:    true,
+	})
+	if codeBootRefused != 1 || ratBootRefused.Decision != policy.DecisionInvalid {
+		t.Fatalf("expected bootstrap refusal when baseline exists, got code=%d rat=%+v", codeBootRefused, ratBootRefused)
+	}
+
+	// §3.5: Build Context digest changes when BuildFlags change
+	ratOtherBC, _, _ := EvaluateLocalRatchet(t.Context(), ReconcileRequest{
+		Dir:          ws,
+		BaseDir:      baseDir,
+		CandidateDir: candDir,
+		BuildFlags:   []string{"-tags=custom_audit"},
+	})
+	if ratOtherBC.Digests.BuildContextDigest == "" || ratOtherBC.Digests.BuildContextDigest == rat.Digests.BuildContextDigest {
+		t.Fatalf("expected BuildContextDigest to change with BuildFlags: base=%q other=%q", rat.Digests.BuildContextDigest, ratOtherBC.Digests.BuildContextDigest)
+	}
 }

@@ -32,7 +32,7 @@ func ValidateOperationSemantics(op agc.ContractOperation) error {
 		return err
 	}
 	switch op.Method {
-	case http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
 	default:
 		return fmt.Errorf("operation %s/%s: invalid HTTP method %q", op.EntrypointID, op.OperationID, op.Method)
 	}
@@ -41,6 +41,9 @@ func ValidateOperationSemantics(op agc.ContractOperation) error {
 	}
 	if op.SuccessStatus < 200 || op.SuccessStatus > 299 {
 		return fmt.Errorf("operation %s/%s: successStatus %d must be 2xx", op.EntrypointID, op.OperationID, op.SuccessStatus)
+	}
+	if op.SuccessStatus == http.StatusNoContent && len(op.OutputSchema) > 0 {
+		return fmt.Errorf("operation %s/%s: 204 No Content must not define outputSchema fields", op.EntrypointID, op.OperationID)
 	}
 	switch op.Access.Level {
 	case "public", "auth":

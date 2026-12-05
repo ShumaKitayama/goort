@@ -45,6 +45,34 @@ func TestAppContractParity(t *testing.T) {
 	if sSet.Apps[0].Contract.CSRFContract.Mechanism != sReg.CSRF.Mechanism {
 		t.Fatalf("smallapp CSRF mechanism mismatch: snapshot=%q runtime=%q", sSet.Apps[0].Contract.CSRFContract.Mechanism, sReg.CSRF.Mechanism)
 	}
+	if !slices.Equal(sSet.Apps[0].Contract.CSRFContract.TrustedOrigins, sReg.CSRF.TrustedOrigins) {
+		t.Fatalf("smallapp TrustedOrigins mismatch: snapshot=%v runtime=%v", sSet.Apps[0].Contract.CSRFContract.TrustedOrigins, sReg.CSRF.TrustedOrigins)
+	}
+	if !slices.Equal(sSet.Apps[0].Contract.CSRFContract.BypassPatterns, sReg.CSRF.BypassPatterns) {
+		t.Fatalf("smallapp BypassPatterns mismatch: snapshot=%v runtime=%v", sSet.Apps[0].Contract.CSRFContract.BypassPatterns, sReg.CSRF.BypassPatterns)
+	}
+	// Verify operation-level effective limits and IDs match runtime registry
+	regOps := make(map[string]int, len(sReg.Operations))
+	for i, ro := range sReg.Operations {
+		regOps[ro.ID] = i
+	}
+	for _, op := range sSet.Operations {
+		idx, ok := regOps[op.OperationID]
+		if !ok {
+			t.Fatalf("smallapp operation %q missing in runtime registry", op.OperationID)
+		}
+		ro := sReg.Operations[idx]
+		lim := op.Contract.Reliability.EffectiveLimits
+		if lim.DeadlineMs != nil && *lim.DeadlineMs != ro.EffectiveLimits.DeadlineMs {
+			t.Fatalf("smallapp op %q deadlineMs mismatch: static=%d runtime=%d", op.OperationID, *lim.DeadlineMs, ro.EffectiveLimits.DeadlineMs)
+		}
+		if lim.MaxBodyBytes != nil && *lim.MaxBodyBytes != ro.EffectiveLimits.MaxBodyBytes {
+			t.Fatalf("smallapp op %q maxBodyBytes mismatch: static=%d runtime=%d", op.OperationID, *lim.MaxBodyBytes, ro.EffectiveLimits.MaxBodyBytes)
+		}
+		if lim.MaxProfileConcurrency != nil && *lim.MaxProfileConcurrency != ro.EffectiveLimits.MaxProfileConcurrency {
+			t.Fatalf("smallapp op %q maxProfileConcurrency mismatch: static=%d runtime=%d", op.OperationID, *lim.MaxProfileConcurrency, ro.EffectiveLimits.MaxProfileConcurrency)
+		}
+	}
 
 	// Compare MediumApp (2 Apps) snapshot AppContracts vs Runtime RegistrySnapshots
 	mRes := agc.Analyze(root, []string{"./testdata/mediumapp/..."}, nil)

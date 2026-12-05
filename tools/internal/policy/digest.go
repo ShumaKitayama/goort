@@ -30,6 +30,18 @@ func ComputePolicyDigest(cfg PolicyConfig) string {
 		writeLenStr(h, ap.AccessLevel)
 	}
 
+	writeUint64(h, uint64(len(norm.PrivilegedApprovers)))
+	for _, pa := range norm.PrivilegedApprovers {
+		writeUint64(h, uint64(pa.UserID))
+		writeLenStr(h, pa.Login)
+		writeLenStr(h, pa.Role)
+	}
+
+	writeUint64(h, uint64(len(norm.RequiredVerifications)))
+	for _, rv := range norm.RequiredVerifications {
+		writeLenStr(h, rv)
+	}
+
 	keys := make([]string, 0, len(norm.RuleOverrides))
 	for k := range norm.RuleOverrides {
 		keys = append(keys, k)

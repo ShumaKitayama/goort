@@ -108,6 +108,14 @@ func CompareContractJSON(contractJSON []byte, entrypointID string, snap goort.Re
 			Actual:   fmt.Sprintf("%v", snap.CSRF.TrustedOrigins),
 		})
 	}
+	if staticEP.CSRFContract.BypassPatterns != nil && !slices.Equal(staticEP.CSRFContract.BypassPatterns, snap.CSRF.BypassPatterns) {
+		rep.Diffs = append(rep.Diffs, Diff{
+			Layer:    "entrypoint",
+			Field:    "csrf.bypassPatterns",
+			Expected: fmt.Sprintf("%v", staticEP.CSRFContract.BypassPatterns),
+			Actual:   fmt.Sprintf("%v", snap.CSRF.BypassPatterns),
+		})
+	}
 
 	staticOps := make(map[string]agc.ContractOperation)
 	for _, op := range cp.Operations {
@@ -171,6 +179,22 @@ func compareOperation(rep *Report, s agc.ContractOperation, r goort.RegistryOper
 	}
 	if s.Reliability.Profile != r.Profile {
 		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "profile", Expected: s.Reliability.Profile, Actual: r.Profile})
+	}
+	lim := s.Reliability.EffectiveLimits
+	if lim.DeadlineMs != nil && *lim.DeadlineMs != r.EffectiveLimits.DeadlineMs {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.deadlineMs", Expected: fmt.Sprintf("%d", *lim.DeadlineMs), Actual: fmt.Sprintf("%d", r.EffectiveLimits.DeadlineMs)})
+	}
+	if lim.MaxBodyBytes != nil && *lim.MaxBodyBytes != r.EffectiveLimits.MaxBodyBytes {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxBodyBytes", Expected: fmt.Sprintf("%d", *lim.MaxBodyBytes), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxBodyBytes)})
+	}
+	if lim.MaxResponseBytes != nil && *lim.MaxResponseBytes != r.EffectiveLimits.MaxResponseBytes {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxResponseBytes", Expected: fmt.Sprintf("%d", *lim.MaxResponseBytes), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxResponseBytes)})
+	}
+	if lim.MaxProfileConcurrency != nil && *lim.MaxProfileConcurrency != r.EffectiveLimits.MaxProfileConcurrency {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxProfileConcurrency", Expected: fmt.Sprintf("%d", *lim.MaxProfileConcurrency), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxProfileConcurrency)})
+	}
+	if lim.MaxGlobalConcurrency != nil && *lim.MaxGlobalConcurrency != r.EffectiveLimits.MaxGlobalConcurrency {
+		rep.Diffs = append(rep.Diffs, Diff{OperationID: id, Layer: "reliability", Field: "effectiveLimits.maxGlobalConcurrency", Expected: fmt.Sprintf("%d", *lim.MaxGlobalConcurrency), Actual: fmt.Sprintf("%d", r.EffectiveLimits.MaxGlobalConcurrency)})
 	}
 
 	sInJSON, _ := schema.CanonicalJSON(s.InputSchema)

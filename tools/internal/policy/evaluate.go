@@ -330,6 +330,17 @@ func evalCompatibilityChange(ch contracts.ChangeEvent, cfg PolicyConfig) Finding
 
 func evalPrivacyChange(ch contracts.ChangeEvent, cfg PolicyConfig) (Finding, bool) {
 	switch ch.Kind {
+	case "FIELD_ADDED":
+		if nf, ok := ch.After.(schema.FieldSchema); ok {
+			if nf.Privacy == "" || nf.Privacy == "unknown" {
+				return makeFinding("GOORT-RATCHET-PRIV-003", ch, cfg, []string{"new field requires privacy classification review"}), true
+			}
+			if nf.Privacy == schema.PrivacySensitive {
+				return makeFinding("GOORT-RATCHET-PRIV-002", ch, cfg, nil), true
+			}
+		}
+		return Finding{}, false
+
 	case "SENSITIVE_CLASSIFICATION_CHANGED":
 		if oldP, ok := ch.Before.(schema.PrivacyClass); ok {
 			newP, _ := ch.After.(schema.PrivacyClass)

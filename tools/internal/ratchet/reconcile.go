@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"path/filepath"
+	"strings"
 
 	"github.com/goort-dev/goort/tools/internal/agc"
 	"github.com/goort-dev/goort/tools/internal/contracts"
@@ -145,6 +147,23 @@ func EvaluateLocalRatchet(ctx context.Context, req ReconcileRequest) (RatchetRes
 	// 4. Load Baseline (or handle explicit Bootstrap)
 	var baseSet contracts.SnapshotSet
 	if req.Bootstrap {
+		if req.BaseDir != "" {
+			hasExisting := false
+			_ = filepath.WalkDir(req.BaseDir, func(_ string, d fs.DirEntry, err error) error {
+				if err != nil {
+					return nil
+				}
+				if !d.IsDir() && strings.HasSuffix(d.Name(), ".json") {
+					hasExisting = true
+					return fs.SkipAll
+				}
+				return nil
+			})
+			if hasExisting {
+				out.Error = fmt.Sprintf("bootstrap refused: baseline contracts already exist in %s", req.BaseDir)
+				return out, chk, 1
+			}
+		}
 		baseSet = contracts.SnapshotSet{
 			AggregateDigest: contracts.ComputeAggregateDigest(nil, nil),
 		}

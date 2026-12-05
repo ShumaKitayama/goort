@@ -399,3 +399,34 @@ func TestAuditGate_DiffCoverageAndSemanticValidity(t *testing.T) {
 		t.Fatalf("expected LoadSnapshotDir to reject globalConcurrency: -1 even with valid SHA-256")
 	}
 }
+
+func TestAuditP0d2_RuntimeSemanticValidity(t *testing.T) {
+	// §3.2: Bodyless GET / HEAD with MaxBodyBytes == 0 is valid
+	zeroLimit := int64(0)
+	opGet := makeTestOp("public-api", "health.get", "GET", "/health", 200, "public", "", nil, nil)
+	opGet.Contract.Reliability.EffectiveLimits.MaxBodyBytes = &zeroLimit
+	if err := ValidateOperationSemantics(opGet.Contract); err != nil {
+		t.Fatalf("GET with maxBodyBytes=0 should be valid, got: %v", err)
+	}
+	opHead := makeTestOp("public-api", "health.head", "HEAD", "/health", 204, "public", "", nil, nil)
+	opHead.Contract.Reliability.EffectiveLimits.MaxBodyBytes = &zeroLimit
+	if err := ValidateOperationSemantics(opHead.Contract); err != nil {
+		t.Fatalf("HEAD 204 with maxBodyBytes=0 and empty output should be valid, got: %v", err)
+	}
+
+	// §3.2: 204 No Content with non-empty OutputSchema MUST be INVALID
+	opBad204 := makeTestOp("public-api", "orders.del", "DELETE", "/orders/{id}", 204, "auth", "", nil, []schema.FieldSchema{
+		{Name: "deleted", WireFormat: schema.WireBool, Privacy: schema.PrivacyNone},
+	})
+	if err := ValidateOperationSemantics(opBad204.Contract); err == nil {
+		t.Fatalf("expected 204 No Content with outputSchema to be rejected as INVALID")
+	}
+
+	// §3.1: Sensitive field in OutputSchema or non-body Input MUST be INVALID
+	opSensOut := makeTestOp("public-api", "users.get", "GET", "/users/{id}", 200, "auth", "", nil, []schema.FieldSchema{
+		{Name: "secret", WireFormat: schema.WireSensitiveString, Privacy: schema.PrivacySensitive},
+	})
+	if err := ValidateOperationSemantics(opSensOut.Contract); err == nil {
+		t.Fatalf("expected Sensitive field in outputSchema to be rejected as INVALID")
+	}
+}

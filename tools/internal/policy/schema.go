@@ -38,6 +38,13 @@ type ApprovedPermission struct {
 	AccessLevel  string `json:"accessLevel,omitzero"`
 }
 
+// PrivilegedApprover identifies a GitHub user authorized to approve BLOCK-level changes.
+type PrivilegedApprover struct {
+	UserID int64  `json:"userId"`
+	Login  string `json:"login,omitzero"`
+	Role   string `json:"role,omitzero"`
+}
+
 // CompatibilityAssumptions records explicit client assumptions.
 type CompatibilityAssumptions struct {
 	AllowUnknownOutputFields bool `json:"allowUnknownOutputFields,omitzero"`
@@ -47,8 +54,11 @@ type CompatibilityAssumptions struct {
 type PolicyConfig struct {
 	PolicySchemaVersion      string                   `json:"policySchemaVersion"`
 	RuleSetVersion           string                   `json:"ruleSetVersion"`
+	EvalSemanticsVersion     string                   `json:"evalSemanticsVersion,omitzero"`
 	Profile                  string                   `json:"profile"`
 	ApprovedPermissions      []ApprovedPermission     `json:"approvedPermissions,omitempty"`
+	PrivilegedApprovers      []PrivilegedApprover     `json:"privilegedApprovers,omitempty"`
+	RequiredVerifications    []string                 `json:"requiredVerifications,omitempty"`
 	CompatibilityAssumptions CompatibilityAssumptions `json:"compatibilityAssumptions"`
 	RuleOverrides            map[string]Decision      `json:"ruleOverrides,omitempty"`
 }
@@ -116,8 +126,16 @@ func ValidatePolicyConfig(cfg PolicyConfig) error {
 	if cfg.RuleSetVersion != PolicyRuleSetVersion {
 		return fmt.Errorf("unsupported ruleSetVersion %q (expected %q)", cfg.RuleSetVersion, PolicyRuleSetVersion)
 	}
+	if cfg.EvalSemanticsVersion != "" && cfg.EvalSemanticsVersion != PolicyEvalSemanticsVersion {
+		return fmt.Errorf("unsupported evalSemanticsVersion %q (expected %q)", cfg.EvalSemanticsVersion, PolicyEvalSemanticsVersion)
+	}
 	if cfg.Profile != "conservative-default" && cfg.Profile != "strict" {
 		return fmt.Errorf("unsupported policy profile %q", cfg.Profile)
+	}
+	for i, pa := range cfg.PrivilegedApprovers {
+		if pa.UserID <= 0 {
+			return fmt.Errorf("privilegedApprovers[%d]: userId must be > 0", i)
+		}
 	}
 	for ruleID, dec := range cfg.RuleOverrides {
 		spec, ok := LookupRatchetRule(ruleID)
@@ -165,6 +183,22 @@ func normalizePolicyConfig(cfg PolicyConfig) PolicyConfig {
 		}
 		return strings.Compare(a.AccessLevel, b.AccessLevel)
 	})
+	out.PrivilegedApprovers = slices.Clone(cfg.PrivilegedApprovers)
+	slices.SortFunc(out.PrivilegedApprovers, func(a, b PrivilegedApprover) int {
+		if a.UserID < b.UserID {
+			return -1
+		}
+		if a.UserID > b.UserID {
+			return 1
+		}
+		if c := strings.Compare(a.Login, b.Login); c != 0 {
+			return c
+		}
+		return strings.Compare(a.Role, b.Role)
+	})
+	out.RequiredVerifications = slices.Clone(cfg.RequiredVerifications)
+	slices.Sort(out.RequiredVerifications)
+	out.RequiredVerifications = slices.Compact(out.RequiredVerifications)
 	return out
 }
 
