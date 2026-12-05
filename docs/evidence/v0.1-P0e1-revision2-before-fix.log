@@ -1,0 +1,36 @@
+=== P0e-1 Revision 2 Before-Fix Audit Reproductions (Commit: 4bb0ae9298a94e710e62f4337d73973ed9df5513) ===
+--- [A01 & A02] ---
+=== RUN   TestAuditA01_NewNonSensitiveFieldMustRequirePrivacyReview
+    audit_a01_a02_test.go:37: A01: adding non_sensitive field with AllowUnknownOutputFields=true MUST require Privacy REVIEW, got decision=PASS privacy=NOT_APPLICABLE findings=[{RuleID:GOORT-RATCHET-COMP-004 Axis:compatibility Decision:INFO ChangeID:chg-0001 EntrypointID:priv-api OperationID:items.create ContractPath:output.extra Before:<nil> After:{Name:extra Source:output InputRequired:false InputNullable:false PresenceDistinguishable:false OutputNullable:false OutputOmission:omitzero WireFormat:string Constraints:{MinInt:<nil> MaxInt:<nil> MinFloat:<nil> MaxFloat:<nil> MinLen:<nil> MaxLen:<nil> UUID:false Email:false} Privacy:non_sensitive Children:[] Element:<nil>} Compatibility:{OldClientToNewServer:COMPATIBLE NewClientToOldServer:COMPATIBLE Assumptions:[arbitrary old client unknown-field tolerance is not proven before P1a SDK new client already treats omitzero output field as optional]} Evidence:{Kind:STATIC Enforcement:UNKNOWN Coverage:declared_canonical_contract} Coverage:bidirectional_schema_ir Assumptions:[arbitrary old client unknown-field tolerance is not proven before P1a SDK new client already treats omitzero output field as optional allowUnknownOutputFields applied to oldClientToNewServer only] Remediation:None required. NextAction:NONE}]
+--- FAIL: TestAuditA01_NewNonSensitiveFieldMustRequirePrivacyReview (2.37s)
+=== RUN   TestAuditA02_RequiredNullableOutputAddIsBreakingNewToOld
+    audit_a01_a02_test.go:98: A02: required nullable output field add MUST be BREAKING in NewClientToOldServer, got POTENTIALLY_BREAKING
+--- FAIL: TestAuditA02_RequiredNullableOutputAddIsBreakingNewToOld (0.00s)
+FAIL
+FAIL	github.com/goort-dev/goort/tools/internal/policy	2.549s
+FAIL
+--- [A04 & A15] ---
+=== RUN   TestAuditA04_DynamicSREUnknownAndSubMsPrecision
+    audit_a04_a15_test.go:64: A04: dynamic SRE options MUST return StatusUnknown (never MATCH), diffs=[]
+--- FAIL: TestAuditA04_DynamicSREUnknownAndSubMsPrecision (1.12s)
+=== RUN   TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC
+=== RUN   TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC/https://app.example.test/path
+    audit_a04_a15_test.go:159: A15: AGC MUST reject invalid static TrustedOrigin "https://app.example.test/path" (got ExitCode 0)
+=== RUN   TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC/ftp://bad.example.test
+    audit_a04_a15_test.go:153: expected runtime goort.New to reject "ftp://bad.example.test"
+=== RUN   TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC/not-an-origin
+    audit_a04_a15_test.go:159: A15: AGC MUST reject invalid static TrustedOrigin "not-an-origin" (got ExitCode 0)
+--- FAIL: TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC (2.45s)
+    --- FAIL: TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC/https://app.example.test/path (1.19s)
+    --- FAIL: TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC/ftp://bad.example.test (0.00s)
+    --- FAIL: TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC/not-an-origin (1.25s)
+FAIL
+FAIL	github.com/goort-dev/goort/tools/parity	3.934s
+FAIL
+--- [A16] ---
+=== RUN   TestAuditA16_IncrementalDetectsNewlyAddedSubpackage
+    audit_a16_test.go:103: A16: incremental missed newly added subpackage (loader=NoChangeFastPath fastPath=true incEntrypoints=1 freshEntrypoints=2)
+--- FAIL: TestAuditA16_IncrementalDetectsNewlyAddedSubpackage (1.78s)
+FAIL
+FAIL	github.com/goort-dev/goort/tools/internal/agc	2.111s
+FAIL
