@@ -28,8 +28,8 @@ func percentileStats(samples []time.Duration) (minV, p50, p95, maxV time.Duratio
 // 1) Approval Subject + Review Decode + Approval Resolution + Gate Aggregation (target <= 10ms)
 // 2) Fresh AGC + Local Gate Evaluation on Medium fixture (target <= 500ms) (§40).
 func TestP0d3_PerformanceTargets(t *testing.T) {
-	if raceEnabled {
-		t.Skip("skipping latency p95 target under -race instrumentation")
+	if raceEnabled || testing.Short() {
+		t.Skip("skipping latency p95 target under -race or -short mode")
 	}
 	subj := sampleSubject()
 	digest := ComputeApprovalSubjectDigest(subj)
