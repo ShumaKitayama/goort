@@ -26,6 +26,8 @@ mkdir -p bin
 | `goort graph [flags] [packages]` | Retrieve Canonical Application Graph (`all`, `contract`, `structure`, `evidence`, or single `--operation`) |
 | `goort impact --target=<kind>:<id> [flags]` | Compute static impact for `operation:<id>`, `package:<pkg>`, or `type:<pkg.Type>` |
 | `goort explain <ruleId> \| --all` | Explain a canonical rule from the Rule Catalog |
+| `goort snapshot [--check \| --write]` | Verify committed snapshots against Fresh AGC (`--check`, default) or write canonical snapshots (`--write`) |
+| `goort diff --base=<dir> [--candidate=<dir>]` | Compare two contract snapshot directories semantically (`policyEvaluation: NOT_RUN`) |
 | `goort cache status \| clear` | Inspect AGC cache size/cap or safely delete `.goort/cache/v1` |
 | `goort version` | Print CLI, AGC, Protocol, Schema IR, Rule Set, Cache, Go, and commit versions |
 | `goort help` | Show CLI usage and exit codes |
