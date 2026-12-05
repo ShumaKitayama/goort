@@ -29,6 +29,9 @@ func nearestRankP95(samples []time.Duration) time.Duration {
 // 1) Approval Subject + Review Decode + Approval Resolution + Gate Aggregation (target <= 10ms)
 // 2) Fresh AGC + Local Gate Evaluation on Medium fixture (target <= 500ms) (§40).
 func TestP0d3_PerformanceTargets(t *testing.T) {
+	if raceEnabled {
+		t.Skip("skipping latency p95 target under -race instrumentation")
+	}
 	subj := sampleSubject()
 	digest := ComputeApprovalSubjectDigest(subj)
 	cfg := policy.BuiltinDefaultPolicy()
