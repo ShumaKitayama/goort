@@ -42,6 +42,10 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return runExplain(rest, stdout, stderr)
 	case "cache":
 		return runCache(rest, stdout, stderr)
+	case "snapshot":
+		return runSnapshot(ctx, rest, stdout, stderr)
+	case "diff":
+		return runDiff(ctx, rest, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "goort: unknown command %q\nRun 'goort help' for usage.\n", sub)
 		return 2
@@ -605,6 +609,8 @@ Commands:
   explain       Explain a diagnostic ruleId from the canonical Rule Catalog
   cache status  Show AGC cache usage and capacity status
   cache clear   Safely remove GOort-managed AGC cache
+  snapshot      Check (--check) or write (--write) canonical contract snapshots
+  diff          Compare baseline and candidate contract snapshot directories
   version       Show CLI, AGC, Protocol, Schema IR, Rule Set, and Cache versions
   help          Show this help message
 
