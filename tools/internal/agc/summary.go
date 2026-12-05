@@ -72,6 +72,7 @@ type OptionsSummary struct {
 // EntrypointSummary captures a single goort.New(...) call within a function declaration.
 type EntrypointSummary struct {
 	EntrypointID   string         `json:"entrypointId"`
+	ExplicitAppID  bool           `json:"explicitAppId,omitzero"`
 	PackagePath    string         `json:"packagePath"`
 	FuncName       string         `json:"funcName"`
 	SourceLocation SourceLocation `json:"sourceLocation"`
@@ -293,6 +294,7 @@ func ExtractPackageSummary(rootDir string, pkg *LoadedPackage) PackageSummary {
 
 			epSum := EntrypointSummary{
 				EntrypointID:   ep.ID,
+				ExplicitAppID:  ep.ExplicitAppID,
 				PackagePath:    pkg.PkgPath,
 				FuncName:       fnDecl.Name.Name,
 				SourceLocation: makeSourceLocation(rootDir, pkg.Fset, newCall.Pos()),
@@ -524,6 +526,7 @@ func AggregateSummaries(patterns []string, buildFlags []string, summaries []*Pac
 			})
 			graph.StructureEntrypoints = append(graph.StructureEntrypoints, StructureEntrypoint{
 				EntrypointID:   ep.EntrypointID,
+				ExplicitAppID:  ep.ExplicitAppID,
 				PackagePath:    ep.PackagePath,
 				FuncName:       ep.FuncName,
 				SourceLocation: ep.SourceLocation,

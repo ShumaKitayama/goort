@@ -96,6 +96,7 @@ type BuildIdentity struct {
 
 type StructureEntrypoint struct {
 	EntrypointID   string         `json:"entrypointId"`
+	ExplicitAppID  bool           `json:"explicitAppId,omitzero"`
 	PackagePath    string         `json:"packagePath"`
 	FuncName       string         `json:"funcName"`
 	SourceLocation SourceLocation `json:"sourceLocation"`

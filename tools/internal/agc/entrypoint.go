@@ -21,8 +21,9 @@ type optionsOverrides struct {
 }
 
 type entrypointResolved struct {
-	ID        string
-	Overrides optionsOverrides
+	ID            string
+	ExplicitAppID bool
+	Overrides     optionsOverrides
 }
 
 type funcEntry struct {
@@ -193,6 +194,7 @@ func AnalyzeWithLoader(loader Loader, dir string, patterns []string, buildFlags 
 				})
 				graph.StructureEntrypoints = append(graph.StructureEntrypoints, StructureEntrypoint{
 					EntrypointID:   ep.ID,
+					ExplicitAppID:  ep.ExplicitAppID,
 					PackagePath:    pkg.PkgPath,
 					FuncName:       fnDecl.Name.Name,
 					SourceLocation: makeSourceLocation(dir, pkg.Fset, newCall.Pos()),
@@ -412,6 +414,7 @@ func (st *analyzerState) resolveEntrypoint(pkg *LoadedPackage, fnDecl *ast.FuncD
 			}
 			if v != "" {
 				ep.ID = v
+				ep.ExplicitAppID = true
 			}
 		case "TrustedOrigins":
 			sl, ok := unwrapParens(kv.Value).(*ast.CompositeLit)
