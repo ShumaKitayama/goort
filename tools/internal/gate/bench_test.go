@@ -12,17 +12,16 @@ import (
 	"github.com/goort-dev/goort/tools/internal/policy"
 )
 
-func nearestRankP95(samples []time.Duration) time.Duration {
+func percentileStats(samples []time.Duration) (minV, p50, p95, maxV time.Duration) {
 	cp := slices.Clone(samples)
 	slices.Sort(cp)
-	idx := (95*len(cp) + 99) / 100
-	if idx < 1 {
-		idx = 1
+	n := len(cp)
+	if n == 0 {
+		return 0, 0, 0, 0
 	}
-	if idx > len(cp) {
-		idx = len(cp)
-	}
-	return cp[idx-1]
+	p50Idx := max((50*n+99)/100, 1)
+	p95Idx := max((95*n+99)/100, 1)
+	return cp[0], cp[p50Idx-1], cp[p95Idx-1], cp[n-1]
 }
 
 // TestP0d3_PerformanceTargets measures 100-iteration warm Nearest-Rank p95 for:
@@ -62,7 +61,7 @@ func TestP0d3_PerformanceTargets(t *testing.T) {
 			t.Fatalf("expected CheckPass, got %+v", ev)
 		}
 	}
-	approvalP95 := nearestRankP95(approvalSamples)
+	appMin, appP50, approvalP95, appMax := percentileStats(approvalSamples)
 	if approvalP95 > 10*time.Millisecond {
 		t.Fatalf("Approval+Gate p95 %v exceeded 10ms target", approvalP95)
 	}
@@ -125,11 +124,11 @@ func TestP0d3_PerformanceTargets(t *testing.T) {
 			t.Fatalf("expected GatePass, got code=%d dec=%s err=%s", code, rep.FinalDecision, rep.Error)
 		}
 	}
-	freshGateP95 := nearestRankP95(gateSamples)
+	gateMin, gateP50, freshGateP95, gateMax := percentileStats(gateSamples)
 	if freshGateP95 > 500*time.Millisecond {
 		t.Fatalf("Fresh Local Gate Medium p95 %v exceeded 500ms target", freshGateP95)
 	}
 
-	t.Logf("ApprovalPlusGate_p95=%v (target<=10ms) FreshLocalGate_Medium_p95=%v (target<=500ms) [N=%d warm nearest-rank]",
-		approvalP95, freshGateP95, warmIters)
+	t.Logf("ApprovalPlusGate(N=%d,min=%v,p50=%v,p95=%v,max=%v,target<=10ms) FreshLocalGate_Medium(N=%d,min=%v,p50=%v,p95=%v,max=%v,target<=500ms)",
+		warmIters, appMin, appP50, approvalP95, appMax, warmIters, gateMin, gateP50, freshGateP95, gateMax)
 }

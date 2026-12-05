@@ -56,17 +56,16 @@ func BenchmarkPolicyEvaluate_Large300Routes(b *testing.B) {
 	}
 }
 
-func nearestRankP95(samples []time.Duration) time.Duration {
+func percentileStats(samples []time.Duration) (minV, p50, p95, maxV time.Duration) {
 	cp := slices.Clone(samples)
 	slices.Sort(cp)
-	idx := (95*len(cp) + 99) / 100
-	if idx < 1 {
-		idx = 1
+	n := len(cp)
+	if n == 0 {
+		return 0, 0, 0, 0
 	}
-	if idx > len(cp) {
-		idx = len(cp)
-	}
-	return cp[idx-1]
+	p50Idx := max((50*n+99)/100, 1)
+	p95Idx := max((95*n+99)/100, 1)
+	return cp[0], cp[p50Idx-1], cp[p95Idx-1], cp[n-1]
 }
 
 // TestP0d2_StandaloneP95Evidence measures 100-iteration warm Nearest-Rank p95 for
@@ -106,6 +105,8 @@ func TestP0d2_StandaloneP95Evidence(t *testing.T) {
 		}
 	}
 
-	t.Logf("PolicyEngine_Medium_p95=%v DiffPlusPolicy_Medium_p95=%v (N=%d warm nearest-rank)",
-		nearestRankP95(policySamples), nearestRankP95(diffPolicySamples), iters)
+	pMin, p50, p95, pMax := percentileStats(policySamples)
+	dMin, d50, d95, dMax := percentileStats(diffPolicySamples)
+	t.Logf("PolicyEngine_Medium(N=%d,min=%v,p50=%v,p95=%v,max=%v) DiffPlusPolicy_Medium(N=%d,min=%v,p50=%v,p95=%v,max=%v)",
+		iters, pMin, p50, p95, pMax, iters, dMin, d50, d95, dMax)
 }
