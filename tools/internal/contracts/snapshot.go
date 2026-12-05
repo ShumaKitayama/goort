@@ -116,6 +116,9 @@ func BuildSnapshotSet(res agc.AnalysisResult) (SnapshotSet, error) {
 			return SnapshotSet{}, err
 		}
 		norm := NormalizeAppContract(cep)
+		if err := ValidateAppSemantics(norm); err != nil {
+			return SnapshotSet{}, err
+		}
 		dig, err := ComputeContractDigest(norm)
 		if err != nil {
 			return SnapshotSet{}, err
@@ -138,6 +141,9 @@ func BuildSnapshotSet(res agc.AnalysisResult) (SnapshotSet, error) {
 			return SnapshotSet{}, err
 		}
 		norm := NormalizeOperationContract(cop)
+		if err := ValidateOperationSemantics(norm); err != nil {
+			return SnapshotSet{}, err
+		}
 		dig, err := ComputeContractDigest(norm)
 		if err != nil {
 			return SnapshotSet{}, err

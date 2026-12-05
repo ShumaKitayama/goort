@@ -238,15 +238,39 @@ func diffOperationContracts(oldOp, newOp agc.ContractOperation) []ChangeEvent {
 	evs = append(evs, diffErrorSpecs(ep, op, oldOp.ErrorSpecs, newOp.ErrorSpecs)...)
 
 	// InputSchema (path, query, headers, body)
-	evs = append(evs, diffFieldList(ep, op, "input.path", true, oldOp.InputSchema.Path, newOp.InputSchema.Path)...)
-	evs = append(evs, diffFieldList(ep, op, "input.query", true, oldOp.InputSchema.Query, newOp.InputSchema.Query)...)
-	evs = append(evs, diffFieldList(ep, op, "input.headers", true, oldOp.InputSchema.Headers, newOp.InputSchema.Headers)...)
-	evs = append(evs, diffFieldList(ep, op, "input.body", true, oldOp.InputSchema.Body, newOp.InputSchema.Body)...)
+	evs = append(evs, diffSectionWithCoverage(ep, op, "input.path", oldOp.InputSchema.Path, newOp.InputSchema.Path, func() []ChangeEvent {
+		return diffFieldList(ep, op, "input.path", true, oldOp.InputSchema.Path, newOp.InputSchema.Path)
+	})...)
+	evs = append(evs, diffSectionWithCoverage(ep, op, "input.query", oldOp.InputSchema.Query, newOp.InputSchema.Query, func() []ChangeEvent {
+		return diffFieldList(ep, op, "input.query", true, oldOp.InputSchema.Query, newOp.InputSchema.Query)
+	})...)
+	evs = append(evs, diffSectionWithCoverage(ep, op, "input.headers", oldOp.InputSchema.Headers, newOp.InputSchema.Headers, func() []ChangeEvent {
+		return diffFieldList(ep, op, "input.headers", true, oldOp.InputSchema.Headers, newOp.InputSchema.Headers)
+	})...)
+	evs = append(evs, diffSectionWithCoverage(ep, op, "input.body", oldOp.InputSchema.Body, newOp.InputSchema.Body, func() []ChangeEvent {
+		return diffFieldList(ep, op, "input.body", true, oldOp.InputSchema.Body, newOp.InputSchema.Body)
+	})...)
 
 	// OutputSchema
-	evs = append(evs, diffFieldList(ep, op, "output", false, oldOp.OutputSchema, newOp.OutputSchema)...)
+	evs = append(evs, diffSectionWithCoverage(ep, op, "output", oldOp.OutputSchema, newOp.OutputSchema, func() []ChangeEvent {
+		return diffFieldList(ep, op, "output", false, oldOp.OutputSchema, newOp.OutputSchema)
+	})...)
 
 	return evs
+}
+
+func diffSectionWithCoverage(ep, op, path string, oldVal, newVal any, fn func() []ChangeEvent) []ChangeEvent {
+	ob, _ := CanonicalBytes(oldVal)
+	nb, _ := CanonicalBytes(newVal)
+	if string(ob) == string(nb) {
+		return nil
+	}
+	sub := fn()
+	if len(sub) == 0 {
+		return []ChangeEvent{newChange("UNCLASSIFIED_CONTRACT_CHANGE", ep, op, path, oldVal, newVal,
+			DirectionalCompatibility{OldClientToNewServer: CompatUnknown, NewClientToOldServer: CompatUnknown})}
+	}
+	return sub
 }
 
 func accessLevelRank(lvl string) int {
@@ -418,6 +442,15 @@ func diffField(ep, op, path string, isInput bool, of, nf schema.FieldSchema) []C
 	} else if (of.Element == nil) != (nf.Element == nil) {
 		evs = append(evs, newChange("FIELD_TYPE_CHANGED", ep, op, path+".element", of.Element, nf.Element,
 			DirectionalCompatibility{OldClientToNewServer: CompatBreaking, NewClientToOldServer: CompatBreaking}))
+	}
+
+	if len(evs) == 0 {
+		ob, _ := CanonicalBytes(of)
+		nb, _ := CanonicalBytes(nf)
+		if string(ob) != string(nb) {
+			evs = append(evs, newChange("UNCLASSIFIED_CONTRACT_CHANGE", ep, op, path, of, nf,
+				DirectionalCompatibility{OldClientToNewServer: CompatUnknown, NewClientToOldServer: CompatUnknown}))
+		}
 	}
 
 	return evs

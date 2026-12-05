@@ -280,7 +280,7 @@ func validateAppEnvelope(dirAppID string, env AppSnapshotEnvelope) error {
 	if env.ContractDigest != expected {
 		return fmt.Errorf("contractDigest mismatch: got %s, computed %s", env.ContractDigest, expected)
 	}
-	return nil
+	return ValidateAppSemantics(env.Contract)
 }
 
 func validateOperationEnvelope(dirAppID, fileOpID string, env OperationSnapshotEnvelope) error {
@@ -306,7 +306,7 @@ func validateOperationEnvelope(dirAppID, fileOpID string, env OperationSnapshotE
 	if env.ContractDigest != expected {
 		return fmt.Errorf("contractDigest mismatch: got %s, computed %s", env.ContractDigest, expected)
 	}
-	return nil
+	return ValidateOperationSemantics(env.Contract)
 }
 
 // WriteSnapshotDir writes set to dir using pre-write validation, os.OpenRoot confinement,

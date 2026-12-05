@@ -88,7 +88,10 @@ func TestValidateIDsAndExplicitAppID(t *testing.T) {
 	// BuildSnapshotSet must reject implicit AppID (ExplicitAppID == false)
 	res := agc.AnalysisResult{
 		Contract: agc.ContractProjection{
-			Entrypoints: []agc.ContractEntrypoint{{EntrypointID: "public-api"}},
+			Entrypoints: []agc.ContractEntrypoint{{
+				EntrypointID: "public-api",
+				CSRFContract: agc.CSRFContract{Mechanism: "net_http_cross_origin_protection"},
+			}},
 		},
 		Structure: agc.StructureProjection{
 			Entrypoints: []agc.StructureEntrypoint{{EntrypointID: "public-api", ExplicitAppID: false}},
@@ -342,5 +345,57 @@ func TestDiffPropertyInvariants(t *testing.T) {
 	d21 := DiffSnapshotSets(s2, s1)
 	if d12.ChangeSetDigest == d21.ChangeSetDigest {
 		t.Fatalf("expected reversed diff direction to produce distinct ChangeSetDigest")
+	}
+}
+
+func TestAuditGate_DiffCoverageAndSemanticValidity(t *testing.T) {
+	// 1. Multi-change simultaneous mutation: Permission + Timeout + Output field added + Sensitive classification
+	app := makeTestApp("public-api", 48)
+	dl5 := int64(5000)
+	dl30 := int64(30000)
+	op1 := makeTestOp("public-api", "orders.create", "POST", "/orders", 201, "tenant", "orders:admin",
+		[]schema.FieldSchema{{Name: "token", Source: schema.SourceBody, InputRequired: true, WireFormat: schema.WireSensitiveString, Privacy: schema.PrivacySensitive}},
+		[]schema.FieldSchema{{Name: "id", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireString}})
+	op1.Contract.Reliability.EffectiveLimits.DeadlineMs = &dl5
+	op1.ContractDigest, _ = ComputeContractDigest(op1.Contract)
+
+	op2 := makeTestOp("public-api", "orders.create", "POST", "/orders", 201, "tenant", "orders:read",
+		[]schema.FieldSchema{{Name: "token", Source: schema.SourceBody, InputRequired: true, WireFormat: schema.WireString, Privacy: schema.PrivacyNone}},
+		[]schema.FieldSchema{
+			{Name: "id", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireString},
+			{Name: "extra", Source: schema.SourceOutput, OutputOmission: schema.OmitNever, WireFormat: schema.WireString},
+		})
+	op2.Contract.Reliability.EffectiveLimits.DeadlineMs = &dl30
+	op2.ContractDigest, _ = ComputeContractDigest(op2.Contract)
+
+	diff := DiffSnapshotSets(makeSet([]AppSnapshotEnvelope{app}, []OperationSnapshotEnvelope{op1}),
+		makeSet([]AppSnapshotEnvelope{app}, []OperationSnapshotEnvelope{op2}))
+
+	wantKinds := map[string]bool{
+		"PERMISSION_CHANGED":               false,
+		"TIMEOUT_CHANGED":                  false,
+		"WIRE_FORMAT_CHANGED":              false,
+		"SENSITIVE_CLASSIFICATION_CHANGED": false,
+		"FIELD_ADDED":                      false,
+	}
+	for _, ch := range diff.Changes {
+		if _, ok := wantKinds[ch.Kind]; ok {
+			wantKinds[ch.Kind] = true
+		}
+	}
+	for k, seen := range wantKinds {
+		if !seen {
+			t.Fatalf("multi-change diff missed %s; got changes=%+v", k, diff.Changes)
+		}
+	}
+
+	// 2. Self-consistent SHA-256 with semantically invalid GlobalConcurrency: -1 MUST be rejected by LoadSnapshotDir
+	badApp := makeTestApp("public-api", -1)
+	badDir := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(badDir, "public-api"), 0o755)
+	b, _ := FormatSnapshotFile(badApp)
+	_ = os.WriteFile(filepath.Join(badDir, "public-api", "_app.json"), b, 0o644)
+	if _, err := LoadSnapshotDir(badDir); err == nil {
+		t.Fatalf("expected LoadSnapshotDir to reject globalConcurrency: -1 even with valid SHA-256")
 	}
 }
