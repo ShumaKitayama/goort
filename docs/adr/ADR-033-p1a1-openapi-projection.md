@@ -4,7 +4,8 @@
 - **Date:** 2026-12-06
 - **Phase:** P1a-1 (Deterministic OpenAPI 3.1 Projection)
 - **Baseline Commit:** `6983ce5f9b535ebd07abbfd8b46d293652bb0c54` (Tree: `60bbf0b2f2a3a1537995da31b3006794b7353a71`)
-- **Implementation Commit:** `0d3eb9e258e438ea913d65aa44e4be4547efe927` (Tree: `e422d3bf8ed7bfc9efc9327f07a2f9bef44adcec`)
+- **Prior PR #4 Merge Base:** `73311256764cd43cd777113f998b6664d625969b`
+- **Implementation Commit (Rev 2):** `bdffc4c55c86bb8279ad89e7ffa5d3e02783b193` (Tree: `a07aea7e8d188b70ba682575316b815a992ca4b1`)
 - **Verification Environment:** `go version go1.27.4 darwin/arm64`, Apple M1 (8 CPUs), `Darwin 27.2.0 arm64`
 - **Repository:** `https://github.com/ShumaKitayama/goort`
 
@@ -57,9 +58,11 @@ P1a-1 adds deterministic, fail-closed **OpenAPI 3.1.1** specification projection
 | Reserved Headers | Rejected (`Accept`, `Content-Type`, `Authorization`, case-insensitive) | Prevents unrepresentable/ambiguous header declarations |
 
 ### 2.4 Error Responses (`application/problem+json`) & Status Semantics
-- `204 No Content` emits no `content` block; `200` with `Body struct{}` emits `{}` schema; `204` with non-empty body and unsupported statuses (e.g. `205`) are rejected.
+- Only `2xx` success statuses (`200..299`, excluding `205` and `204` with non-empty output) are accepted, matching `app.go:159`; any collision between `SuccessStatus` and an error status is rejected fail-closed.
+- `204 No Content` emits no `content` block; `200` with `Body struct{}` emits `{}` schema; `204` with non-empty body and unsupported/non-2xx statuses (e.g. `205`, `302`, `400`, `500`) are rejected.
+- `tools/internal/agc/extractor.go` matches runtime `route.go` default `Status` semantics (`PublicPost`/`AuthPost` default to `200`, `TenantPost` defaults to `201`).
 - Multiple declared domain errors sharing the same HTTP status (e.g. `409` `DUPLICATE` + `CONFLICT`) are preserved as `oneOf` branches without overwriting.
-- Framework errors (`400`, `401`, `403`, `413`, `415`, `500`, `503`, `504`) are projected deterministically from `Access`, `Method`, `InputSchema`, and `Reliability` contracts. Undeclared errors and panics are masked as `500` without leaking internal strings or PII.
+- Framework errors (`400`, `401`, `403`, `413`, `415`, `500`, `503`, `504`) match exact runtime `ProblemDetails` `type` URIs: binding errors (`INVALID_JSON`, `INVALID_TYPE`, `VALIDATION_FAILED`, `AMBIGUOUS_INPUT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`) use `https://goort.dev/problems/<CODE>` (with `tenant` routes also permitting lowercase `validation-failed` per `pipeline.go:261`), while pipeline errors use lowercase slugs (`.../unauthenticated`, `.../forbidden`, `.../csrf-rejected`, `.../internal-error`, `.../overloaded`, `.../timeout`). Undeclared errors and panics are masked as `500` without leaking internal strings or PII.
 
 ### 2.5 Security, `AuthAssumption`, and Dynamic Contracts
 - Entrypoints with protected operations (`authenticated` / `tenant`) **require** explicit `--auth-scheme=bearer` or `--auth-scheme=cookie` (no silent inference).
@@ -75,7 +78,7 @@ P1a-1 adds deterministic, fail-closed **OpenAPI 3.1.1** specification projection
 
 ## 3. Verification & Performance Summary
 
-All checks were executed on clean `implementationCommit` (`0d3eb9e258e438ea913d65aa44e4be4547efe927`):
+All checks were executed on clean `implementationCommit` (`bdffc4c55c86bb8279ad89e7ffa5d3e02783b193`):
 - `./scripts/verify_p1a1.sh` -> **PASS (exit 0)**:
   - `gofmt -l .`: clean
   - Root `GOWORK=off go list -m all`: `github.com/ShumaKitayama/goort` (zero external deps)
@@ -83,12 +86,12 @@ All checks were executed on clean `implementationCommit` (`0d3eb9e258e438ea913d6
   - All 10 existing fuzz targets (3s each): all PASS
   - Fail-closed `verify_selected_tests.py`: verified P1a-0 regressions + all 9 `tools/internal/openapi` `TestP1a1_*` suites + both `tools/internal/cli` `TestP1a1_*` suites + H07 negative self-tests.
 - **External OAS 3.1.1 Validator (`santhosh-tekuri/jsonschema/v6 v6.0.3`)**: PASS on positive projected docs; negative tests confirmed mutated invalid OAS (`openapi: "2.0.0"`) and invalid request payloads are rejected.
-- **Real Wire Parity (`TestP1a1_H01_RealWireParityLoopback`)**: External fixture module compiled and served over real loopback TCP (`127.0.0.1:0`), verifying `200 {}`, implicit `HEAD` empty body, `204`, `201` with `int64` `9007199254740993`, `400`, `401`, `403`, `409` (`DUPLICATE` & `CONFLICT`), `413`, `415`, `500` (panic masked), `503` (concurrent saturation), and `504` (cooperative timeout).
+- **Real Wire Parity (`TestP1a1_H01_RealWireParityLoopback`)**: External fixture module compiled and served over real loopback TCP (`127.0.0.1:0`), verifying HTTP status AND validating EVERY actual HTTP response body against the projected OpenAPI JSON Schema via `santhosh-tekuri/jsonschema/v6`: `200 {}`, implicit `HEAD` empty body, `204`, `201` with `int64` `9007199254740993`, `400` (`INVALID_JSON`, `INVALID_TYPE`, `VALIDATION_FAILED`), `401` (`UNAUTHENTICATED`), `403` (`FORBIDDEN`), `409` (`DUPLICATE` & `CONFLICT`), `413` (`PAYLOAD_TOO_LARGE`), `415` (`UNSUPPORTED_MEDIA_TYPE`), `500` (`INTERNAL_ERROR`, panic masked), `503` (`OVERLOADED` concurrent saturation), and `504` (`REQUEST_TIMEOUT`).
 - **Benchmarks (`benchmark-after.log`, Apple M1, Go 1.27.4)**:
-  - HTTP hot path unchanged: `BenchmarkHealth-8` ~`3.79 µs/op` (budget ≤5 µs/op), `BenchmarkCreateOrder-8` ~`9.53 µs/op` (budget ≤10 µs/op).
-  - Projector (`BenchmarkProjector_*`, 5 runs): Small ~`0.70 ms/op`, Medium ~`4.60 ms/op`, Large ~`20.6 ms/op` (linear scaling).
-  - AGC Fresh (`BenchmarkAGC_*`, 3 runs): SmallFresh ~`0.92–1.02 s/op`, MediumFresh ~`1.02–1.08 s/op`.
-  - CLI `goort gen openapi` (`mediumapp` `public-api`, 5 runs, `189,156` bytes): `p50 = 208.59 ms`, `p95 = 747.09 ms`.
+  - HTTP hot path unchanged: `BenchmarkHealth-8` `3788–3880 ns/op` (budget ≤5 µs/op), `BenchmarkCreateOrder-8` `9551–9777 ns/op` (budget ≤10 µs/op).
+  - Projector (`BenchmarkProjector_*`, 5 runs): Small `723–905 µs/op`, Medium `4.66–4.91 ms/op`, Large `21.14–21.68 ms/op` (linear scaling).
+  - AGC Fresh (`BenchmarkAGC_*`, 3 runs): SmallFresh `0.85–1.05 s/op`, MediumFresh `1.04–1.07 s/op`.
+  - CLI `goort gen openapi` (`mediumapp` `public-api`, 5 runs, `190,751` bytes): `p50 = 216.55 ms`, `p95 = 638.32 ms`.
 
 ---
 
