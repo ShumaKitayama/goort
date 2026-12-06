@@ -1,6 +1,8 @@
 package gate
 
 import (
+	"time"
+
 	"github.com/goort-dev/goort/tools/internal/policy"
 	"github.com/goort-dev/goort/tools/internal/ratchet"
 )
@@ -39,6 +41,10 @@ type VerificationEvidence struct {
 	Status             CheckStatus `json:"status"`
 	ExitCode           int         `json:"exitCode"`
 	Scope              string      `json:"scope"`
+	Issuer             string      `json:"issuer,omitzero"`
+	IssuedAt           time.Time   `json:"issuedAt,omitzero"`
+	ExpiresAt          time.Time   `json:"expiresAt,omitzero"`
+	Signature          string      `json:"signature,omitzero"`
 	Limitations        []string    `json:"limitations,omitempty"`
 }
 

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/goort-dev/goort/tools/internal/agc"
 	"github.com/goort-dev/goort/tools/internal/contracts"
@@ -24,6 +25,8 @@ type GateRequest struct {
 	CandidateSnapshotsDir string
 	Provider              ReviewProvider
 	Evidence              []VerificationEvidence
+	EvidenceHMACKey       []byte
+	Now                   func() time.Time
 }
 
 // EvaluateGate executes the complete Outer Harness Gate pipeline (§26–§28).
@@ -216,7 +219,6 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 		}
 		baseSet = b
 		report.Reconciliation.BaselineContentValidated = true
-		report.Reconciliation.BaselineAuthenticityVerified = req.Context.ExecutionContext == "ci_controller" && req.Context.GitHubProtectionVerified
 	}
 	report.BaselineDigest = baseSet.AggregateDigest
 	report.Stages.SnapshotReconciliation = CheckPass
@@ -240,6 +242,12 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 	// 9. Build Canonical ApprovalSubject (17 fields)
 	reqVerifications := mergeStringSets(req.Context.RequiredVerifications, cfg.RequiredVerifications)
 	report.RequiredVerificationSet = reqVerifications
+	if err := policy.ValidateRequiredVerifications(reqVerifications); err != nil {
+		report.FinalDecision = GateInvalid
+		report.Stages.FinalGateDecision = CheckFail
+		report.Error = err.Error()
+		return report, 1
+	}
 	reqVerifDigest := ComputeRequiredVerificationSetDigest(reqVerifications)
 
 	reqIDs := make([]string, 0, len(polRes.ApprovalRequirements))
@@ -298,6 +306,20 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 		report.Error = fmt.Sprintf("fetch reviews failed: %v", err)
 		return report, 2
 	}
+	if provMeta.ProtectionProof == nil && req.Context.ExecutionContext == "ci_controller" {
+		if pv, ok := prov.(ProtectionVerifier); ok {
+			proof, pErr := pv.FetchProtectionProof(ctx, req.Context)
+			if pErr != nil {
+				provMeta.ProtectionProof = &ProtectionProof{
+					Source:    "github_api_error",
+					Branch:    req.Context.TargetBranch,
+					Protected: false,
+				}
+			} else {
+				provMeta.ProtectionProof = &proof
+			}
+		}
+	}
 	appEval := ResolveApprovals(subject, polRes.ApprovalRequirements, cfg, req.Context, reviews)
 	if provMeta.Simulated {
 		appEval.Simulated = true
@@ -306,18 +328,27 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 	report.UnsatisfiedRequirements = appEval.UnsatisfiedRequirements
 	report.Stages.ApprovalVerification = appEval.Status
 
-	// 11. Evaluate Verification Evidence (Registry Parity + Independent Tests)
-	report.Evidence = req.Evidence
-	report.Stages.RuntimeRegistryParity = resolveEvidenceStatus("runtime_registry_parity", req.Evidence, subject, verifier)
-	report.Stages.IndependentTests = resolveEvidenceStatus("independent_tests", req.Evidence, subject, verifier)
-
-	// 12. Determine Trust Tier & Enforcement Level (never self-attested!)
+	// 11. Determine Trust Tier & Enforcement Level (never self-attested!)
 	enforcement, tier, missing := determineTrustAndEnforcement(req.Context, provMeta)
 	report.EnforcementLevel = enforcement
 	report.TrustTier = tier
 	report.MissingProtections = missing
 	report.Reconciliation.VerifierIndependenceVerified = tier >= TrustTierProtectedCI
+	if !req.Context.AllowBootstrap {
+		report.Reconciliation.BaselineAuthenticityVerified = tier >= TrustTierProtectedCI
+	}
 	report.AssuranceScope = buildAssuranceScope(tier, enforcement)
+
+	// 12. Evaluate Verification Evidence (Registry Parity + Independent Tests)
+	nowFn := req.Now
+	if nowFn == nil {
+		nowFn = time.Now
+	}
+	now := nowFn()
+	requireSigned := tier >= TrustTierProtectedCI || len(req.EvidenceHMACKey) > 0
+	report.Evidence = req.Evidence
+	report.Stages.RuntimeRegistryParity = resolveEvidenceStatus("runtime_registry_parity", req.Evidence, subject, verifier, req.EvidenceHMACKey, now, requireSigned)
+	report.Stages.IndependentTests = resolveEvidenceStatus("independent_tests", req.Evidence, subject, verifier, req.EvidenceHMACKey, now, requireSigned)
 
 	// 13. Final Gate Decision (NEVER overwrites RatchetDecision)
 	if polRes.Validity != "VALID" || polRes.Decision == policy.DecisionInvalid {
@@ -363,7 +394,7 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 	return report, 0
 }
 
-func resolveEvidenceStatus(checkID string, evidence []VerificationEvidence, subject ApprovalSubject, verifier VerifierIdentity) CheckStatus {
+func resolveEvidenceStatus(checkID string, evidence []VerificationEvidence, subject ApprovalSubject, verifier VerifierIdentity, hmacKey []byte, now time.Time, requireSigned bool) CheckStatus {
 	for _, ev := range evidence {
 		if ev.CheckID != checkID {
 			continue
@@ -373,6 +404,9 @@ func resolveEvidenceStatus(checkID string, evidence []VerificationEvidence, subj
 			ev.BaseCommit != subject.ApprovedBaseCommit ||
 			ev.VerifierIdentity != verifier.IdentityDigest ||
 			ev.BuildContextDigest != subject.BuildContextDigest {
+			return CheckFail
+		}
+		if err := VerifyEvidence(ev, hmacKey, now, requireSigned); err != nil {
 			return CheckFail
 		}
 		switch ev.Status {
@@ -393,9 +427,15 @@ func determineTrustAndEnforcement(pc ProtectedContext, meta ProviderMetadata) (E
 			"OS/container isolation not enforced",
 		}
 	}
-	if !pc.GitHubProtectionVerified {
+	if meta.ProviderKind != ProviderKindGitHubAPI {
 		return EnforcementCIUnverifiedProtection, TrustTierLocalUnverified, []string{
-			"GitHub Rulesets/Branch Protection settings not verified",
+			"GitHub API provider required for Tier 1 trust",
+		}
+	}
+	if meta.ProtectionProof == nil || !meta.ProtectionProof.Protected ||
+		(!meta.ProtectionProof.RequireApprovingReviews && len(meta.ProtectionProof.RequiredStatusChecks) == 0) {
+		return EnforcementCIUnverifiedProtection, TrustTierLocalUnverified, []string{
+			"GitHub Rulesets/Branch Protection not verified by API proof (self-attestation rejected)",
 		}
 	}
 	lvl := pc.RequestedEnforcementLevel

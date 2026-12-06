@@ -14,21 +14,28 @@ const MaxReviewsFileBytes = 2 * 1024 * 1024
 
 // ProviderMetadata records provenance and limitations of the ReviewProvider fetch.
 type ProviderMetadata struct {
-	ProviderKind       string `json:"providerKind"`
-	Simulated          bool   `json:"simulated"`
-	PagesFetched       int    `json:"pagesFetched,omitzero"`
-	PRVerified         bool   `json:"prVerified,omitzero"`
-	ObservedAuthorID   int64  `json:"observedAuthorId,omitzero"`
-	ObservedBaseSHA    string `json:"observedBaseSha,omitzero"`
-	ObservedHeadSHA    string `json:"observedHeadSha,omitzero"`
-	ObservedRepoID     int64  `json:"observedRepoId,omitzero"`
-	ObservedRepoName   string `json:"observedRepoName,omitzero"`
-	PermissionVerified bool   `json:"permissionVerified,omitzero"`
+	ProviderKind       string           `json:"providerKind"`
+	Simulated          bool             `json:"simulated"`
+	PagesFetched       int              `json:"pagesFetched,omitzero"`
+	PRVerified         bool             `json:"prVerified,omitzero"`
+	ObservedAuthorID   int64            `json:"observedAuthorId,omitzero"`
+	ObservedBaseSHA    string           `json:"observedBaseSha,omitzero"`
+	ObservedHeadSHA    string           `json:"observedHeadSha,omitzero"`
+	ObservedRepoID     int64            `json:"observedRepoId,omitzero"`
+	ObservedRepoName   string           `json:"observedRepoName,omitzero"`
+	PermissionVerified bool             `json:"permissionVerified,omitzero"`
+	ProtectionProof    *ProtectionProof `json:"protectionProof,omitzero"`
 }
 
 // ReviewProvider fetches normalized PR reviews for Approval Resolution (§17).
 type ReviewProvider interface {
 	FetchReviews(ctx context.Context, pc ProtectedContext) ([]ReviewRecord, ProviderMetadata, error)
+}
+
+// ProtectionVerifier is optionally implemented by ReviewProviders that can verify
+// repository branch/ruleset protection directly via an external API (A06).
+type ProtectionVerifier interface {
+	FetchProtectionProof(ctx context.Context, pc ProtectedContext) (ProtectionProof, error)
 }
 
 // LocalSimulationProvider loads review fixtures from a local JSON file and explicitly tags

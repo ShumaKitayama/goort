@@ -118,6 +118,23 @@ func ParsePolicyJSON(raw []byte) (PolicyConfig, error) {
 	return cfg, nil
 }
 
+// KnownVerificationIDs lists all verification check IDs supported by the Outer Harness Gate (A08).
+var KnownVerificationIDs = map[string]bool{
+	"runtime_registry_parity": true,
+	"independent_tests":       true,
+}
+
+// ValidateRequiredVerifications rejects unknown or empty verification IDs so typos or
+// unsupported IDs cannot silently pass (A08).
+func ValidateRequiredVerifications(ids []string) error {
+	for _, id := range ids {
+		if !KnownVerificationIDs[id] {
+			return fmt.Errorf("unknown required verification id %q", id)
+		}
+	}
+	return nil
+}
+
 // ValidatePolicyConfig enforces schema versions, rule existence, and built-in safety floors.
 func ValidatePolicyConfig(cfg PolicyConfig) error {
 	if cfg.PolicySchemaVersion != PolicySchemaVersion {
@@ -131,6 +148,9 @@ func ValidatePolicyConfig(cfg PolicyConfig) error {
 	}
 	if cfg.Profile != "conservative-default" && cfg.Profile != "strict" {
 		return fmt.Errorf("unsupported policy profile %q", cfg.Profile)
+	}
+	if err := ValidateRequiredVerifications(cfg.RequiredVerifications); err != nil {
+		return err
 	}
 	for i, pa := range cfg.PrivilegedApprovers {
 		if pa.UserID <= 0 {

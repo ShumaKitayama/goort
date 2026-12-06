@@ -178,6 +178,9 @@ func (g *GitHubReviewProvider) getJSON(ctx context.Context, client *http.Client,
 	}
 	defer func() { _ = resp.Body.Close() }()
 
+	if resp.StatusCode == http.StatusNotFound {
+		return resp.Header, errGitHubNotFound
+	}
 	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusTooManyRequests {
 		return resp.Header, fmt.Errorf("GitHub API access/rate-limit error: HTTP %d", resp.StatusCode)
 	}
@@ -214,5 +217,106 @@ func parseNextLink(linkHeader string) string {
 	return ""
 }
 
-var _ ReviewProvider = (*GitHubReviewProvider)(nil)
-var _ = errors.New
+var (
+	_                 ReviewProvider     = (*GitHubReviewProvider)(nil)
+	_                 ProtectionVerifier = (*GitHubReviewProvider)(nil)
+	_                                    = errors.New
+	errGitHubNotFound                    = errors.New("GitHub API resource not found (HTTP 404)")
+)
+
+type ghBranchRule struct {
+	Type       string `json:"type"`
+	Parameters struct {
+		RequiredApprovingReviewCount int `json:"required_approving_review_count"`
+		RequiredStatusChecks         []struct {
+			Context string `json:"context"`
+		} `json:"required_status_checks"`
+	} `json:"parameters"`
+}
+
+type ghBranchProtection struct {
+	RequiredPullRequestReviews *struct {
+		RequiredApprovingReviewCount int `json:"required_approving_review_count"`
+	} `json:"required_pull_request_reviews"`
+	RequiredStatusChecks *struct {
+		Contexts []string `json:"contexts"`
+		Checks   []struct {
+			Context string `json:"context"`
+		} `json:"checks"`
+	} `json:"required_status_checks"`
+}
+
+// FetchProtectionProof queries GitHub Rulesets and Branch Protection APIs for TargetBranch
+// so Tier 1 trust is never self-attested via ProtectedContext (A06).
+func (g *GitHubReviewProvider) FetchProtectionProof(ctx context.Context, pc ProtectedContext) (ProtectionProof, error) {
+	base := strings.TrimRight(g.BaseURL, "/")
+	if base == "" {
+		base = defaultGitHubAPIBase
+	}
+	client := g.HTTPClient
+	if client == nil {
+		client = &http.Client{Timeout: 15 * time.Second}
+	}
+	owner, repo, ok := strings.Cut(pc.Repository, "/")
+	if !ok || owner == "" || repo == "" {
+		return ProtectionProof{}, fmt.Errorf("invalid repository %q", pc.Repository)
+	}
+	proof := ProtectionProof{
+		Source:     "github_api_unprotected",
+		Branch:     pc.TargetBranch,
+		Protected:  false,
+		VerifiedAt: time.Now().UTC(),
+	}
+
+	rulesURL := fmt.Sprintf("%s/repos/%s/%s/rules/branches/%s", base, url.PathEscape(owner), url.PathEscape(repo), url.PathEscape(pc.TargetBranch))
+	var rules []ghBranchRule
+	if _, err := g.getJSON(ctx, client, rulesURL, &rules); err == nil && len(rules) > 0 {
+		proof.Source = "github_rulesets_api"
+		for _, r := range rules {
+			switch r.Type {
+			case "pull_request":
+				if r.Parameters.RequiredApprovingReviewCount > 0 {
+					proof.RequireApprovingReviews = true
+				}
+			case "required_status_checks":
+				for _, sc := range r.Parameters.RequiredStatusChecks {
+					if sc.Context != "" {
+						proof.RequiredStatusChecks = append(proof.RequiredStatusChecks, sc.Context)
+					}
+				}
+			}
+		}
+		if proof.RequireApprovingReviews || len(proof.RequiredStatusChecks) > 0 {
+			proof.Protected = true
+			return proof, nil
+		}
+	} else if err != nil && !errors.Is(err, errGitHubNotFound) {
+		return ProtectionProof{}, fmt.Errorf("fetch branch rulesets: %w", err)
+	}
+
+	protURL := fmt.Sprintf("%s/repos/%s/%s/branches/%s/protection", base, url.PathEscape(owner), url.PathEscape(repo), url.PathEscape(pc.TargetBranch))
+	var bp ghBranchProtection
+	if _, err := g.getJSON(ctx, client, protURL, &bp); err != nil {
+		if errors.Is(err, errGitHubNotFound) {
+			return proof, nil
+		}
+		return ProtectionProof{}, fmt.Errorf("fetch branch protection: %w", err)
+	}
+	proof.Source = "github_branch_protection_api"
+	if bp.RequiredPullRequestReviews != nil && bp.RequiredPullRequestReviews.RequiredApprovingReviewCount > 0 {
+		proof.RequireApprovingReviews = true
+	}
+	if bp.RequiredStatusChecks != nil {
+		proof.RequiredStatusChecks = append(proof.RequiredStatusChecks, bp.RequiredStatusChecks.Contexts...)
+		for _, c := range bp.RequiredStatusChecks.Checks {
+			if c.Context != "" {
+				proof.RequiredStatusChecks = append(proof.RequiredStatusChecks, c.Context)
+			}
+		}
+	}
+	proof.RequiredStatusChecks = normalizeStringSet(proof.RequiredStatusChecks)
+	if proof.RequireApprovingReviews || len(proof.RequiredStatusChecks) > 0 {
+		proof.Protected = true
+	}
+	return proof, nil
+}

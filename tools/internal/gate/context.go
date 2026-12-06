@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -23,6 +24,17 @@ type BuildContextSpec struct {
 	GOARCH     string   `json:"goarch,omitzero"`
 	BuildTags  []string `json:"buildTags,omitempty"`
 	BuildFlags []string `json:"buildFlags,omitempty"`
+}
+
+// ProtectionProof records verifiable GitHub Ruleset / Branch Protection state
+// fetched from the GitHub API rather than self-attested by ProtectedContext (A06).
+type ProtectionProof struct {
+	Source                  string    `json:"source"` // "github_rulesets_api" | "github_branch_protection_api" | "github_api_unprotected"
+	Branch                  string    `json:"branch"`
+	Protected               bool      `json:"protected"`
+	RequiredStatusChecks    []string  `json:"requiredStatusChecks,omitempty"`
+	RequireApprovingReviews bool      `json:"requireApprovingReviews"`
+	VerifiedAt              time.Time `json:"verifiedAt,omitzero"`
 }
 
 // ProtectedContext represents the trusted execution context supplied by the outer controller.
