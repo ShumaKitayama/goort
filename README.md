@@ -80,7 +80,7 @@ The [RFC](docs/rfc/goort-RFC-v1.1.md) describes how GOort aims to use Go declara
 
 ## Verify and contribute
 
-From the repository root, run `./scripts/verify_p0e2.sh`. It checks `gofmt`, zero external dependencies in root `go.mod`, builds/vets/tests the root, `adapters/otel`, and `tools` modules independently, runs race detection and fuzz targets, and records isolated performance benchmarks. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and [ADR-031](docs/adr/ADR-031-p0e-closure-and-trust-boundary-hardening.md) for the latest verification record.
+From the repository root, run `./scripts/verify_p1a0.sh`. It checks `gofmt`, zero external dependencies in root `go.mod`, builds/vets/tests the root, `adapters/otel`, and `tools` modules independently, runs race detection and fuzz targets, and enforces fail-closed selected test verification. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and [ADR-032](docs/adr/ADR-032-p1a0-contract-projection-preflight.md) for the latest verification record.
 
 ## Distribution and CI status
 

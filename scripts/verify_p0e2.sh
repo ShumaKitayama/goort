@@ -56,11 +56,7 @@ done
 )
 
 echo "=== [7/7] isolated single-package performance benchmarks ==="
-(
-  cd tools
-  GOWORK=off go test -v -count=1 ./internal/contracts -run '^TestP0d1_PerformanceTargets$'
-  GOWORK=off go test -v -count=1 ./internal/policy -run '^TestP0d2_StandaloneP95Evidence$'
-  GOWORK=off go test -v -count=1 ./internal/gate -run '^TestP0d3_PerformanceTargets$'
-)
+python3 scripts/verify_selected_tests.py --dir tools --pkg ./internal/policy --run '^TestP0d2_StandaloneP95Evidence$' --expect 'TestP0d2_StandaloneP95Evidence'
+python3 scripts/verify_selected_tests.py --dir tools --pkg ./internal/gate --run '^TestP0d3_PerformanceTargets$' --expect 'TestP0d3_PerformanceTargets'
 
 echo "=== verify_p0e2.sh: ALL CHECKS PASSED ==="

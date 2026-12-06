@@ -9,10 +9,12 @@ import sys
 
 
 def verify_stream(lines, expect_names):
-    started = set()
-    passed = set()
-    failed = set()
-    skipped = set()
+    started_all = set()
+    passed_all = set()
+    started_top = set()
+    passed_top = set()
+    failed_all = set()
+    skipped_all = set()
 
     for idx, raw in enumerate(lines, 1):
         line = raw.strip()
@@ -26,35 +28,49 @@ def verify_stream(lines, expect_names):
 
         test_name = ev.get("Test", "")
         action = ev.get("Action", "")
-        if not test_name or "/" in test_name:
+        if not test_name:
             continue
+        is_top = "/" not in test_name
 
         if action == "run":
-            started.add(test_name)
+            started_all.add(test_name)
+            if is_top:
+                started_top.add(test_name)
         elif action == "pass":
-            passed.add(test_name)
+            passed_all.add(test_name)
+            if is_top:
+                passed_top.add(test_name)
         elif action == "fail":
-            failed.add(test_name)
+            failed_all.add(test_name)
         elif action == "skip":
-            skipped.add(test_name)
+            skipped_all.add(test_name)
 
-    if failed:
-        print(f"ERROR: failed tests detected: {sorted(failed)}", file=sys.stderr)
+    if failed_all:
+        print(f"ERROR: failed tests/subtests detected: {sorted(failed_all)}", file=sys.stderr)
+        return False
+
+    if skipped_all:
+        print(f"ERROR: skipped tests/subtests detected (fail-closed): {sorted(skipped_all)}", file=sys.stderr)
+        return False
+
+    incomplete = started_all - passed_all
+    if incomplete:
+        print(f"ERROR: started tests/subtests did not complete with pass: {sorted(incomplete)}", file=sys.stderr)
         return False
 
     missing = []
     for name in expect_names:
-        if name not in started or name not in passed or name in skipped:
+        if name not in started_top or name not in passed_top:
             missing.append(name)
     if missing:
-        print(f"ERROR: expected tests did not execute+pass: {missing} (started={sorted(started)}, passed={sorted(passed)}, skipped={sorted(skipped)})", file=sys.stderr)
+        print(f"ERROR: expected tests did not execute+pass: {missing} (started={sorted(started_top)}, passed={sorted(passed_top)})", file=sys.stderr)
         return False
 
-    if not passed:
-        print(f"ERROR: 0 top-level tests passed (skipped={sorted(skipped)})", file=sys.stderr)
+    if not passed_top:
+        print("ERROR: 0 top-level tests passed", file=sys.stderr)
         return False
 
-    print(f"PASS: verified {len(passed)} top-level tests ({', '.join(sorted(passed))})")
+    print(f"PASS: verified {len(passed_top)} top-level tests ({', '.join(sorted(passed_top))})")
     return True
 
 

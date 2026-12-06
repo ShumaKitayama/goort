@@ -401,6 +401,98 @@ func (p1a0TestAuth) AuthorizeTenant(context.Context, g.Identity, string, string)
 	return nil
 }
 
+func TestP1a0_C04_OutputSerializationDoesNotMutateHandlerPointers(t *testing.T) {
+	type itemDTO struct {
+		Tags []string `json:"tags" goort:"non_sensitive"`
+	}
+	type outDTO struct {
+		Items  []*itemDTO `json:"items" goort:"non_sensitive"`
+		Single *itemDTO   `json:"single" goort:"non_sensitive"`
+	}
+	elem := &itemDTO{Tags: nil}
+	single := &itemDTO{Tags: nil}
+
+	app, err := g.New(g.Options{AppID: "c04-no-mutate"},
+		g.PublicGet(g.PublicSpec{ID: "c04.get", Path: "/c04", Status: http.StatusOK}, func(context.Context, g.NoInput) (outDTO, error) {
+			return outDTO{
+				Items:  []*itemDTO{elem},
+				Single: single,
+			}, nil
+		}),
+	)
+	if err != nil {
+		t.Fatalf("goort.New failed: %v", err)
+	}
+	srv := httptest.NewServer(app)
+	defer srv.Close()
+
+	resp, err := http.Get(srv.URL + "/c04")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bodyBytes, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", resp.StatusCode, string(bodyBytes))
+	}
+	want := `{"items":[{"tags":[]}],"single":{"tags":[]}}`
+	if strings.TrimSpace(string(bodyBytes)) != want {
+		t.Fatalf("unexpected response body:\ngot:  %s\nwant: %s", string(bodyBytes), want)
+	}
+	if elem.Tags != nil {
+		t.Fatalf("Finding 1 regression: handler's []*DTO element Tags was mutated from nil to %#v", elem.Tags)
+	}
+	if single.Tags != nil {
+		t.Fatalf("Finding 1 regression: handler's *DTO field Tags was mutated from nil to %#v", single.Tags)
+	}
+}
+
+func TestP1a0_NamedPointerTypeParity(t *testing.T) {
+	type Count *int32
+	type inDTO struct {
+		Query struct {
+			Limit Count `query:"limit" goort:"min=1,non_sensitive"`
+		}
+		Body struct {
+			Count Count `json:"count" goort:"min=1,non_sensitive"`
+		}
+	}
+	type outDTO struct {
+		HasLimit bool `json:"hasLimit" goort:"non_sensitive"`
+		HasCount bool `json:"hasCount" goort:"non_sensitive"`
+	}
+	app, err := g.New(g.Options{AppID: "named-ptr-app"},
+		g.PublicPost(g.PublicSpec{ID: "namedptr.post", Path: "/namedptr", Status: http.StatusOK}, func(_ context.Context, in inDTO) (outDTO, error) {
+			return outDTO{HasLimit: in.Query.Limit != nil, HasCount: in.Body.Count != nil}, nil
+		}),
+	)
+	if err != nil {
+		t.Fatalf("goort.New failed for defined pointer type Count *int32: %v", err)
+	}
+	srv := httptest.NewServer(app)
+	defer srv.Close()
+
+	resp, err := http.Post(srv.URL+"/namedptr?limit=5", "application/json", strings.NewReader(`{"count":5}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(b), `"hasLimit":true`) || !strings.Contains(string(b), `"hasCount":true`) {
+		t.Fatalf("expected 200 with both present, got %d: %s", resp.StatusCode, string(b))
+	}
+
+	resp, err = http.Post(srv.URL+"/namedptr", "application/json", strings.NewReader(`{"count":null}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ = io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(b), `"hasLimit":false`) || !strings.Contains(string(b), `"hasCount":false`) {
+		t.Fatalf("expected 200 with both nil, got %d: %s", resp.StatusCode, string(b))
+	}
+}
+
 func TestP1a0_D01_to_D06_EffectiveBodyLimitLoopback(t *testing.T) {
 	type bodyIn struct {
 		Body struct {

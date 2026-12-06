@@ -51,3 +51,75 @@ func TestP1a0_AGC_R01_R03_RejectionsAndDynamicUnknown(t *testing.T) {
 		})
 	}
 }
+
+func TestP1a0_AGC_NamedPointerTypeParity(t *testing.T) {
+	okSrc := `package api
+
+import (
+	"context"
+	"net/http"
+
+	g "github.com/ShumaKitayama/goort"
+)
+
+type Count *int32
+
+type In struct {
+	Query struct {
+		Limit Count ` + "`query:\"limit\" goort:\"min=1,non_sensitive\"`" + `
+	}
+	Body struct {
+		Count Count ` + "`json:\"count\" goort:\"min=1,non_sensitive\"`" + `
+	}
+}
+
+type Out struct {
+	OK string ` + "`json:\"ok\" goort:\"non_sensitive\"`" + `
+}
+
+func Post(context.Context, In) (Out, error) { return Out{OK: "ok"}, nil }
+
+func NewApp() (*g.App, error) {
+	return g.New(g.Options{AppID: "named-ptr-agc"},
+		g.PublicPost(g.PublicSpec{ID: "namedptr.post", Path: "/namedptr", Status: http.StatusOK}, Post),
+	)
+}
+`
+	wsOK := writeTempAGCMultiPkg(t, "example.com/namedptrok", map[string]string{"api/app.go": okSrc})
+	resOK := agc.Analyze(wsOK, []string{"./..."}, nil)
+	if resOK.ExitCode() != 0 || resOK.LoadErr != nil {
+		t.Fatalf("Finding 2: Fresh AGC must accept defined pointer type Count *int32 (exit=%d, err=%v, diags=%+v)",
+			resOK.ExitCode(), resOK.LoadErr, resOK.Graph.Diagnostics)
+	}
+
+	badSrc := `package api
+
+import (
+	"context"
+
+	g "github.com/ShumaKitayama/goort"
+)
+
+type Count *int32
+type BadPP *Count
+
+type In struct {
+	Query struct {
+		Limit BadPP ` + "`query:\"limit\" goort:\"non_sensitive\"`" + `
+	}
+}
+
+func Post(context.Context, In) (g.NoContent, error) { return g.NoContent{}, nil }
+
+func NewApp() (*g.App, error) {
+	return g.New(g.Options{AppID: "badpp-agc"},
+		g.PublicPost(g.PublicSpec{ID: "badpp.post", Path: "/badpp", Status: 204}, Post),
+	)
+}
+`
+	wsBad := writeTempAGCMultiPkg(t, "example.com/badpp", map[string]string{"api/app.go": badSrc})
+	resBad := agc.Analyze(wsBad, []string{"./..."}, nil)
+	if resBad.ExitCode() == 0 {
+		t.Fatalf("Finding 2: Fresh AGC must reject multi-level defined pointer BadPP *Count")
+	}
+}

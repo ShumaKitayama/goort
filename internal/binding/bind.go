@@ -151,7 +151,7 @@ func assignScalarField(dst reflect.Value, fp ScalarFieldPlan, raw string) *BindE
 	target := dst
 	if fp.IsPointer {
 		ptr := reflect.New(dst.Type().Elem())
-		dst.Set(ptr)
+		dst.Set(ptr.Convert(dst.Type()))
 		target = ptr.Elem()
 	}
 

@@ -302,9 +302,12 @@ func prepareOutputValue(v reflect.Value, plan *ObjectPlan) (any, bool, error) {
 			ensureClone()
 			target := copyVal.Field(fp.Index)
 			if fp.IsPointer {
-				target = target.Elem()
+				ptrCopy := reflect.New(updated.Type())
+				ptrCopy.Elem().Set(updated)
+				target.Set(ptrCopy.Convert(target.Type()))
+			} else {
+				target.Set(updated)
 			}
-			target.Set(updated)
 		}
 	}
 
@@ -365,9 +368,12 @@ func validateAndPrepareOutputField(fv reflect.Value, fp *BodyFieldPlan) (reflect
 					}
 					dstElem := outSlice.Index(j)
 					if fp.Elem.IsPointer {
-						dstElem = dstElem.Elem()
+						ptrCopy := reflect.New(subVal.Type())
+						ptrCopy.Elem().Set(subVal)
+						dstElem.Set(ptrCopy.Convert(dstElem.Type()))
+					} else {
+						dstElem.Set(subVal)
 					}
-					dstElem.Set(subVal)
 				}
 			}
 		}
