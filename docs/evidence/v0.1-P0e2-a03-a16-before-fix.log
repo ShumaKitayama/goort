@@ -1,0 +1,17 @@
+=== RUN   TestAuditA03_MigrateV1ToV2
+--- PASS: TestAuditA03_MigrateV1ToV2 (0.02s)
+=== RUN   TestAuditA03_MigrateV1ToV2_MatchesUnchangedSourceAndDetectsRealChange
+    migrate_recheck_test.go:185: A03: migrated v2 should match unchanged source cleanly: hasChanges=true decision=BLOCK changes=[{ChangeID:chg-0001 Kind:CSRF_CONTRACT_CHANGED EntrypointID:mig-recheck-api OperationID: ContractPath:csrfContract Before:{Mechanism:net_http_cross_origin_protection TrustedOrigins:[] TrustedOriginsState: BypassPatterns:[] Preconditions:[accurate_host_header_from_reverse_proxy browser_sec_fetch_site_or_origin_header https_or_trusted_tls_termination] Scope:goort_app_boundary_only} After:{Mechanism:net_http_cross_origin_protection TrustedOrigins:[] TrustedOriginsState:STATIC_EMPTY BypassPatterns:[] Preconditions:[accurate_host_header_from_reverse_proxy browser_sec_fetch_site_or_origin_header https_or_trusted_tls_termination] Scope:goort_app_boundary_only} Compatibility:{OldClientToNewServer:POTENTIALLY_BREAKING NewClientToOldServer:POTENTIALLY_BREAKING Assumptions:[]} Evidence:{Kind:STATIC Enforcement:UNKNOWN Coverage:declared_canonical_contract}} {ChangeID:chg-0002 Kind:SENSITIVE_CLASSIFICATION_CHANGED EntrypointID:mig-recheck-api OperationID:echo.post ContractPath:input.body.name.privacy Before:unknown After:none Compatibility:{OldClientToNewServer:POTENTIALLY_BREAKING NewClientToOldServer:POTENTIALLY_BREAKING Assumptions:[]} Evidence:{Kind:STATIC Enforcement:UNKNOWN Coverage:declared_canonical_contract}} {ChangeID:chg-0003 Kind:SENSITIVE_CLASSIFICATION_CHANGED EntrypointID:mig-recheck-api OperationID:echo.post ContractPath:output.reply.privacy Before:unknown After:none Compatibility:{OldClientToNewServer:POTENTIALLY_BREAKING NewClientToOldServer:POTENTIALLY_BREAKING Assumptions:[]} Evidence:{Kind:STATIC Enforcement:UNKNOWN Coverage:declared_canonical_contract}} {ChangeID:chg-0004 Kind:TIMEOUT_CHANGED EntrypointID:mig-recheck-api OperationID:echo.post ContractPath:reliability.effectiveLimits.deadline Before:<nil> After:0x239ab12fd328 Compatibility:{OldClientToNewServer:POTENTIALLY_BREAKING NewClientToOldServer:POTENTIALLY_BREAKING Assumptions:[]} Evidence:{Kind:STATIC Enforcement:UNKNOWN Coverage:declared_canonical_contract}}]
+--- FAIL: TestAuditA03_MigrateV1ToV2_MatchesUnchangedSourceAndDetectsRealChange (0.18s)
+=== RUN   TestAuditA03_MigrateRejectsSelfNestedAndSymlinkTargets
+    migrate_recheck_test.go:227: A03: expected error when v2OutDir (/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/TestAuditA03_MigrateRejectsSelfNestedAndSymlinkTargets2196015465/002/v1/nested-copy) is nested inside v1Dir (/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/TestAuditA03_MigrateRejectsSelfNestedAndSymlinkTargets2196015465/002/v1)
+--- FAIL: TestAuditA03_MigrateRejectsSelfNestedAndSymlinkTargets (0.16s)
+FAIL
+FAIL	github.com/goort-dev/goort/tools/internal/contracts	0.707s
+FAIL
+=== RUN   TestAuditA16_IncrementalDetectsNodeModulesPackageAddAndDelete
+    audit_a16_recheck_test.go:65: A16: incremental AGC missed node_modules/health package: got 1 entrypoints, want 2 (loader=NoChangeFastPath)
+--- FAIL: TestAuditA16_IncrementalDetectsNodeModulesPackageAddAndDelete (0.37s)
+FAIL
+FAIL	github.com/goort-dev/goort/tools/internal/agc	0.506s
+FAIL

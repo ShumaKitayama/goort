@@ -342,14 +342,24 @@ func computeWorkspacePackageTreeDigest(rootDir string) (string, error) {
 		return "", err
 	}
 	dirFiles := make(map[string][]string)
+	var nestedGoMods []string
 	err = filepath.WalkDir(absRoot, func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if path != absRoot && (strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || name == "node_modules") {
-				return fs.SkipDir
+			if path != absRoot {
+				if strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
+					return fs.SkipDir
+				}
+				// Respect nested Go module boundaries (matching `go list ./...`), including inside node_modules.
+				if _, modErr := os.Lstat(filepath.Join(path, "go.mod")); modErr == nil {
+					if relMod, relErr := filepath.Rel(absRoot, filepath.Join(path, "go.mod")); relErr == nil {
+						nestedGoMods = append(nestedGoMods, filepath.ToSlash(relMod))
+					}
+					return fs.SkipDir
+				}
 			}
 			return nil
 		}
@@ -371,9 +381,10 @@ func computeWorkspacePackageTreeDigest(rootDir string) (string, error) {
 		dirs = append(dirs, d)
 	}
 	slices.Sort(dirs)
+	slices.Sort(nestedGoMods)
 
 	h := sha256.New()
-	writeLenStr(h, "goort.agc.pkgtree/v1")
+	writeLenStr(h, "goort.agc.pkgtree/v2")
 	for _, d := range dirs {
 		writeLenStr(h, d)
 		files := dirFiles[d]
@@ -381,6 +392,9 @@ func computeWorkspacePackageTreeDigest(rootDir string) (string, error) {
 		for _, f := range files {
 			writeLenStr(h, f)
 		}
+	}
+	for _, m := range nestedGoMods {
+		writeLenStr(h, "mod:"+m)
 	}
 	return "sha256:" + hex.EncodeToString(h.Sum(nil)), nil
 }

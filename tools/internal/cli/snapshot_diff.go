@@ -17,19 +17,20 @@ import (
 
 func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var cf commonFlags
-	var checkFlag, writeFlag, migrateFlag bool
+	var checkFlag, writeFlag, migrateFlag, migrateAutoFlag bool
 	var contractsDir, fromDir, toDir string
 	fs := flag.NewFlagSet("snapshot", flag.ContinueOnError)
 	registerCommonFlags(fs, &cf)
 	fs.BoolVar(&checkFlag, "check", false, "verify committed snapshots match Fresh AGC (default)")
 	fs.BoolVar(&writeFlag, "write", false, "write canonical snapshots from Fresh AGC")
 	fs.BoolVar(&migrateFlag, "migrate-v1-to-v2", false, "explicitly migrate goort.snapshot/v1 baseline to goort.snapshot/v2")
+	fs.BoolVar(&migrateAutoFlag, "migrate", false, "explicitly migrate v1 or pre-Rev2 v2 baseline to current goort.snapshot/v2")
 	fs.StringVar(&contractsDir, "contracts-dir", "", "contracts snapshot directory (default: <dir>/.goort/contracts)")
-	fs.StringVar(&fromDir, "from", "", "source v1 snapshot directory (for --migrate-v1-to-v2)")
-	fs.StringVar(&toDir, "to", "", "destination v2 snapshot directory (for --migrate-v1-to-v2)")
+	fs.StringVar(&fromDir, "from", "", "source snapshot directory (for --migrate / --migrate-v1-to-v2)")
+	fs.StringVar(&toDir, "to", "", "destination v2 snapshot directory (for --migrate / --migrate-v1-to-v2)")
 
 	boolFlags := map[string]bool{
-		"json": true, "no-cache": true, "check": true, "write": true, "migrate-v1-to-v2": true, "h": true, "help": true,
+		"json": true, "no-cache": true, "check": true, "write": true, "migrate-v1-to-v2": true, "migrate": true, "h": true, "help": true,
 	}
 	if err := parseFlags(fs, args, boolFlags); err != nil {
 		return failArgs("snapshot", "text", err, stdout, stderr)
@@ -38,11 +39,16 @@ func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	if err != nil {
 		return failArgs("snapshot", "text", err, stdout, stderr)
 	}
-	if migrateFlag {
+	if migrateFlag || migrateAutoFlag {
 		if checkFlag || writeFlag {
-			return failArgs("snapshot", format, errors.New("--migrate-v1-to-v2 cannot be combined with --check or --write"), stdout, stderr)
+			return failArgs("snapshot", format, errors.New("--migrate / --migrate-v1-to-v2 cannot be combined with --check or --write"), stdout, stderr)
 		}
-		rep, err := contracts.MigrateV1ToV2(fromDir, toDir)
+		var rep contracts.MigrationReport
+		if migrateFlag {
+			rep, err = contracts.MigrateV1ToV2(fromDir, toDir)
+		} else {
+			rep, err = contracts.MigrateToCurrentV2(fromDir, toDir)
+		}
 		if err != nil {
 			return failArgs("snapshot", format, err, stdout, stderr)
 		}
