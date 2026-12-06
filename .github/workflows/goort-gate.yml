@@ -19,7 +19,6 @@ jobs:
   goort-gate:
     name: goort-contract-gate
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
     steps:
       - name: Checkout trusted base
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -51,37 +50,88 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/trusted-bin"
           go build -trimpath -o "${RUNNER_TEMP}/trusted-bin/goort" ./cmd/goort
 
-      - name: Run GOort Gate against candidate
+      - name: Generate ProtectedContext
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          CTX_FILE: ${{ runner.temp }}/protected-context.json
+          GOORT_EVENT_NAME: ${{ github.event_name }}
+          GOORT_IS_FORK: ${{ github.event.pull_request.head.repo.fork || false }}
           GOORT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
-          GOORT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GOORT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
           GOORT_PR_NUMBER: ${{ github.event.pull_request.number || 0 }}
           GOORT_PR_AUTHOR_ID: ${{ github.event.pull_request.user.id || 0 }}
           GOORT_REPO_ID: ${{ github.repository_id }}
           GOORT_REPO_NAME: ${{ github.repository }}
-          GOORT_TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+          GOORT_TARGET_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
         run: |
           set -euo pipefail
-          CTX_FILE="${RUNNER_TEMP}/protected-context.json"
           python3 -c '
-          import json, os
+          import json, os, sys, urllib.request
+
+          event_name = os.environ.get("GOORT_EVENT_NAME", "")
+          is_fork = os.environ.get("GOORT_IS_FORK", "false").lower() == "true"
+          if event_name in ("pull_request", "pull_request_review") and is_fork:
+            print("BLOCKED: fork pull requests cannot be verified safely with privileged tokens; failing closed", file=sys.stderr)
+            sys.exit(1)
+
+          repo = os.environ["GOORT_REPO_NAME"]
+          pr_number = int(os.environ.get("GOORT_PR_NUMBER", "0"))
+          pr_author_id = int(os.environ.get("GOORT_PR_AUTHOR_ID", "0"))
+          head_sha = os.environ["GOORT_HEAD_SHA"]
+          target_branch = os.environ["GOORT_TARGET_BRANCH"].removeprefix("refs/heads/")
+
+          if event_name == "merge_group" and pr_number <= 0:
+            api_base = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+            token = os.environ.get("GITHUB_TOKEN", "")
+            req = urllib.request.Request(
+              f"{api_base}/repos/{repo}/commits/{head_sha}/pulls",
+              headers={
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                **({"Authorization": f"Bearer {token}"} if token else {}),
+              },
+            )
+            try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                pulls = json.loads(resp.read().decode("utf-8"))
+            except Exception as exc:
+              print(f"BLOCKED: failed to resolve PR for merge_group commit {head_sha}: {exc}", file=sys.stderr)
+              sys.exit(1)
+            if not pulls:
+              print(f"BLOCKED: no associated PR found for merge_group commit {head_sha}", file=sys.stderr)
+              sys.exit(1)
+            pr_number = int(pulls[0]["number"])
+            if pr_author_id <= 0:
+              pr_author_id = int(pulls[0]["user"]["id"])
+
+          if pr_number <= 0 or pr_author_id <= 0:
+            print(f"BLOCKED: invalid pullRequestNumber={pr_number} or pullRequestAuthorId={pr_author_id}", file=sys.stderr)
+            sys.exit(1)
+
           ctx = {
             "schemaVersion": "goort.gate.context/v1",
             "executionContext": "ci_controller",
-            "repository": os.environ["GOORT_REPO_NAME"],
+            "repository": repo,
             "repositoryNumericId": int(os.environ["GOORT_REPO_ID"]),
-            "pullRequestNumber": int(os.environ["GOORT_PR_NUMBER"]),
-            "pullRequestAuthorId": int(os.environ["GOORT_PR_AUTHOR_ID"]),
-            "targetBranch": os.environ["GOORT_TARGET_BRANCH"],
+            "pullRequestNumber": pr_number,
+            "pullRequestAuthorId": pr_author_id,
+            "targetBranch": target_branch,
             "approvedBaseCommit": os.environ["GOORT_BASE_SHA"],
-            "candidateHeadCommit": os.environ["GOORT_HEAD_SHA"],
+            "candidateHeadCommit": head_sha,
             "requestedEnforcementLevel": "CI_UNVERIFIED_PROTECTION",
-            "githubProtectionVerified": false,
+            "githubProtectionVerified": False,
           }
-          with open(os.environ["CTX_FILE"], "w") as f:
+          with open(os.environ["CTX_FILE"], "w", encoding="utf-8") as f:
             json.dump(ctx, f)
-          ' CTX_FILE="${CTX_FILE}"
+          '
+
+      - name: Run GOort Gate against candidate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CTX_FILE: ${{ runner.temp }}/protected-context.json
+        run: |
+          set -euo pipefail
           "${RUNNER_TEMP}/trusted-bin/goort" gate \
             --base-contracts=trusted-base/.goort/contracts \
             --policy=trusted-base/.goort/policy.json \

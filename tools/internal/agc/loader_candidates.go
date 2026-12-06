@@ -27,7 +27,11 @@ func (l LimitedPackagesLoader) Load(dir string, patterns []string, buildFlags []
 	return l.LoadContext(context.Background(), dir, patterns, buildFlags)
 }
 
-func (LimitedPackagesLoader) LoadContext(ctx context.Context, dir string, patterns []string, buildFlags []string) ([]*LoadedPackage, error) {
+func (l LimitedPackagesLoader) LoadContext(ctx context.Context, dir string, patterns []string, buildFlags []string) ([]*LoadedPackage, error) {
+	return l.LoadContextWithEnv(ctx, dir, patterns, buildFlags, nil)
+}
+
+func (LimitedPackagesLoader) LoadContextWithEnv(ctx context.Context, dir string, patterns []string, buildFlags []string, env []string) ([]*LoadedPackage, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, LoadError{Err: err}
 	}
@@ -47,6 +51,7 @@ func (LimitedPackagesLoader) LoadContext(ctx context.Context, dir string, patter
 		Dir:        dir,
 		Fset:       fset,
 		BuildFlags: buildFlags,
+		Env:        env,
 	}
 	pkgs, err := packages.Load(cfg, patterns...)
 	if err != nil {

@@ -1,10 +1,13 @@
 package gate
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"go/build"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -122,13 +125,45 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 		report.BuildContextDigest = bc.Digest()
 	}
 
-	// 6. Fresh Static Analysis (NoCache: true, full scope "./...")
+	// 6. Fresh Static Analysis (NoCache: true, full scope "./...", isolated env A09)
+	isoDir, isoErr := os.MkdirTemp("", "goort-gate-iso-*")
+	if isoErr != nil {
+		report.FinalDecision = GateError
+		report.Error = fmt.Sprintf("create isolation directory: %v", isoErr)
+		return report, 2
+	}
+	defer func() { _ = os.RemoveAll(isoDir) }()
+
+	goPath := filepath.Join(isoDir, "gopath")
+	homeDir := filepath.Join(isoDir, "home")
+	tmpDir := filepath.Join(isoDir, "tmp")
+	goCache := cmp.Or(os.Getenv("GOCACHE"), filepath.Join(isoDir, "gocache"))
+	goModCache := cmp.Or(os.Getenv("GOMODCACHE"), filepath.Join(build.Default.GOPATH, "pkg", "mod"))
+	for _, d := range []string{goPath, homeDir, tmpDir, goCache} {
+		_ = os.MkdirAll(d, 0o755)
+	}
+	isolatedEnv, envErr := BuildIsolatedEnv(IsolationConfig{
+		GoCache:    goCache,
+		GoModCache: goModCache,
+		GoPath:     goPath,
+		Home:       homeDir,
+		TmpDir:     tmpDir,
+		Path:       cmp.Or(os.Getenv("PATH"), "/usr/local/go/bin:/usr/bin:/bin"),
+		BuildCtx:   req.Context.BuildContext,
+	})
+	if envErr != nil {
+		report.FinalDecision = GateInvalid
+		report.Error = fmt.Sprintf("build isolated env: %v", envErr)
+		return report, 1
+	}
+
 	svc := agc.NewService()
 	chk := svc.Check(ctx, agc.CommonRequest{
 		Dir:        req.CandidateDir,
 		Patterns:   []string{"./..."},
 		BuildFlags: buildFlags,
 		NoCache:    true,
+		Env:        isolatedEnv,
 	})
 	if chk.Analysis.LoadErr != nil {
 		if ctx.Err() != nil && errors.Is(ctx.Err(), context.Canceled) {

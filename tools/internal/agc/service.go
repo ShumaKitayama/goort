@@ -23,6 +23,7 @@ type CommonRequest struct {
 	EntrypointID  string
 	NoCache       bool
 	MaxCacheBytes int64
+	Env           []string
 }
 
 // CheckResult bundles the AnalysisResult, ExecutionReport, and filtered diagnostics.
@@ -38,6 +39,7 @@ func (s *Service) Check(ctx context.Context, req CommonRequest) CheckResult {
 	res, rep := AnalyzeIncrementalContext(ctx, req.Dir, req.Patterns, req.BuildFlags, IncrementalOptions{
 		NoCache:       req.NoCache,
 		MaxCacheBytes: req.MaxCacheBytes,
+		Env:           req.Env,
 	})
 	eps := collectEntrypointIDs(res.Graph, req.EntrypointID)
 	diags := filterDiagnosticsByEntrypoint(res.Graph.Diagnostics, req.EntrypointID)
@@ -99,6 +101,7 @@ func (s *Service) Graph(ctx context.Context, req GraphRequest) GraphResponse {
 	res, rep := AnalyzeIncrementalContext(ctx, req.Dir, req.Patterns, req.BuildFlags, IncrementalOptions{
 		NoCache:       req.NoCache,
 		MaxCacheBytes: req.MaxCacheBytes,
+		Env:           req.Env,
 	})
 	resp := GraphResponse{
 		Analysis:    res,
@@ -226,6 +229,7 @@ func (s *Service) Impact(ctx context.Context, req ImpactRequest) ImpactResponse 
 	res, rep := AnalyzeIncrementalContext(ctx, req.Dir, req.Patterns, req.BuildFlags, IncrementalOptions{
 		NoCache:       req.NoCache,
 		MaxCacheBytes: req.MaxCacheBytes,
+		Env:           req.Env,
 	})
 	resp := ImpactResponse{
 		Analysis:    res,

@@ -19,10 +19,11 @@
 ## 3. Applying to GOort Itself
 - GOort stores its own Outer Harness in `tools/internal/gate/`, `scripts/goort-gate.sh`, and `.github/workflows/goort-gate.yml`.
 - Any PR touching `.goort/`, `.github/workflows/goort-gate.yml`, or `tools/internal/{agc,contracts,policy,ratchet,gate,cli}/` must be reviewed by trusted maintainers before merging to `main`.
+- Proposed GitHub Ruleset configuration for `main` is stored at `docs/trust/github-ruleset-proposal.json` (**Owner判断待ち**: requires Repository Owner approval/application on GitHub before `TrustTier 1` can be achieved in live CI).
 
 ## 4. Fork PR & Merge Queue Limitations
-- **Fork PRs:** Reference workflow skips untrusted fork PRs for privileged token safety; never use `pull_request_target` to execute untrusted candidate code.
-- **Merge Queue:** `merge_group` triggers re-verification against the merge group tree; GitHub Rulesets must enforce `goort-contract-gate` on merge groups to prevent stale check reuse.
+- **Fork PRs:** `.github/workflows/goort-gate.yml` fails closed (exits non-zero) on fork PRs rather than skipping with `Success` or using `pull_request_target` on untrusted candidate code.
+- **Merge Queue:** `merge_group` resolves the associated PR via `/repos/{owner}/{repo}/commits/{sha}/pulls` and fails closed if no PR can be resolved; GitHub Rulesets must enforce `goort-contract-gate` on merge groups to prevent stale check reuse.
 
 ## 5. GitHub-Dependent Verification Checklist (Manual)
 - [ ] Verify Branch Protection / Ruleset is active on `main`

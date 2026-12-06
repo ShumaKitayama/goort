@@ -24,6 +24,7 @@ type IncrementalOptions struct {
 	NoCache       bool
 	MaxRetries    int
 	MaxCacheBytes int64
+	Env           []string
 }
 
 func resolveMaxCacheBytes(opts IncrementalOptions) int64 {
@@ -83,7 +84,7 @@ func AnalyzeIncrementalContext(ctx context.Context, dir string, patterns []strin
 		report.LoaderName = "LimitedPackagesLoader"
 
 		tLoad := time.Now()
-		pkgs, err := LimitedPackagesLoader{}.LoadContext(ctx, dir, bc.Patterns, bc.BuildFlags)
+		pkgs, err := LimitedPackagesLoader{}.LoadContextWithEnv(ctx, dir, bc.Patterns, bc.BuildFlags, opts.Env)
 		report.Phases.LoadParseTypecheckMs = msSince(tLoad)
 		if err != nil {
 			report.Phases.TotalMs = msSince(totalStart)

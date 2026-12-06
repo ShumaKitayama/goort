@@ -42,9 +42,11 @@ func (e LoadError) Unwrap() error {
 }
 
 // FreshPackagesLoader performs a fresh, uncached go/packages load.
-type FreshPackagesLoader struct{}
+type FreshPackagesLoader struct {
+	Env []string
+}
 
-func (FreshPackagesLoader) Load(dir string, patterns []string, buildFlags []string) ([]*LoadedPackage, error) {
+func (l FreshPackagesLoader) Load(dir string, patterns []string, buildFlags []string) ([]*LoadedPackage, error) {
 	if len(patterns) == 0 {
 		patterns = []string{"./..."}
 	}
@@ -61,6 +63,7 @@ func (FreshPackagesLoader) Load(dir string, patterns []string, buildFlags []stri
 		Dir:        dir,
 		Fset:       fset,
 		BuildFlags: buildFlags,
+		Env:        l.Env,
 	}
 	pkgs, err := packages.Load(cfg, patterns...)
 	if err != nil {

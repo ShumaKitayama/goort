@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -349,5 +350,46 @@ func TestAuditA08_RejectsUnknownRequiredVerificationID(t *testing.T) {
 	cfg.RequiredVerifications = []string{"typo_check"}
 	if err := policy.ValidatePolicyConfig(cfg); err == nil {
 		t.Fatalf("A08: ValidatePolicyConfig must reject unknown required verification ID")
+	}
+}
+
+func TestAuditA09_CandidateSubprocessDoesNotInheritSecrets(t *testing.T) {
+	realGo, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ws, baseDir := setupGateAuditWorkspace(t)
+	dumpFile := filepath.Join(t.TempDir(), "subprocess-env.txt")
+	binDir := t.TempDir()
+	wrapper := "#!/bin/sh\nenv >> " + dumpFile + "\nexec " + realGo + " \"$@\"\n"
+	if err := os.WriteFile(filepath.Join(binDir, "go"), []byte(wrapper), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	t.Setenv("GOORT_AUDIT_SENTINEL_SECRET", "sentinel-secret-do-not-leak")
+	t.Setenv("GITHUB_TOKEN", "ghs_secret_token_do_not_leak")
+
+	pc := sampleContext()
+	pc.ExecutionContext = "local_simulation"
+	pc.RequestedEnforcementLevel = EnforcementLocalSimulation
+	rep, code := EvaluateGate(t.Context(), GateRequest{
+		Context:          pc,
+		BaseContractsDir: baseDir,
+		CandidateDir:     ws,
+	})
+	if code != 0 || rep.FinalDecision != GatePass {
+		t.Fatalf("A09: EvaluateGate failed: code=%d decision=%s err=%s", code, rep.FinalDecision, rep.Error)
+	}
+	dumped, err := os.ReadFile(dumpFile)
+	if err != nil || len(dumped) == 0 {
+		t.Fatalf("A09: expected go subprocess env dump, err=%v len=%d", err, len(dumped))
+	}
+	dumpStr := string(dumped)
+	if strings.Contains(dumpStr, "GOORT_AUDIT_SENTINEL_SECRET") || strings.Contains(dumpStr, "sentinel-secret-do-not-leak") {
+		t.Fatalf("A09: candidate go subprocess inherited GOORT_AUDIT_SENTINEL_SECRET")
+	}
+	if strings.Contains(dumpStr, "GITHUB_TOKEN") || strings.Contains(dumpStr, "ghs_secret_token_do_not_leak") {
+		t.Fatalf("A09: candidate go subprocess inherited GITHUB_TOKEN")
 	}
 }
