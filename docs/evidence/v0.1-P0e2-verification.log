@@ -1,0 +1,121 @@
+=== [1/7] gofmt check ===
+gofmt: OK
+=== [2/7] root zero-external-dependency check ===
+go list -m all: github.com/goort-dev/goort (OK)
+=== [3/7] build & vet across all 3 modules ===
+=== [4/7] functional tests (-count=1) across all 3 modules ===
+ok  	github.com/goort-dev/goort	0.403s
+ok  	github.com/goort-dev/goort/internal/binding	0.214s
+ok  	github.com/goort-dev/goort/internal/privacy	0.211s
+ok  	github.com/goort-dev/goort/internal/runtime	0.212s
+ok  	github.com/goort-dev/goort/internal/schema	0.217s
+ok  	github.com/goort-dev/goort/adapters/otel	0.134s
+?   	github.com/goort-dev/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/agc	46.443s
+ok  	github.com/goort-dev/goort/tools/internal/analysis	2.941s
+ok  	github.com/goort-dev/goort/tools/internal/cli	10.770s
+ok  	github.com/goort-dev/goort/tools/internal/contracts	0.802s
+ok  	github.com/goort-dev/goort/tools/internal/gate	23.418s
+ok  	github.com/goort-dev/goort/tools/internal/policy	22.075s
+?   	github.com/goort-dev/goort/tools/internal/protocol	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/ratchet	2.040s
+ok  	github.com/goort-dev/goort/tools/internal/schemaparity	2.018s
+ok  	github.com/goort-dev/goort/tools/parity	12.935s
+=== [5/7] race detector (-race -count=1) across all 3 modules ===
+ok  	github.com/goort-dev/goort	7.795s
+ok  	github.com/goort-dev/goort/internal/binding	1.323s
+ok  	github.com/goort-dev/goort/internal/privacy	1.304s
+ok  	github.com/goort-dev/goort/internal/runtime	1.307s
+ok  	github.com/goort-dev/goort/internal/schema	1.302s
+ok  	github.com/goort-dev/goort/adapters/otel	1.413s
+?   	github.com/goort-dev/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort	[no test files]
+?   	github.com/goort-dev/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/agc	302.024s
+ok  	github.com/goort-dev/goort/tools/internal/analysis	6.479s
+ok  	github.com/goort-dev/goort/tools/internal/cli	47.226s
+ok  	github.com/goort-dev/goort/tools/internal/contracts	6.691s
+ok  	github.com/goort-dev/goort/tools/internal/gate	45.692s
+ok  	github.com/goort-dev/goort/tools/internal/policy	256.306s
+?   	github.com/goort-dev/goort/tools/internal/protocol	[no test files]
+ok  	github.com/goort-dev/goort/tools/internal/ratchet	28.274s
+ok  	github.com/goort-dev/goort/tools/internal/schemaparity	52.419s
+ok  	github.com/goort-dev/goort/tools/parity	186.233s
+=== [6/7] all 10 fuzz targets (3s each) ===
+fuzz: elapsed: 0s, gathering baseline coverage: 0/128 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 128/128 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 36624 (12207/sec), new interesting: 15 (total: 143)
+fuzz: elapsed: 4s, execs: 36624 (0/sec), new interesting: 15 (total: 143)
+PASS
+ok  	github.com/goort-dev/goort	4.486s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/173 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 173/173 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 83674 (27891/sec), new interesting: 14 (total: 187)
+fuzz: elapsed: 4s, execs: 83674 (0/sec), new interesting: 14 (total: 187)
+PASS
+ok  	github.com/goort-dev/goort	4.231s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/121 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 121/121 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 110864 (36950/sec), new interesting: 20 (total: 141)
+fuzz: elapsed: 3s, execs: 110864 (0/sec), new interesting: 20 (total: 141)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	3.839s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/207 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 207/207 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 74479 (24824/sec), new interesting: 10 (total: 217)
+fuzz: elapsed: 4s, execs: 74479 (0/sec), new interesting: 10 (total: 217)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	4.245s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/171 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 171/171 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 46122 (15373/sec), new interesting: 9 (total: 180)
+fuzz: elapsed: 4s, execs: 46122 (0/sec), new interesting: 9 (total: 180)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	4.207s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/226 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 226/226 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 61382 (20460/sec), new interesting: 8 (total: 234)
+fuzz: elapsed: 4s, execs: 61382 (0/sec), new interesting: 8 (total: 234)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/policy	4.471s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/6 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 6/6 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 92807 (30927/sec), new interesting: 0 (total: 6)
+fuzz: elapsed: 3s, execs: 92807 (0/sec), new interesting: 0 (total: 6)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/policy	3.305s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/90 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 90/90 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 87201 (29067/sec), new interesting: 13 (total: 103)
+fuzz: elapsed: 3s, execs: 87201 (0/sec), new interesting: 13 (total: 103)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	3.784s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/178 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 178/178 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 52986 (17661/sec), new interesting: 13 (total: 191)
+fuzz: elapsed: 4s, execs: 52986 (0/sec), new interesting: 13 (total: 191)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	4.263s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/52 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 52/52 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 82770 (27589/sec), new interesting: 3 (total: 55)
+fuzz: elapsed: 3s, execs: 82770 (0/sec), new interesting: 3 (total: 55)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	3.316s
+=== [7/7] isolated single-package performance benchmarks ===
+testing: warning: no tests to run
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/contracts	0.317s [no tests to run]
+=== RUN   TestP0d2_StandaloneP95Evidence
+    bench_test.go:110: PolicyEngine_Medium(N=100,min=2.792µs,p50=4.709µs,p95=11.459µs,max=48.625µs) DiffPlusPolicy_Medium(N=100,min=9.791µs,p50=12.75µs,p95=31.5µs,max=191.084µs)
+--- PASS: TestP0d2_StandaloneP95Evidence (0.00s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/policy	0.401s
+=== RUN   TestP0d3_PerformanceTargets
+    bench_test.go:132: ApprovalPlusGate(N=100,min=1.916µs,p50=2.208µs,p95=4.209µs,max=9.166µs,target<=10ms) FreshLocalGate_Medium(N=100,min=146.412917ms,p50=152.939375ms,p95=157.228ms,max=170.464667ms,target<=500ms)
+--- PASS: TestP0d3_PerformanceTargets (16.92s)
+PASS
+ok  	github.com/goort-dev/goort/tools/internal/gate	17.261s
+=== verify_p0e2.sh: ALL CHECKS PASSED ===
