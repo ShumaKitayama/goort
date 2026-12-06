@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd "${ROOT_DIR}"
+
+echo "=== [1/7] gofmt check ==="
+unformatted="$(gofmt -l .)"
+if [ -n "${unformatted}" ]; then
+  echo "ERROR: unformatted Go files detected:"
+  echo "${unformatted}"
+  exit 1
+fi
+echo "gofmt: OK"
+
+echo "=== [2/7] root zero-external-dependency check ==="
+mods="$(GOWORK=off go list -m all)"
+if [ "${mods}" != "github.com/goort-dev/goort" ]; then
+  echo "ERROR: root module has unexpected dependencies:"
+  echo "${mods}"
+  exit 1
+fi
+echo "go list -m all: ${mods} (OK)"
+
+echo "=== [3/7] build & vet across all 3 modules ==="
+GOWORK=off go build ./...
+GOWORK=off go vet ./...
+(cd adapters/otel && GOWORK=off go build ./... && GOWORK=off go vet ./...)
+(cd tools && GOWORK=off go build ./... && GOWORK=off go vet ./...)
+
+echo "=== [4/7] functional tests (-count=1) across all 3 modules ==="
+GOWORK=off go test -count=1 ./...
+(cd adapters/otel && GOWORK=off go test -count=1 ./...)
+(cd tools && GOWORK=off go test -count=1 ./...)
+
+echo "=== [5/7] race detector (-race -count=1) across all 3 modules ==="
+GOWORK=off go test -race -count=1 ./...
+(cd adapters/otel && GOWORK=off go test -race -count=1 ./...)
+(cd tools && GOWORK=off go test -race -count=1 ./...)
+
+echo "=== [6/7] all 10 fuzz targets (3s each) ==="
+for f in FuzzStrictJSONBody FuzzSensitiveDecode; do
+  GOWORK=off go test -run=^$ -fuzz="^${f}$" -fuzztime=3s .
+done
+(
+  cd tools
+  for f in FuzzValidateIDs FuzzCheckNoDuplicateJSONKeys FuzzDiffSnapshotSets; do
+    GOWORK=off go test -run=^$ -fuzz="^${f}$" -fuzztime=3s ./internal/contracts
+  done
+  for f in FuzzPolicyDecode FuzzPolicyEvaluate; do
+    GOWORK=off go test -run=^$ -fuzz="^${f}$" -fuzztime=3s ./internal/policy
+  done
+  for f in FuzzParseApprovalBlock FuzzParseProtectedContext FuzzApprovalSubjectDigest; do
+    GOWORK=off go test -run=^$ -fuzz="^${f}$" -fuzztime=3s ./internal/gate
+  done
+)
+
+echo "=== [7/7] isolated single-package performance benchmarks ==="
+(
+  cd tools
+  GOWORK=off go test -v -count=1 ./internal/contracts -run '^TestP0d1_PerformanceTargets$'
+  GOWORK=off go test -v -count=1 ./internal/policy -run '^TestP0d2_StandaloneP95Evidence$'
+  GOWORK=off go test -v -count=1 ./internal/gate -run '^TestP0d3_PerformanceTargets$'
+)
+
+echo "=== verify_p0e2.sh: ALL CHECKS PASSED ==="
