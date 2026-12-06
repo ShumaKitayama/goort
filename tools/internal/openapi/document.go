@@ -132,6 +132,7 @@ type Schema struct {
 	Format               string               `json:"format,omitzero"`
 	Pattern              string               `json:"pattern,omitzero"`
 	Const                any                  `json:"const,omitempty"`
+	Enum                 []any                `json:"enum,omitempty"`
 	WriteOnly            bool                 `json:"writeOnly,omitzero"`
 	Minimum              *float64             `json:"minimum,omitempty"`
 	Maximum              *float64             `json:"maximum,omitempty"`

@@ -391,7 +391,7 @@ func (a *analyzerState) parseSpec(pkg *LoadedPackage, lit *ast.CompositeLit, bi 
 		return sp, false
 	}
 	if sp.SuccessStatus == 0 {
-		if bi.Method == http.MethodPost {
+		if bi.AccessLevel == "tenant" && bi.Method == http.MethodPost {
 			sp.SuccessStatus = http.StatusCreated
 		} else {
 			sp.SuccessStatus = http.StatusOK

@@ -506,18 +506,43 @@ func TestP1a1_E01_to_E06_ResponsesErrorsAndMasking(t *testing.T) {
 		t.Fatalf("E03: expected 2 distinct declared error branches in 409 oneOf without overwrite, got %+v", r409.Content["application/problem+json"].Schema)
 	}
 
-	t.Run("E06_ContradictionsRejected", func(t *testing.T) {
+	t.Run("E06_ContradictionsAndNon2xxRejected", func(t *testing.T) {
 		bad204 := op
 		bad204.SuccessStatus = 204
 		bad204.OutputSchema = []schema.FieldSchema{{Name: "x", WireFormat: schema.WireString, Privacy: schema.PrivacyNonSensitive}}
 		if _, err := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{bad204}), openapi.Options{AuthScheme: "bearer"}); err == nil {
 			t.Fatal("expected 204 with non-empty body to be rejected")
 		}
-		bad205 := op
-		bad205.SuccessStatus = 205
-		bad205.OutputSchema = nil
-		if _, err := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{bad205}), openapi.Options{AuthScheme: "bearer"}); err == nil {
-			t.Fatal("expected unsupported status 205 to be rejected")
+		for _, badStatus := range []int{0, 205, 302, 400, 500} {
+			badOp := op
+			badOp.SuccessStatus = badStatus
+			badOp.OutputSchema = nil
+			if _, err := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{badOp}), openapi.Options{AuthScheme: "bearer"}); err == nil {
+				t.Fatalf("expected invalid success status %d to be rejected", badStatus)
+			}
+		}
+
+		// Real Fresh AGC -> Project must also reject a route whose Status is 500 (same as goort.New).
+		badSrc := map[string]string{
+			"main.go": `package main
+import (
+	"context"
+	"net/http"
+	"github.com/ShumaKitayama/goort"
+)
+type Out struct { OK bool ` + "`json:\"ok\" goort:\"non_sensitive\"`" + ` }
+func h(_ context.Context, _ goort.NoInput) (Out, error) { return Out{OK: true}, nil }
+func main() {
+	_, _ = goort.New(
+		goort.Options{AppID: "badstatus"},
+		goort.PublicGet(goort.PublicSpec{ID: "bad.status", Path: "/bad", Status: http.StatusInternalServerError}, h),
+	)
+}
+`,
+		}
+		badDir := writeTempFixtureModule(t, badSrc)
+		if _, err := openapi.Project(runFreshAGC(t, badDir), openapi.Options{}); err == nil {
+			t.Fatal("expected Fresh AGC route with Status=500 to be rejected by openapi.Project")
 		}
 	})
 }
@@ -832,14 +857,83 @@ func main() {
 
 	client := &http.Client{Timeout: 3 * time.Second}
 	type wireCheck struct {
-		Name   string `json:"name"`
-		Status int    `json:"status"`
-		Code   string `json:"code,omitempty"`
-		Body   string `json:"body,omitempty"`
+		Name        string `json:"name"`
+		Status      int    `json:"status"`
+		Code        string `json:"code,omitempty"`
+		SchemaValid bool   `json:"schemaValid"`
+		Body        string `json:"body,omitempty"`
 	}
 	var results []wireCheck
 
-	doReq := func(name, method, path, contentType, auth, body string) (int, string) {
+	validateResponseBody := func(name, routePath, method string, status int, mediaType, body string) {
+		t.Helper()
+		pi := projected.Document.Paths[routePath]
+		if pi == nil {
+			t.Fatalf("%s: missing path %s in projected OpenAPI", name, routePath)
+		}
+		var oaOp *openapi.Operation
+		switch method {
+		case http.MethodGet:
+			oaOp = pi.Get
+		case http.MethodPost:
+			oaOp = pi.Post
+		case http.MethodDelete:
+			oaOp = pi.Delete
+		}
+		if oaOp == nil {
+			t.Fatalf("%s: missing operation %s %s", name, method, routePath)
+		}
+		respSpec, ok := oaOp.Responses[fmt.Sprintf("%d", status)]
+		if !ok {
+			t.Fatalf("%s: missing response status %d in projected OpenAPI", name, status)
+		}
+		mc, ok := respSpec.Content[mediaType]
+		if !ok || mc.Schema == nil {
+			t.Fatalf("%s: missing response content %s for status %d", name, mediaType, status)
+		}
+		wrapper := map[string]any{
+			"$schema":    "https://json-schema.org/draft/2020-12/schema",
+			"components": projected.Document.Components,
+		}
+		// Copy schema fields into wrapper root via JSON round-trip.
+		schBytes, err := jsonv2.Marshal(mc.Schema, jsonv2.Deterministic(true))
+		if err != nil {
+			t.Fatalf("%s: marshal response schema: %v", name, err)
+		}
+		var schMap map[string]any
+		if err := jsonv2.Unmarshal(schBytes, &schMap); err != nil {
+			t.Fatalf("%s: unmarshal response schema map: %v", name, err)
+		}
+		for k, v := range schMap {
+			wrapper[k] = v
+		}
+		wrapperBytes, err := jsonv2.Marshal(wrapper, jsonv2.Deterministic(true))
+		if err != nil {
+			t.Fatalf("%s: marshal schema wrapper: %v", name, err)
+		}
+		schDoc, err := jsonschema.UnmarshalJSON(bytes.NewReader(wrapperBytes))
+		if err != nil {
+			t.Fatalf("%s: unmarshal wrapper for jsonschema: %v", name, err)
+		}
+		c := jsonschema.NewCompiler()
+		const schURI = "https://goort.local/response.json"
+		if err := c.AddResource(schURI, schDoc); err != nil {
+			t.Fatalf("%s: AddResource: %v", name, err)
+		}
+		compiled, err := c.Compile(schURI)
+		if err != nil {
+			t.Fatalf("%s: Compile response schema: %v", name, err)
+		}
+		inst, err := jsonschema.UnmarshalJSON(strings.NewReader(body))
+		if err != nil {
+			t.Fatalf("%s: unmarshal actual HTTP body %q: %v", name, body, err)
+		}
+		if err := compiled.Validate(inst); err != nil {
+			t.Fatalf("%s: actual HTTP response body failed projected OpenAPI schema!\nerr: %v\nbody: %s", name, err, body)
+		}
+	}
+
+	doReq := func(name, method, path, routePath, expectedMediaType, contentType, auth, body string) (int, string) {
 		t.Helper()
 		var r io.Reader
 		if body != "" || method == http.MethodPost {
@@ -861,57 +955,69 @@ func main() {
 		}
 		defer resp.Body.Close()
 		b, _ := io.ReadAll(resp.Body)
-		results = append(results, wireCheck{Name: name, Status: resp.StatusCode, Body: string(b)})
+		schemaValid := false
+		if expectedMediaType != "" {
+			validateResponseBody(name, routePath, method, resp.StatusCode, expectedMediaType, string(b))
+			schemaValid = true
+		}
+		results = append(results, wireCheck{Name: name, Status: resp.StatusCode, SchemaValid: schemaValid, Body: string(b)})
 		return resp.StatusCode, string(b)
 	}
 
-	if st, b := doReq("health_get_200", http.MethodGet, "/health", "", "", ""); st != 200 || strings.TrimSpace(b) != "{}" {
+	if st, b := doReq("health_get_200", http.MethodGet, "/health", "/health", "application/json", "", "", ""); st != 200 || strings.TrimSpace(b) != "{}" {
 		t.Fatalf("health GET: got %d %q", st, b)
 	}
-	if st, b := doReq("health_head_200", http.MethodHead, "/health", "", "", ""); st != 200 || b != "" {
+	if st, b := doReq("health_head_200", http.MethodHead, "/health", "/health", "", "", "", ""); st != 200 || b != "" {
 		t.Fatalf("health HEAD: got %d %q", st, b)
 	}
-	if st, b := doReq("delete_204", http.MethodDelete, "/items/123", "", "", ""); st != 204 || b != "" {
+	if st, b := doReq("delete_204", http.MethodDelete, "/items/123", "/items/{id}", "", "", "", ""); st != 204 || b != "" {
 		t.Fatalf("delete 204: got %d %q", st, b)
 	}
-	if st, b := doReq("empty_post_200", http.MethodPost, "/empty", "application/json", "", "{}"); st != 200 || strings.TrimSpace(b) != "{}" {
+	if st, b := doReq("empty_post_200", http.MethodPost, "/empty", "/empty", "application/json", "application/json", "", "{}"); st != 200 || strings.TrimSpace(b) != "{}" {
 		t.Fatalf("empty POST: got %d %q", st, b)
 	}
-	if st, b := doReq("create_201_int64", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{"count":"9007199254740993","action":"ok","secret":"top-secret"}`); st != 201 || !strings.Contains(b, `"9007199254740993"`) {
+	if st, b := doReq("create_201_int64", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/json", "application/json", "Bearer ok", `{"count":"9007199254740993","action":"ok","secret":"top-secret"}`); st != 201 || !strings.Contains(b, `"9007199254740993"`) {
 		t.Fatalf("create 201 int64: got %d %q", st, b)
 	}
-	if st, _ := doReq("create_400", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{bad`); st != 400 {
-		t.Fatalf("expected 400, got %d", st)
+	if st, _ := doReq("create_400_invalid_json", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{bad`); st != 400 {
+		t.Fatalf("expected 400 INVALID_JSON, got %d", st)
 	}
-	if st, _ := doReq("create_401", http.MethodPost, "/tenants/t1/items", "application/json", "", `{"count":"1","action":"ok"}`); st != 401 {
+	if st, _ := doReq("create_400_invalid_type", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":1,"action":"ok"}`); st != 400 {
+		t.Fatalf("expected 400 INVALID_TYPE, got %d", st)
+	}
+	if st, _ := doReq("create_400_validation", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"0","action":"ok"}`); st != 400 {
+		t.Fatalf("expected 400 VALIDATION_FAILED, got %d", st)
+	}
+	if st, _ := doReq("create_401", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "", `{"count":"1","action":"ok"}`); st != 401 {
 		t.Fatalf("expected 401, got %d", st)
 	}
-	if st, _ := doReq("create_403", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer forbidden", `{"count":"1","action":"ok"}`); st != 403 {
+	if st, _ := doReq("create_403", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer forbidden", `{"count":"1","action":"ok"}`); st != 403 {
 		t.Fatalf("expected 403, got %d", st)
 	}
-	if st, b := doReq("create_409_dup", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{"count":"1","action":"dup"}`); st != 409 || !strings.Contains(b, "DUPLICATE") {
+	if st, b := doReq("create_409_dup", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"dup"}`); st != 409 || !strings.Contains(b, "DUPLICATE") {
 		t.Fatalf("expected 409 DUPLICATE, got %d %q", st, b)
 	}
-	if st, b := doReq("create_409_conflict", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{"count":"1","action":"conflict"}`); st != 409 || !strings.Contains(b, "CONFLICT") {
+	if st, b := doReq("create_409_conflict", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"conflict"}`); st != 409 || !strings.Contains(b, "CONFLICT") {
 		t.Fatalf("expected 409 CONFLICT, got %d %q", st, b)
 	}
-	if st, _ := doReq("create_413", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{"count":"1","action":"`+strings.Repeat("a", 700)+`"}`); st != 413 {
+	if st, _ := doReq("create_413", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"`+strings.Repeat("a", 700)+`"}`); st != 413 {
 		t.Fatalf("expected 413, got %d", st)
 	}
-	if st, _ := doReq("create_415", http.MethodPost, "/tenants/t1/items", "text/plain", "Bearer ok", `{"count":"1","action":"ok"}`); st != 415 {
+	if st, _ := doReq("create_415", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "text/plain", "Bearer ok", `{"count":"1","action":"ok"}`); st != 415 {
 		t.Fatalf("expected 415, got %d", st)
 	}
-	if st, b := doReq("create_500_masked", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{"count":"1","action":"panic"}`); st != 500 || strings.Contains(b, "secret-leak") {
+	if st, b := doReq("create_500_masked", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"panic"}`); st != 500 || strings.Contains(b, "secret-leak") {
 		t.Fatalf("expected masked 500, got %d %q", st, b)
 	}
-	if st, _ := doReq("create_504_timeout", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{"count":"1","action":"slow"}`); st != 504 {
+	if st, _ := doReq("create_504_timeout", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"slow"}`); st != 504 {
 		t.Fatalf("expected 504, got %d", st)
 	}
 
 	var wg sync.WaitGroup
 	var got503 atomic.Bool
+	var body503 string
 	wg.Go(func() {
-		_, _ = doReq("concurrent_holder", http.MethodPost, "/tenants/t1/items", "application/json", "Bearer ok", `{"count":"1","action":"slow"}`)
+		_, _ = doReq("concurrent_holder", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"slow"}`)
 	})
 	time.Sleep(15 * time.Millisecond)
 	wg.Go(func() {
@@ -920,8 +1026,10 @@ func main() {
 		req.Header.Set("Authorization", "Bearer ok")
 		resp, err := client.Do(req)
 		if err == nil {
+			b, _ := io.ReadAll(resp.Body)
 			_ = resp.Body.Close()
 			if resp.StatusCode == 503 {
+				body503 = string(b)
 				got503.Store(true)
 			}
 		}
@@ -930,7 +1038,8 @@ func main() {
 	if !got503.Load() {
 		t.Fatal("expected 503 OVERLOADED under concurrent saturation")
 	}
-	results = append(results, wireCheck{Name: "create_503_overloaded", Status: 503, Code: "OVERLOADED"})
+	validateResponseBody("create_503_overloaded", "/tenants/{tenant}/items", http.MethodPost, 503, "application/problem+json", body503)
+	results = append(results, wireCheck{Name: "create_503_overloaded", Status: 503, Code: "OVERLOADED", SchemaValid: true, Body: body503})
 
 	if dumpDir := os.Getenv("GOORT_P1A1_DUMP_DIR"); dumpDir != "" {
 		if err := os.MkdirAll(dumpDir, 0o755); err != nil {

@@ -3,11 +3,11 @@
   "phase": "P1a-1",
   "specRevision": "GOort-P1a-1-Implementation-Spec v1.0",
   "repositoryURL": "https://github.com/ShumaKitayama/goort",
-  "branch": "p1a-1/openapi-projection",
+  "branch": "p1a-1/fix-review-findings",
   "baselineCommit": "6983ce5f9b535ebd07abbfd8b46d293652bb0c54",
   "baselineTree": "60bbf0b2f2a3a1537995da31b3006794b7353a71",
-  "implementationCommit": "0d3eb9e258e438ea913d65aa44e4be4547efe927",
-  "implementationTree": "e422d3bf8ed7bfc9efc9327f07a2f9bef44adcec",
+  "implementationCommit": "bdffc4c55c86bb8279ad89e7ffa5d3e02783b193",
+  "implementationTree": "a07aea7e8d188b70ba682575316b815a992ca4b1",
   "dirtyState": "clean_at_implementation_commit",
   "environment": {
     "os": "Darwin 27.2.0 arm64",
@@ -34,7 +34,7 @@
     },
     {
       "path": "docs/evidence/p1a1/verification-after.log",
-      "sha256": "eae8eb83602d82bdff425a1f42250516735881907e0f1a6f997685bfb59332ce"
+      "sha256": "e58e3ca55bffb9ffe242f52926d95d53c5ccfd015a5e5d2b31c8b64e1933637b"
     },
     {
       "path": "docs/evidence/p1a1/benchmark-before.log",
@@ -42,17 +42,17 @@
     },
     {
       "path": "docs/evidence/p1a1/benchmark-after.log",
-      "sha256": "7fbffc81b4ed8db2aa57b1a0e7cf588bafadfc2c100ea352a2332af9695ca47a"
+      "sha256": "727630ab8ceb42f877b814d3156b700e6bb73de093fccc2fed40d964968745d4"
     }
   ],
   "generatedArtifacts": [
     {
       "path": "docs/evidence/p1a1/generated/openapi-example.json",
-      "sha256": "33421bdf54aab153fb999edca60a8f57856963f68bd066554cc4f3f8560fb380"
+      "sha256": "fb042c533a2d2eeb3f42d29f482daa404c5405616296f595644b262939de90f5"
     },
     {
       "path": "docs/evidence/p1a1/generated/wire-parity-results.json",
-      "sha256": "81b70992416802753ead0af8b7d70d98137c71d7d1f7773bf370bc93d33a2183"
+      "sha256": "db8cf5d82fecd90cbc3c7e112abd0cb12f21854cc26985356b05f92438b59423"
     }
   ],
   "exclusions": [

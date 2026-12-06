@@ -2,10 +2,11 @@
 
 ## 1. Commit & Tree Identity
 - **Repository:** `https://github.com/ShumaKitayama/goort`
-- **Branch:** `p1a-1/openapi-projection`
+- **Branch:** `p1a-1/fix-review-findings`
 - **Baseline Commit:** `6983ce5f9b535ebd07abbfd8b46d293652bb0c54` (Tree: `60bbf0b2f2a3a1537995da31b3006794b7353a71`)
-- **Implementation Commit (verified clean code/tests):** `0d3eb9e258e438ea913d65aa44e4be4547efe927` (Tree: `e422d3bf8ed7bfc9efc9327f07a2f9bef44adcec`)
-- **Submission Commit (docs/evidence only):** recorded on `HEAD` after this commit (diff vs `0d3eb9e258e438ea913d65aa44e4be4547efe927` is docs/evidence-only).
+- **Prior PR #4 Merge Base:** `73311256764cd43cd777113f998b6664d625969b`
+- **Implementation Commit (Rev 2, verified clean code/tests):** `bdffc4c55c86bb8279ad89e7ffa5d3e02783b193` (Tree: `a07aea7e8d188b70ba682575316b815a992ca4b1`)
+- **Submission Commit (docs/evidence only):** recorded on `HEAD` after this commit (diff vs `bdffc4c55c86bb8279ad89e7ffa5d3e02783b193` is docs/evidence-only).
 
 ## 2. Key Implementation Files
 - `tools/internal/openapi/document.go` — OAS 3.1.1 types, `x-goort-*` extensions, `MarshalCanonicalJSON`
@@ -22,7 +23,7 @@
 
 ## 3. Reproduction Commands
 ```bash
-git checkout 0d3eb9e258e438ea913d65aa44e4be4547efe927
+git checkout bdffc4c55c86bb8279ad89e7ffa5d3e02783b193
 ./scripts/verify_p1a1.sh
 ```
 
