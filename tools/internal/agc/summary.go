@@ -16,15 +16,15 @@ const SummaryVersion = "goort.agc.summary/v1"
 // PackageSummary is the normalized, JSON-serializable per-package IR for incremental AGC.
 // It contains zero AST nodes, types.Type values, reflect.Value, pointers to compiler state, or secrets.
 type PackageSummary struct {
-	SummaryVersion string                  `json:"summaryVersion"`
-	PkgPath        string                  `json:"pkgPath"`
-	Imports        []string                `json:"imports,omitempty"`
-	ExportDigest   string                  `json:"exportDigest"`
-	SummaryDigest  string                  `json:"summaryDigest,omitempty"`
-	Builders       []BuilderSummary        `json:"builders,omitempty"`
-	RouteProviders []RouteProviderSummary  `json:"routeProviders,omitempty"`
-	Entrypoints    []EntrypointSummary     `json:"entrypoints,omitempty"`
-	Diagnostics    []Diagnostic            `json:"diagnostics,omitempty"`
+	SummaryVersion string                 `json:"summaryVersion"`
+	PkgPath        string                 `json:"pkgPath"`
+	Imports        []string               `json:"imports,omitempty"`
+	ExportDigest   string                 `json:"exportDigest"`
+	SummaryDigest  string                 `json:"summaryDigest,omitempty"`
+	Builders       []BuilderSummary       `json:"builders,omitempty"`
+	RouteProviders []RouteProviderSummary `json:"routeProviders,omitempty"`
+	Entrypoints    []EntrypointSummary    `json:"entrypoints,omitempty"`
+	Diagnostics    []Diagnostic           `json:"diagnostics,omitempty"`
 }
 
 // BuilderSummary captures a single canonical goort route builder call within a package.

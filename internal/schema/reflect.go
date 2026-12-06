@@ -1,9 +1,9 @@
 package schema
 
 import (
+	"encoding"
 	jsonv1 "encoding/json"
 	jsonv2 "encoding/json/v2"
-	"encoding"
 	"fmt"
 	"reflect"
 	"strings"

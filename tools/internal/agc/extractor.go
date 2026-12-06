@@ -291,7 +291,7 @@ func (a *analyzerState) parseSpec(pkg *LoadedPackage, lit *ast.CompositeLit, bi 
 			a.addDiag(Diagnostic{
 				SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
 				EntrypointID: epID, Verdict: VerdictViolated,
-				Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_spec_literal"},
+				Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_spec_literal"},
 				SourceLocation: loc, Message: "Spec literal must use keyed fields.",
 				Remediation: "Use explicit field names in Spec struct literal.", NextAction: ActionFix,
 			})
@@ -322,10 +322,10 @@ func (a *analyzerState) parseSpec(pkg *LoadedPackage, lit *ast.CompositeLit, bi 
 				a.addDiag(Diagnostic{
 					SchemaVersion: GraphVersion, RuleID: "GOORT-AUTH-001", Severity: SeverityError, Axis: "security",
 					EntrypointID: epID, Verdict: VerdictViolated,
-					Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_permission"},
+					Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_permission"},
 					SourceLocation: makeSourceLocation(a.rootDir, pkg.Fset, kv.Value.Pos()),
-					Message: "Spec.Permission must be a compile-time string constant.",
-					Remediation: "Replace dynamic permission expression with a constant string.", NextAction: ActionFix,
+					Message:        "Spec.Permission must be a compile-time string constant.",
+					Remediation:    "Replace dynamic permission expression with a constant string.", NextAction: ActionFix,
 				})
 				return sp, false
 			}
@@ -357,7 +357,7 @@ func (a *analyzerState) parseSpec(pkg *LoadedPackage, lit *ast.CompositeLit, bi 
 		a.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-003", Severity: SeverityError, Axis: "structure",
 			EntrypointID: epID, OperationID: sp.ID, Verdict: VerdictViolated,
-			Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "operation_id"},
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "operation_id"},
 			SourceLocation: loc, Message: err.Error(),
 			Remediation: "Use lowercase dot-separated ASCII operation ID (e.g. orders.create).", NextAction: ActionFix,
 		})
@@ -367,7 +367,7 @@ func (a *analyzerState) parseSpec(pkg *LoadedPackage, lit *ast.CompositeLit, bi 
 		a.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AUTH-001", Severity: SeverityError, Axis: "security",
 			EntrypointID: epID, OperationID: sp.ID, Verdict: VerdictViolated,
-			Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "tenant_permission"},
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "tenant_permission"},
 			SourceLocation: loc, Message: "Tenant route requires non-empty constant Permission.",
 			Remediation: "Specify a constant Permission in TenantSpec.", NextAction: ActionFix,
 		})
@@ -388,10 +388,10 @@ func (a *analyzerState) addSpecConstErr(pkg *LoadedPackage, pos interface{ IsVal
 	a.addDiag(Diagnostic{
 		SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
 		EntrypointID: epID, Verdict: VerdictViolated,
-		Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_spec_const"},
+		Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_spec_const"},
 		SourceLocation: makeSourceLocation(a.rootDir, pkg.Fset, pkg.Syntax[0].Package),
-		Message: fmt.Sprintf("Spec.%s must be a compile-time constant.", field),
-		Remediation: "Use a compile-time constant in Spec.", NextAction: ActionFix,
+		Message:        fmt.Sprintf("Spec.%s must be a compile-time constant.", field),
+		Remediation:    "Use a compile-time constant in Spec.", NextAction: ActionFix,
 	})
 }
 
@@ -401,10 +401,10 @@ func (a *analyzerState) parseErrorSpecs(pkg *LoadedPackage, expr ast.Expr, epID 
 		a.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
 			EntrypointID: epID, Verdict: VerdictViolated,
-			Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "error_specs"},
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "error_specs"},
 			SourceLocation: makeSourceLocation(a.rootDir, pkg.Fset, expr.Pos()),
-			Message: "Spec.Errors must be a static slice literal.",
-			Remediation: "Inline ErrorSpec entries as a slice literal.", NextAction: ActionFix,
+			Message:        "Spec.Errors must be a static slice literal.",
+			Remediation:    "Inline ErrorSpec entries as a slice literal.", NextAction: ActionFix,
 		})
 		return nil, false
 	}
@@ -468,10 +468,10 @@ func (a *analyzerState) resolveHandler(pkg *LoadedPackage, expr ast.Expr, epID, 
 		a.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
 			EntrypointID: epID, OperationID: opID, Verdict: VerdictViolated,
-			Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "handler_symbol"},
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "handler_symbol"},
 			SourceLocation: makeSourceLocation(a.rootDir, pkg.Fset, expr.Pos()),
-			Message: "Anonymous function / closure handlers are forbidden in canonical route declarations.",
-			Remediation: "Extract the handler to a named function or concrete receiver method.", NextAction: ActionFix,
+			Message:        "Anonymous function / closure handlers are forbidden in canonical route declarations.",
+			Remediation:    "Extract the handler to a named function or concrete receiver method.", NextAction: ActionFix,
 		})
 		return "", nil, nil, false
 	}
@@ -491,10 +491,10 @@ func (a *analyzerState) resolveHandler(pkg *LoadedPackage, expr ast.Expr, epID, 
 		a.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
 			EntrypointID: epID, OperationID: opID, Verdict: VerdictViolated,
-			Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "handler_symbol"},
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "handler_symbol"},
 			SourceLocation: makeSourceLocation(a.rootDir, pkg.Fset, expr.Pos()),
-			Message: "Handler must be a direct named function or concrete receiver method value.",
-			Remediation: "Pass a statically resolvable function or method value.", NextAction: ActionFix,
+			Message:        "Handler must be a direct named function or concrete receiver method value.",
+			Remediation:    "Pass a statically resolvable function or method value.", NextAction: ActionFix,
 		})
 		return "", nil, nil, false
 	}

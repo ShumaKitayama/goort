@@ -95,18 +95,36 @@ func TestBuildSchema_Rejections(t *testing.T) {
 		{"embedded", reflect.TypeFor[struct{ Body struct{ embed } }](), false},
 		{"custom_json", reflect.TypeFor[struct{ Body struct{ X customJSON } }](), false},
 		{"custom_iszero", reflect.TypeFor[struct{ Body struct{ X customIsZero } }](), false},
-		{"int64_without_string_tag", reflect.TypeFor[struct{ Body struct{ X int64 `json:"x"` } }](), false},
-		{"int64_slice", reflect.TypeFor[struct{ Body struct{ X []int64 `json:"x"` } }](), false},
-		{"omitempty_tag", reflect.TypeFor[struct{ Body struct{ X string `json:"x,omitempty"` } }](), false},
+		{"int64_without_string_tag", reflect.TypeFor[struct {
+			Body struct {
+				X int64 `json:"x"`
+			}
+		}](), false},
+		{"int64_slice", reflect.TypeFor[struct {
+			Body struct {
+				X []int64 `json:"x"`
+			}
+		}](), false},
+		{"omitempty_tag", reflect.TypeFor[struct {
+			Body struct {
+				X string `json:"x,omitempty"`
+			}
+		}](), false},
 		{"bad_section", reflect.TypeFor[struct{ Extra struct{ X string } }](), false},
-		{"min_gt_max", reflect.TypeFor[struct{ Body struct{ X int32 `json:"x" goort:"min=10,max=5"` } }](), false},
+		{"min_gt_max", reflect.TypeFor[struct {
+			Body struct {
+				X int32 `json:"x" goort:"min=10,max=5"`
+			}
+		}](), false},
 		{"dup_header_case", reflect.TypeFor[struct {
 			Headers struct {
 				A string `header:"X-Req"`
 				B string `header:"x-req"`
 			}
 		}](), false},
-		{"sensitive_in_output", reflect.TypeFor[struct{ Email privacy.Sensitive[string] `json:"email"` }](), true},
+		{"sensitive_in_output", reflect.TypeFor[struct {
+			Email privacy.Sensitive[string] `json:"email"`
+		}](), true},
 	}
 
 	for _, tc := range cases {

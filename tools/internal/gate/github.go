@@ -33,8 +33,8 @@ type ghPullRequest struct {
 		SHA string `json:"sha"`
 	} `json:"head"`
 	Base struct {
-		SHA string `json:"sha"`
-		Ref string `json:"ref"`
+		SHA  string `json:"sha"`
+		Ref  string `json:"ref"`
 		Repo struct {
 			ID       int64  `json:"id"`
 			FullName string `json:"full_name"`

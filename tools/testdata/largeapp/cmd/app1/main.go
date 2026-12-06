@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/tools/testdata/largeapp/shared/dto"
 	"github.com/goort-dev/goort/tools/testdata/largeapp/pkg/domain01"
 	"github.com/goort-dev/goort/tools/testdata/largeapp/pkg/domain02"
 	"github.com/goort-dev/goort/tools/testdata/largeapp/pkg/domain03"
@@ -38,6 +37,7 @@ import (
 	"github.com/goort-dev/goort/tools/testdata/largeapp/pkg/domain30"
 	"github.com/goort-dev/goort/tools/testdata/largeapp/pkg/domain31"
 	"github.com/goort-dev/goort/tools/testdata/largeapp/pkg/domain32"
+	"github.com/goort-dev/goort/tools/testdata/largeapp/shared/dto"
 )
 
 func LocalPing(context.Context, goort.NoInput) (dto.PublicPingOutput, error) {

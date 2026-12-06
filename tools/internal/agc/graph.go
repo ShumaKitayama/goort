@@ -47,7 +47,7 @@ type PrivacyContract struct {
 // CSRFContract avoids abstract booleans and captures mechanism, static origins, and preconditions.
 type CSRFContract struct {
 	Mechanism           string   `json:"mechanism"`
-	TrustedOrigins      []string `json:"trustedOrigins"` // nil -> JSON null when dynamic/unknown
+	TrustedOrigins      []string `json:"trustedOrigins"`               // nil -> JSON null when dynamic/unknown
 	TrustedOriginsState string   `json:"trustedOriginsState,omitzero"` // "STATIC_EMPTY" | "STATIC_NON_EMPTY" | "UNKNOWN"
 	BypassPatterns      []string `json:"bypassPatterns"`
 	Preconditions       []string `json:"preconditions"`
@@ -61,17 +61,17 @@ type ContractEntrypoint struct {
 }
 
 type ContractOperation struct {
-	EntrypointID  string              `json:"entrypointId"`
-	OperationID   string              `json:"operationId"`
-	Method        string              `json:"method"`
-	RoutePattern  string              `json:"routePattern"`
-	SuccessStatus int                 `json:"successStatus"`
-	InputSchema   schema.InputSchema  `json:"inputSchema"`
+	EntrypointID  string               `json:"entrypointId"`
+	OperationID   string               `json:"operationId"`
+	Method        string               `json:"method"`
+	RoutePattern  string               `json:"routePattern"`
+	SuccessStatus int                  `json:"successStatus"`
+	InputSchema   schema.InputSchema   `json:"inputSchema"`
 	OutputSchema  []schema.FieldSchema `json:"outputSchema"`
-	ErrorSpecs    []ErrorContract     `json:"errorSpecs"`
-	Access        AccessContract      `json:"access"`
-	Privacy       PrivacyContract     `json:"privacy"`
-	Reliability   ReliabilityContract `json:"reliability"`
+	ErrorSpecs    []ErrorContract      `json:"errorSpecs"`
+	Access        AccessContract       `json:"access"`
+	Privacy       PrivacyContract      `json:"privacy"`
+	Reliability   ReliabilityContract  `json:"reliability"`
 }
 
 // ContractProjection contains only semantic contract data (zero file paths, line numbers, or timestamps).
@@ -137,10 +137,10 @@ type ParityRecord struct {
 }
 
 type EvidenceItem struct {
-	Subject     string      `json:"subject"`
-	Verdict     Verdict     `json:"verdict"`
-	Evidence    Evidence    `json:"evidence"`
-	Note        string      `json:"note,omitzero"`
+	Subject  string   `json:"subject"`
+	Verdict  Verdict  `json:"verdict"`
+	Evidence Evidence `json:"evidence"`
+	Note     string   `json:"note,omitzero"`
 }
 
 type EvidenceProjection struct {

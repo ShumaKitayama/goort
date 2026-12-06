@@ -3,8 +3,8 @@ package binding
 import (
 	"fmt"
 	"math"
-	"net/mail"
 	"net/http"
+	"net/mail"
 	"reflect"
 	"strings"
 	"unicode/utf8"

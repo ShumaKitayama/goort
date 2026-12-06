@@ -296,13 +296,13 @@ func isDurationType(t types.Type) bool {
 }
 
 var forbiddenMethodNames = map[string]bool{
-	"MarshalJSON":     true,
-	"UnmarshalJSON":   true,
-	"MarshalJSONTo":   true,
+	"MarshalJSON":       true,
+	"UnmarshalJSON":     true,
+	"MarshalJSONTo":     true,
 	"UnmarshalJSONFrom": true,
-	"MarshalText":     true,
-	"UnmarshalText":   true,
-	"IsZero":          true,
+	"MarshalText":       true,
+	"UnmarshalText":     true,
+	"IsZero":            true,
 }
 
 func checkCustomInterfaces(t types.Type) error {

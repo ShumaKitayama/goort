@@ -16,30 +16,30 @@ import (
 
 // BuildContext captures the deterministic build environment affecting AGC analysis.
 type BuildContext struct {
-	GoVersion     string   `json:"go_version"`
-	GOOS          string   `json:"goos"`
-	GOARCH        string   `json:"goarch"`
-	CGOEnabled    string   `json:"cgo_enabled"`
-	BuildFlags    []string `json:"build_flags,omitempty"`
-	Patterns      []string `json:"patterns,omitempty"`
-	Dir           string   `json:"dir"`
-	WorkspaceRoot string   `json:"workspace_root"`
-	GoModPath     string   `json:"go_mod_path,omitempty"`
-	GoModHash     string   `json:"go_mod_hash,omitempty"`
-	GoSumPath     string   `json:"go_sum_path,omitempty"`
-	GoSumHash     string   `json:"go_sum_hash,omitempty"`
-	GoWorkPath         string   `json:"go_work_path,omitempty"`
-	GoWorkHash         string   `json:"go_work_hash,omitempty"`
-	GoWorkSumHash      string   `json:"go_work_sum_hash,omitempty"`
-	GoWorkMode         string   `json:"go_work_mode,omitempty"`
-	GoFlagsEnv         string   `json:"goflags_env,omitempty"`
-	GoExperiment       string   `json:"goexperiment,omitempty"`
-	GoEnv              string   `json:"goenv,omitempty"`
-	GoEnvHash          string   `json:"goenv_hash,omitempty"`
-	GoPackagesDriver   string   `json:"gopackagesdriver,omitempty"`
-	HasVendor          bool     `json:"has_vendor,omitzero"`
-	LocalReplaceHash   string   `json:"local_replace_hash,omitempty"`
-	UntrackedReplace   bool     `json:"untracked_replace,omitzero"`
+	GoVersion        string   `json:"go_version"`
+	GOOS             string   `json:"goos"`
+	GOARCH           string   `json:"goarch"`
+	CGOEnabled       string   `json:"cgo_enabled"`
+	BuildFlags       []string `json:"build_flags,omitempty"`
+	Patterns         []string `json:"patterns,omitempty"`
+	Dir              string   `json:"dir"`
+	WorkspaceRoot    string   `json:"workspace_root"`
+	GoModPath        string   `json:"go_mod_path,omitempty"`
+	GoModHash        string   `json:"go_mod_hash,omitempty"`
+	GoSumPath        string   `json:"go_sum_path,omitempty"`
+	GoSumHash        string   `json:"go_sum_hash,omitempty"`
+	GoWorkPath       string   `json:"go_work_path,omitempty"`
+	GoWorkHash       string   `json:"go_work_hash,omitempty"`
+	GoWorkSumHash    string   `json:"go_work_sum_hash,omitempty"`
+	GoWorkMode       string   `json:"go_work_mode,omitempty"`
+	GoFlagsEnv       string   `json:"goflags_env,omitempty"`
+	GoExperiment     string   `json:"goexperiment,omitempty"`
+	GoEnv            string   `json:"goenv,omitempty"`
+	GoEnvHash        string   `json:"goenv_hash,omitempty"`
+	GoPackagesDriver string   `json:"gopackagesdriver,omitempty"`
+	HasVendor        bool     `json:"has_vendor,omitzero"`
+	LocalReplaceHash string   `json:"local_replace_hash,omitempty"`
+	UntrackedReplace bool     `json:"untracked_replace,omitzero"`
 }
 
 // ResolveBuildContext resolves the deterministic BuildContext for dir, patterns, and buildFlags.

@@ -120,11 +120,11 @@ func sortDiagnostics(diags []Diagnostic) {
 
 // AnalysisResult bundles the CanonicalGraph, 3 projections, and ExitCode evaluation.
 type AnalysisResult struct {
-	LoadErr      error
-	Graph        CanonicalGraph
-	Contract     ContractProjection
-	Structure    StructureProjection
-	Evidence     EvidenceProjection
+	LoadErr             error
+	Graph               CanonicalGraph
+	Contract            ContractProjection
+	Structure           StructureProjection
+	Evidence            EvidenceProjection
 	HasMandatoryUnknown bool
 }
 

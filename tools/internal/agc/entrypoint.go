@@ -43,10 +43,10 @@ type funcEntry struct {
 }
 
 type analyzerState struct {
-	rootDir  string
-	pkgs     []*LoadedPackage
-	funcMap  map[*types.Func]funcEntry
-	diags    []Diagnostic
+	rootDir        string
+	pkgs           []*LoadedPackage
+	funcMap        map[*types.Func]funcEntry
+	diags          []Diagnostic
 	hasMandUnknown bool
 }
 
@@ -146,11 +146,11 @@ func AnalyzeWithLoader(loader Loader, dir string, patterns []string, buildFlags 
 					for _, c := range newCalls[1:] {
 						st.addDiag(Diagnostic{
 							SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
-							Verdict: VerdictViolated,
-							Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_resolution"},
+							Verdict:        VerdictViolated,
+							Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_resolution"},
 							SourceLocation: makeSourceLocation(dir, pkg.Fset, c.Pos()),
-							Message: "Multiple goort.New calls inside the same function are not allowed in canonical syntax.",
-							Remediation: "Split each goort.New entrypoint into its own dedicated function.", NextAction: ActionFix,
+							Message:        "Multiple goort.New calls inside the same function are not allowed in canonical syntax.",
+							Remediation:    "Split each goort.New entrypoint into its own dedicated function.", NextAction: ActionFix,
 						})
 					}
 					continue
@@ -165,10 +165,10 @@ func AnalyzeWithLoader(loader Loader, dir string, patterns []string, buildFlags 
 					st.addDiag(Diagnostic{
 						SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-002", Severity: SeverityError, Axis: "structure",
 						EntrypointID: ep.ID, Verdict: VerdictViolated,
-						Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_uniqueness"},
+						Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_uniqueness"},
 						SourceLocation: makeSourceLocation(dir, pkg.Fset, newCall.Pos()),
-						Message: fmt.Sprintf("Duplicate entrypointId %q.", ep.ID),
-						Remediation: "Assign a unique Options.AppID to each goort.New entrypoint.", NextAction: ActionFix,
+						Message:        fmt.Sprintf("Duplicate entrypointId %q.", ep.ID),
+						Remediation:    "Assign a unique Options.AppID to each goort.New entrypoint.", NextAction: ActionFix,
 					})
 					continue
 				}
@@ -242,10 +242,10 @@ func AnalyzeWithLoader(loader Loader, dir string, patterns []string, buildFlags 
 						st.addDiag(Diagnostic{
 							SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-002", Severity: SeverityError, Axis: "structure",
 							EntrypointID: ep.ID, OperationID: cop.OperationID, Verdict: VerdictViolated,
-							Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "operation_uniqueness"},
+							Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "operation_uniqueness"},
 							SourceLocation: sop.SourceLocation,
-							Message: fmt.Sprintf("Duplicate operationId %q within entrypoint %q.", cop.OperationID, ep.ID),
-							Remediation: "Ensure each route in an App has a unique Spec.ID.", NextAction: ActionFix,
+							Message:        fmt.Sprintf("Duplicate operationId %q within entrypoint %q.", cop.OperationID, ep.ID),
+							Remediation:    "Ensure each route in an App has a unique Spec.ID.", NextAction: ActionFix,
 						})
 						continue
 					}
@@ -254,10 +254,10 @@ func AnalyzeWithLoader(loader Loader, dir string, patterns []string, buildFlags 
 						st.addDiag(Diagnostic{
 							SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-002", Severity: SeverityError, Axis: "structure",
 							EntrypointID: ep.ID, OperationID: cop.OperationID, Verdict: VerdictViolated,
-							Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_pattern_uniqueness"},
+							Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "route_pattern_uniqueness"},
 							SourceLocation: sop.SourceLocation,
-							Message: fmt.Sprintf("Conflicting route %q within entrypoint %q.", mpKey, ep.ID),
-							Remediation: "Use distinct Method + Path combinations within an App.", NextAction: ActionFix,
+							Message:        fmt.Sprintf("Conflicting route %q within entrypoint %q.", mpKey, ep.ID),
+							Remediation:    "Use distinct Method + Path combinations within an App.", NextAction: ActionFix,
 						})
 						continue
 					}
@@ -297,10 +297,10 @@ func AnalyzeWithLoader(loader Loader, dir string, patterns []string, buildFlags 
 		st.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AUTH-002", Severity: SeverityWarn, Axis: "security",
 			OperationID: opID, Verdict: VerdictUnknown,
-			Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementUnknown, Coverage: "entrypoint_reachability"},
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementUnknown, Coverage: "entrypoint_reachability"},
 			SourceLocation: loc,
-			Message: "Route declaration is not statically reachable from any goort.New entrypoint.",
-			Remediation: "Register this route in a goort.New entrypoint or remove dead route code.", NextAction: ActionFix,
+			Message:        "Route declaration is not statically reachable from any goort.New entrypoint.",
+			Remediation:    "Register this route in a goort.New entrypoint or remove dead route code.", NextAction: ActionFix,
 		})
 	}
 
@@ -399,10 +399,10 @@ func (st *analyzerState) resolveEntrypoint(pkg *LoadedPackage, fnDecl *ast.FuncD
 		st.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
 			EntrypointID: ep.ID, Verdict: VerdictViolated,
-			Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_resolution"},
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_resolution"},
 			SourceLocation: makeSourceLocation(st.rootDir, pkg.Fset, newCall.Pos()),
-			Message: "goort.New requires Options and at least one Route.",
-			Remediation: "Provide Options and static Route arguments.", NextAction: ActionFix,
+			Message:        "goort.New requires Options and at least one Route.",
+			Remediation:    "Provide Options and static Route arguments.", NextAction: ActionFix,
 		})
 		return ep, false
 	}
@@ -439,10 +439,10 @@ func (st *analyzerState) resolveEntrypoint(pkg *LoadedPackage, fnDecl *ast.FuncD
 				st.addDiag(Diagnostic{
 					SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-001", Severity: SeverityError, Axis: "structure",
 					EntrypointID: ep.ID, Verdict: VerdictViolated,
-					Evidence: Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_id"},
+					Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "entrypoint_id"},
 					SourceLocation: makeSourceLocation(st.rootDir, pkg.Fset, kv.Value.Pos()),
-					Message: "Options.AppID must be a compile-time string constant.",
-					Remediation: "Use a string constant for Options.AppID.", NextAction: ActionFix,
+					Message:        "Options.AppID must be a compile-time string constant.",
+					Remediation:    "Use a string constant for Options.AppID.", NextAction: ActionFix,
 				})
 				return ep, false
 			}

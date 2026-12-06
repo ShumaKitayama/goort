@@ -64,105 +64,168 @@ type AllSupportedInput struct {
 }
 
 type AllSupportedOutput struct {
-	OrderID      string       `json:"orderId"`
-	AmountMicros int64        `json:"amountMicros,string"`
-	Note         *string      `json:"note,omitzero"`
-	Tags         []string     `json:"tags"`
-	OptTags      []string     `json:"optTags,omitzero"`
-	CreatedAt    time.Time    `json:"createdAt"`
-	Summary      NestedItem   `json:"summary"`
-	Status       string       `json:"status"`
+	OrderID      string     `json:"orderId"`
+	AmountMicros int64      `json:"amountMicros,string"`
+	Note         *string    `json:"note,omitzero"`
+	Tags         []string   `json:"tags"`
+	OptTags      []string   `json:"optTags,omitzero"`
+	CreatedAt    time.Time  `json:"createdAt"`
+	Summary      NestedItem `json:"summary"`
+	Status       string     `json:"status"`
 }
-
 
 type Wide65Input struct {
 	Body struct {
-	F000 string `json:"f000" goort:"required"`
-	F001 string `json:"f001" goort:"required"`
-	F002 string `json:"f002" goort:"required"`
-	F003 string `json:"f003" goort:"required"`
-	F004 string `json:"f004" goort:"required"`
-	F005 string `json:"f005" goort:"required"`
-	F006 string `json:"f006" goort:"required"`
-	F007 string `json:"f007" goort:"required"`
-	F008 string `json:"f008" goort:"required"`
-	F009 string `json:"f009" goort:"required"`
-	F010 string `json:"f010" goort:"required"`
-	F011 string `json:"f011" goort:"required"`
-	F012 string `json:"f012" goort:"required"`
-	F013 string `json:"f013" goort:"required"`
-	F014 string `json:"f014" goort:"required"`
-	F015 string `json:"f015" goort:"required"`
-	F016 string `json:"f016" goort:"required"`
-	F017 string `json:"f017" goort:"required"`
-	F018 string `json:"f018" goort:"required"`
-	F019 string `json:"f019" goort:"required"`
-	F020 string `json:"f020" goort:"required"`
-	F021 string `json:"f021" goort:"required"`
-	F022 string `json:"f022" goort:"required"`
-	F023 string `json:"f023" goort:"required"`
-	F024 string `json:"f024" goort:"required"`
-	F025 string `json:"f025" goort:"required"`
-	F026 string `json:"f026" goort:"required"`
-	F027 string `json:"f027" goort:"required"`
-	F028 string `json:"f028" goort:"required"`
-	F029 string `json:"f029" goort:"required"`
-	F030 string `json:"f030" goort:"required"`
-	F031 string `json:"f031" goort:"required"`
-	F032 string `json:"f032" goort:"required"`
-	F033 string `json:"f033" goort:"required"`
-	F034 string `json:"f034" goort:"required"`
-	F035 string `json:"f035" goort:"required"`
-	F036 string `json:"f036" goort:"required"`
-	F037 string `json:"f037" goort:"required"`
-	F038 string `json:"f038" goort:"required"`
-	F039 string `json:"f039" goort:"required"`
-	F040 string `json:"f040" goort:"required"`
-	F041 string `json:"f041" goort:"required"`
-	F042 string `json:"f042" goort:"required"`
-	F043 string `json:"f043" goort:"required"`
-	F044 string `json:"f044" goort:"required"`
-	F045 string `json:"f045" goort:"required"`
-	F046 string `json:"f046" goort:"required"`
-	F047 string `json:"f047" goort:"required"`
-	F048 string `json:"f048" goort:"required"`
-	F049 string `json:"f049" goort:"required"`
-	F050 string `json:"f050" goort:"required"`
-	F051 string `json:"f051" goort:"required"`
-	F052 string `json:"f052" goort:"required"`
-	F053 string `json:"f053" goort:"required"`
-	F054 string `json:"f054" goort:"required"`
-	F055 string `json:"f055" goort:"required"`
-	F056 string `json:"f056" goort:"required"`
-	F057 string `json:"f057" goort:"required"`
-	F058 string `json:"f058" goort:"required"`
-	F059 string `json:"f059" goort:"required"`
-	F060 string `json:"f060" goort:"required"`
-	F061 string `json:"f061" goort:"required"`
-	F062 string `json:"f062" goort:"required"`
-	F063 string `json:"f063" goort:"required"`
-	F064 string `json:"f064" goort:"required"`
+		F000 string `json:"f000" goort:"required"`
+		F001 string `json:"f001" goort:"required"`
+		F002 string `json:"f002" goort:"required"`
+		F003 string `json:"f003" goort:"required"`
+		F004 string `json:"f004" goort:"required"`
+		F005 string `json:"f005" goort:"required"`
+		F006 string `json:"f006" goort:"required"`
+		F007 string `json:"f007" goort:"required"`
+		F008 string `json:"f008" goort:"required"`
+		F009 string `json:"f009" goort:"required"`
+		F010 string `json:"f010" goort:"required"`
+		F011 string `json:"f011" goort:"required"`
+		F012 string `json:"f012" goort:"required"`
+		F013 string `json:"f013" goort:"required"`
+		F014 string `json:"f014" goort:"required"`
+		F015 string `json:"f015" goort:"required"`
+		F016 string `json:"f016" goort:"required"`
+		F017 string `json:"f017" goort:"required"`
+		F018 string `json:"f018" goort:"required"`
+		F019 string `json:"f019" goort:"required"`
+		F020 string `json:"f020" goort:"required"`
+		F021 string `json:"f021" goort:"required"`
+		F022 string `json:"f022" goort:"required"`
+		F023 string `json:"f023" goort:"required"`
+		F024 string `json:"f024" goort:"required"`
+		F025 string `json:"f025" goort:"required"`
+		F026 string `json:"f026" goort:"required"`
+		F027 string `json:"f027" goort:"required"`
+		F028 string `json:"f028" goort:"required"`
+		F029 string `json:"f029" goort:"required"`
+		F030 string `json:"f030" goort:"required"`
+		F031 string `json:"f031" goort:"required"`
+		F032 string `json:"f032" goort:"required"`
+		F033 string `json:"f033" goort:"required"`
+		F034 string `json:"f034" goort:"required"`
+		F035 string `json:"f035" goort:"required"`
+		F036 string `json:"f036" goort:"required"`
+		F037 string `json:"f037" goort:"required"`
+		F038 string `json:"f038" goort:"required"`
+		F039 string `json:"f039" goort:"required"`
+		F040 string `json:"f040" goort:"required"`
+		F041 string `json:"f041" goort:"required"`
+		F042 string `json:"f042" goort:"required"`
+		F043 string `json:"f043" goort:"required"`
+		F044 string `json:"f044" goort:"required"`
+		F045 string `json:"f045" goort:"required"`
+		F046 string `json:"f046" goort:"required"`
+		F047 string `json:"f047" goort:"required"`
+		F048 string `json:"f048" goort:"required"`
+		F049 string `json:"f049" goort:"required"`
+		F050 string `json:"f050" goort:"required"`
+		F051 string `json:"f051" goort:"required"`
+		F052 string `json:"f052" goort:"required"`
+		F053 string `json:"f053" goort:"required"`
+		F054 string `json:"f054" goort:"required"`
+		F055 string `json:"f055" goort:"required"`
+		F056 string `json:"f056" goort:"required"`
+		F057 string `json:"f057" goort:"required"`
+		F058 string `json:"f058" goort:"required"`
+		F059 string `json:"f059" goort:"required"`
+		F060 string `json:"f060" goort:"required"`
+		F061 string `json:"f061" goort:"required"`
+		F062 string `json:"f062" goort:"required"`
+		F063 string `json:"f063" goort:"required"`
+		F064 string `json:"f064" goort:"required"`
 	}
 }
 
 // Rejection fixtures
-type RejectInt struct{ Body struct{ X int `json:"x"` } }
-type RejectUint struct{ Body struct{ X uint `json:"x"` } }
-type RejectFloat32 struct{ Body struct{ X float32 `json:"x"` } }
-type RejectAny struct{ Body struct{ X any `json:"x"` } }
-type RejectMap struct{ Body struct{ X map[string]string `json:"x"` } }
-type RejectArray struct{ Body struct{ X [2]string `json:"x"` } }
-type RejectDuration struct{ Body struct{ X time.Duration `json:"x"` } }
-type RejectBytes struct{ Body struct{ X []byte `json:"x"` } }
-type RejectMultiPtr struct{ Body struct{ X **string `json:"x"` } }
-type RejectCyclic struct{ Body struct{ X CyclicDTO `json:"x"` } }
+type RejectInt struct {
+	Body struct {
+		X int `json:"x"`
+	}
+}
+type RejectUint struct {
+	Body struct {
+		X uint `json:"x"`
+	}
+}
+type RejectFloat32 struct {
+	Body struct {
+		X float32 `json:"x"`
+	}
+}
+type RejectAny struct {
+	Body struct {
+		X any `json:"x"`
+	}
+}
+type RejectMap struct {
+	Body struct {
+		X map[string]string `json:"x"`
+	}
+}
+type RejectArray struct {
+	Body struct {
+		X [2]string `json:"x"`
+	}
+}
+type RejectDuration struct {
+	Body struct {
+		X time.Duration `json:"x"`
+	}
+}
+type RejectBytes struct {
+	Body struct {
+		X []byte `json:"x"`
+	}
+}
+type RejectMultiPtr struct {
+	Body struct {
+		X **string `json:"x"`
+	}
+}
+type RejectCyclic struct {
+	Body struct {
+		X CyclicDTO `json:"x"`
+	}
+}
 type RejectEmbedded struct{ Body struct{ EmbeddedPart } }
-type RejectCustomMarshaler struct{ Body struct{ X CustomMarshaler `json:"x"` } }
-type RejectCustomIsZero struct{ Body struct{ X CustomIsZero `json:"x"` } }
-type RejectInt64NoString struct{ Body struct{ X int64 `json:"x"` } }
-type RejectInt64Slice struct{ Body struct{ X []int64 `json:"x"` } }
-type RejectOmitempty struct{ Body struct{ X string `json:"x,omitempty"` } }
-type RejectMinGtMax struct{ Body struct{ X int32 `json:"x" goort:"min=10,max=5"` } }
+type RejectCustomMarshaler struct {
+	Body struct {
+		X CustomMarshaler `json:"x"`
+	}
+}
+type RejectCustomIsZero struct {
+	Body struct {
+		X CustomIsZero `json:"x"`
+	}
+}
+type RejectInt64NoString struct {
+	Body struct {
+		X int64 `json:"x"`
+	}
+}
+type RejectInt64Slice struct {
+	Body struct {
+		X []int64 `json:"x"`
+	}
+}
+type RejectOmitempty struct {
+	Body struct {
+		X string `json:"x,omitempty"`
+	}
+}
+type RejectMinGtMax struct {
+	Body struct {
+		X int32 `json:"x" goort:"min=10,max=5"`
+	}
+}
 type RejectDupField struct {
 	Body struct {
 		A string `json:"B"`
@@ -175,7 +238,11 @@ type RejectDupHeader struct {
 		B string `header:"x-trace"`
 	}
 }
-type RejectBadTag struct{ Body struct{ X string `json:"x" goort:"unknownRule"` } }
+type RejectBadTag struct {
+	Body struct {
+		X string `json:"x" goort:"unknownRule"`
+	}
+}
 type RejectSensitiveOutput struct {
 	Email privacy.Sensitive[string] `json:"email"`
 }

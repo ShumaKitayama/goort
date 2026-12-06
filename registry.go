@@ -29,17 +29,17 @@ type RegistryCSRFContract struct {
 
 // RegistryOperation describes the effective contract of a single registered route.
 type RegistryOperation struct {
-	ID                   string           `json:"id"`
-	Method               string           `json:"method"`
-	RoutePattern         string           `json:"routePattern"`
-	SuccessStatus        int              `json:"successStatus"`
-	Access               RegistryAccess   `json:"access"`
-	Profile              string           `json:"profile"`
-	EffectiveLimits      RegistryLimits   `json:"effectiveLimits"`
-	ErrorSpecs           []ErrorSpec      `json:"errorSpecs"`
-	SensitiveInputFields []string         `json:"sensitiveInputFields"`
-	InputSchemaJSON      []byte           `json:"inputSchemaJson"`
-	OutputSchemaJSON     []byte           `json:"outputSchemaJson"`
+	ID                   string         `json:"id"`
+	Method               string         `json:"method"`
+	RoutePattern         string         `json:"routePattern"`
+	SuccessStatus        int            `json:"successStatus"`
+	Access               RegistryAccess `json:"access"`
+	Profile              string         `json:"profile"`
+	EffectiveLimits      RegistryLimits `json:"effectiveLimits"`
+	ErrorSpecs           []ErrorSpec    `json:"errorSpecs"`
+	SensitiveInputFields []string       `json:"sensitiveInputFields"`
+	InputSchemaJSON      []byte         `json:"inputSchemaJson"`
+	OutputSchemaJSON     []byte         `json:"outputSchemaJson"`
 }
 
 // RegistryAccess describes the effective authorization level and permission.

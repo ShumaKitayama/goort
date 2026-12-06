@@ -28,21 +28,21 @@ type AxisSummary struct {
 
 // Finding records a single rule evaluation on a ChangeEvent or RenameCandidate.
 type Finding struct {
-	RuleID        string                           `json:"ruleId"`
-	Axis          string                           `json:"axis"`
-	Decision      Decision                         `json:"decision"`
-	ChangeID      string                           `json:"changeId,omitempty"`
-	EntrypointID  string                           `json:"entrypointId"`
-	OperationID   string                           `json:"operationId,omitempty"`
-	ContractPath  string                           `json:"contractPath"`
-	Before        any                              `json:"before,omitempty"`
-	After         any                              `json:"after,omitempty"`
+	RuleID        string                             `json:"ruleId"`
+	Axis          string                             `json:"axis"`
+	Decision      Decision                           `json:"decision"`
+	ChangeID      string                             `json:"changeId,omitempty"`
+	EntrypointID  string                             `json:"entrypointId"`
+	OperationID   string                             `json:"operationId,omitempty"`
+	ContractPath  string                             `json:"contractPath"`
+	Before        any                                `json:"before,omitempty"`
+	After         any                                `json:"after,omitempty"`
 	Compatibility contracts.DirectionalCompatibility `json:"compatibility"`
-	Evidence      agc.Evidence                     `json:"evidence"`
-	Coverage      string                           `json:"coverage"`
-	Assumptions   []string                         `json:"assumptions,omitempty"`
-	Remediation   string                           `json:"remediation"`
-	NextAction    agc.NextAction                   `json:"nextAction"`
+	Evidence      agc.Evidence                       `json:"evidence"`
+	Coverage      string                             `json:"coverage"`
+	Assumptions   []string                           `json:"assumptions,omitempty"`
+	Remediation   string                             `json:"remediation"`
+	NextAction    agc.NextAction                     `json:"nextAction"`
 }
 
 // ApprovalRequirement specifies what human/privileged approval is needed for a Finding.

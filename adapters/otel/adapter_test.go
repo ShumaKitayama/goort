@@ -61,10 +61,10 @@ type orderIn struct {
 		IdempotencyKey string `header:"Idempotency-Key" goort:"required,uuid"`
 	}
 	Body struct {
-		ProductID    string                `json:"productId" goort:"required,uuid"`
-		Quantity     int32                 `json:"quantity" goort:"required,min=1,max=100"`
-		AmountMicros int64                 `json:"amountMicros,string" goort:"required,min=1"`
-		Note         *string               `json:"note,omitzero"`
+		ProductID    string                  `json:"productId" goort:"required,uuid"`
+		Quantity     int32                   `json:"quantity" goort:"required,min=1,max=100"`
+		AmountMicros int64                   `json:"amountMicros,string" goort:"required,min=1"`
+		Note         *string                 `json:"note,omitzero"`
 		ContactEmail goort.Sensitive[string] `json:"contactEmail" goort:"required,email"`
 	}
 }

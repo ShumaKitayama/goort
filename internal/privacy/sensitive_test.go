@@ -53,20 +53,20 @@ func TestSensitiveFmtAllVerbsAndShapes(t *testing.T) {
 	var iface any = s
 	ps := &s
 	values := map[string]any{
-		"direct":         s,
-		"pointer":        ps,
-		"interface":      iface,
-		"public_field":   publicParent{Name: "a", S: s},
-		"private_field":  privateParent{Name: "a", s: s},
-		"private_ptr":    &privateParent{Name: "a", s: s},
-		"deep_nested":    deepParent{Inner: struct {
+		"direct":        s,
+		"pointer":       ps,
+		"interface":     iface,
+		"public_field":  publicParent{Name: "a", S: s},
+		"private_field": privateParent{Name: "a", s: s},
+		"private_ptr":   &privateParent{Name: "a", s: s},
+		"deep_nested": deepParent{Inner: struct {
 			inner privateParent
 			Pub   publicParent
 		}{inner: privateParent{s: s}, Pub: publicParent{S: s}}},
-		"slice":          []Sensitive[string]{s, s},
-		"map_value":      map[string]Sensitive[string]{"k": s},
-		"slice_private":  []privateParent{{s: s}},
-		"map_private":    map[string]privateParent{"k": {s: s}},
+		"slice":         []Sensitive[string]{s, s},
+		"map_value":     map[string]Sensitive[string]{"k": s},
+		"slice_private": []privateParent{{s: s}},
+		"map_private":   map[string]privateParent{"k": {s: s}},
 	}
 	for name, v := range values {
 		for _, verb := range []string{"%v", "%+v", "%#v", "%s", "%q", "%x", "%X", "%d"} {

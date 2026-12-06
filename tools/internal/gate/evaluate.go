@@ -34,16 +34,16 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 	}
 
 	report := VerificationReport{
-		ProtocolVersion:         "0.1",
-		VerificationReportVer:   VerificationReportVersion,
-		ExecutionContext:        req.Context.ExecutionContext,
-		RepositoryIdentity:      req.Context.Repository,
-		PullRequestIdentity:     FormatPullRequestIdentity(req.Context.PullRequestNumber),
-		BaseCommit:              req.Context.ApprovedBaseCommit,
-		CandidateHead:           req.Context.CandidateHeadCommit,
-		VerifierIdentity:        verifier,
-		RatchetDecision:         policy.DecisionInvalid,
-		RatchetValidity:         "INVALID",
+		ProtocolVersion:       "0.1",
+		VerificationReportVer: VerificationReportVersion,
+		ExecutionContext:      req.Context.ExecutionContext,
+		RepositoryIdentity:    req.Context.Repository,
+		PullRequestIdentity:   FormatPullRequestIdentity(req.Context.PullRequestNumber),
+		BaseCommit:            req.Context.ApprovedBaseCommit,
+		CandidateHead:         req.Context.CandidateHeadCommit,
+		VerifierIdentity:      verifier,
+		RatchetDecision:       policy.DecisionInvalid,
+		RatchetValidity:       "INVALID",
 		Stages: StageStatuses{
 			StaticAnalysis:         CheckNotRun,
 			SnapshotReconciliation: CheckNotRun,

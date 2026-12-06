@@ -50,8 +50,8 @@ func TestGroupC_ContextLifecycleAndScope(t *testing.T) {
 	var capturedAuth goort.AuthContext
 	var inReq struct {
 		verifyOK, verifyWrongOp, verifyWrongTenant, verifyWrongPerm error
-		roleCopyIsolated, forgeryIsTenantCtx                      bool
-		cancelledInvalid                                          bool
+		roleCopyIsolated, forgeryIsTenantCtx                        bool
+		cancelledInvalid                                            bool
 	}
 	cancelReq := make(chan context.CancelFunc, 1)
 
@@ -349,7 +349,11 @@ func (la *loadApp) async(method, path string, wg *sync.WaitGroup, code *int) {
 }
 
 func TestGroupE_GlobalLimit(t *testing.T) {
-	la := newLoadApp(t, func(o *goort.Options) { o.MaxGlobalConcurrency = 2; o.MaxReadConcurrency = 8; o.MaxWriteConcurrency = 8 }, true)
+	la := newLoadApp(t, func(o *goort.Options) {
+		o.MaxGlobalConcurrency = 2
+		o.MaxReadConcurrency = 8
+		o.MaxWriteConcurrency = 8
+	}, true)
 	var wg sync.WaitGroup
 	var c1, c2 int
 	la.async(http.MethodGet, "/r1", &wg, &c1)
@@ -375,7 +379,11 @@ func TestGroupE_GlobalLimit(t *testing.T) {
 }
 
 func TestGroupE_ProfileSharedAcrossRoutesAndIndependentFromWrite(t *testing.T) {
-	la := newLoadApp(t, func(o *goort.Options) { o.MaxGlobalConcurrency = 10; o.MaxReadConcurrency = 1; o.MaxWriteConcurrency = 1 }, true)
+	la := newLoadApp(t, func(o *goort.Options) {
+		o.MaxGlobalConcurrency = 10
+		o.MaxReadConcurrency = 1
+		o.MaxWriteConcurrency = 1
+	}, true)
 	var wg sync.WaitGroup
 	var c int
 	la.async(http.MethodGet, "/r1", &wg, &c)
@@ -393,7 +401,11 @@ func TestGroupE_ProfileSharedAcrossRoutesAndIndependentFromWrite(t *testing.T) {
 }
 
 func TestGroupE_ProfileFailureReturnsGlobalPermit(t *testing.T) {
-	la := newLoadApp(t, func(o *goort.Options) { o.MaxGlobalConcurrency = 2; o.MaxReadConcurrency = 1; o.MaxWriteConcurrency = 5 }, true)
+	la := newLoadApp(t, func(o *goort.Options) {
+		o.MaxGlobalConcurrency = 2
+		o.MaxReadConcurrency = 1
+		o.MaxWriteConcurrency = 5
+	}, true)
 	var wg sync.WaitGroup
 	var c int
 	la.async(http.MethodGet, "/r1", &wg, &c)
@@ -553,8 +565,8 @@ func TestGroupG_ObserverCanonicalRouteAndOutcomes(t *testing.T) {
 	app, _ := newCanonicalApp(t, func(o *goort.Options) { o.Observer = obs })
 	body := []byte(`{"productId":"` + productID + `","quantity":1,"amountMicros":"100","contactEmail":"a@b.test"}`)
 
-	doOrderReq(app, body, "", nil)                                                                     // 201
-	doOrderReq(app, body, "", map[string][]string{"Authorization": {tokenBeta}})                       // 403
+	doOrderReq(app, body, "", nil)                                                                          // 201
+	doOrderReq(app, body, "", map[string][]string{"Authorization": {tokenBeta}})                            // 403
 	app.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/nope/"+tenantAlphaID, nil)) // 404
 	app.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/api/health", nil))         // 405
 
