@@ -4,7 +4,7 @@
 - **Date:** 2026-12-06
 - **Spec Revision:** GOort P1a-0 Implementation Spec v1.0
 - **Baseline Commit:** `1082617438409297d4d79c0638537e65c0c91383` (Tree: `d92895dd6f476a5da463bf2c4b0e9cbfce373156`)
-- **Verified Implementation Commit:** `9a39cbe9601ebdfaea6dde3765df20d11d516f51` (Tree: `be039c331540d6b4bebd06abb8c4a0c9b81f36dc`)
+- **Verified Implementation Commit:** `15da9a445f7b15bbab081c2dbf7360aa877ce201` (Tree: `8600343e4abaf9f6666aec6477ecfa7571f46bb2`)
 - **Branch:** `p1a-0/contract-projection-preflight`
 
 ---
@@ -88,13 +88,13 @@ Hardware/OS: Apple M1 (`darwin/arm64`, 8 CPUs), Go `go1.27.4`, `GOWORK=off`, `-m
 
 | Benchmark / Target | Before (`1082617`) | After (`9a39cbe`) | Threshold / Verdict |
 |---|---|---|---|
-| `BenchmarkHealth` (5 runs, median) | `3641 ns/op`, `7010 B/op`, `33 allocs/op` | `3692 ns/op`, `7010 B/op`, `33 allocs/op` | `<= 5 µs/op` — PASS |
-| `BenchmarkCreateOrder` (5 runs, median) | `9710 ns/op`, `9735 B/op`, `71 allocs/op` | `9198 ns/op`, `9735 B/op`, `71 allocs/op` | `<= 10 µs/op` — PASS |
-| `BenchmarkCreateOrderConstrained` (5 runs, median) | N/A (added in P1a-0) | `6742 ns/op`, `8954 B/op`, `59 allocs/op` | Recorded baseline — PASS |
-| `BenchmarkAGC_SmallFresh` (3 runs, median) | `1059.07 ms/op` | `880.89 ms/op` | No regression — PASS |
-| `BenchmarkAGC_MediumFresh` (3 runs, median) | `1194.86 ms/op` | `905.61 ms/op` | No regression — PASS |
-| `TestP0d2_StandaloneP95Evidence` | — | `PolicyEngine_Medium p95=7µs`, `DiffPlusPolicy_Medium p95=20.625µs` | PASS |
-| `TestP0d3_PerformanceTargets` | — | `ApprovalPlusGate p95=5µs`, `FreshLocalGate_Medium p95=203.958ms` | `<= 10ms` / `<= 500ms` — PASS |
+| `BenchmarkHealth` (5 runs, median) | `3641 ns/op`, `7010 B/op`, `33 allocs/op` | `3669 ns/op`, `7010 B/op`, `33 allocs/op` | `<= 5 µs/op` — PASS |
+| `BenchmarkCreateOrder` (5 runs, median) | `9710 ns/op`, `9735 B/op`, `71 allocs/op` | `9110 ns/op`, `9735 B/op`, `71 allocs/op` | `<= 10 µs/op` — PASS |
+| `BenchmarkCreateOrderConstrained` (5 runs, median) | N/A (added in P1a-0) | `6739 ns/op`, `8954 B/op`, `59 allocs/op` | Recorded baseline — PASS |
+| `BenchmarkAGC_SmallFresh` (3 runs, median) | `1059.07 ms/op` | `994.28 ms/op` | No regression — PASS |
+| `BenchmarkAGC_MediumFresh` (3 runs, median) | `1194.86 ms/op` | `1017.06 ms/op` | No regression — PASS |
+| `TestP0d2_StandaloneP95Evidence` | — | `PolicyEngine_Medium p95=7µs`, `DiffPlusPolicy_Medium p95=19µs` | PASS |
+| `TestP0d3_PerformanceTargets` | — | `ApprovalPlusGate p95=5.166µs`, `FreshLocalGate_Medium p95=263.954ms` | `<= 10ms` / `<= 500ms` — PASS |
 
 ---
 
@@ -108,12 +108,12 @@ Hardware/OS: Apple M1 (`darwin/arm64`, 8 CPUs), Go `go1.27.4`, `GOWORK=off`, `-m
 
 ## 9. Implementer's Proposed Assessment (Not Independent Approval)
 
-All P1a-0 requirements (R01–R04, A01-extra, R06) and all 44 acceptance criteria (`P1a0-A01..I03`) are implemented and verified on clean commit `9a39cbe9601ebdfaea6dde3765df20d11d516f51` with zero external root dependencies and no performance regression. Status is **`Ready for Independent Review`**.
+All P1a-0 requirements (R01–R04, A01-extra, R06) and Codex's 3 review findings (pointer DTO output immutability in `internal/binding/json.go`, defined pointer type `type Count *int32` parity in `tools/internal/schemaparity/extract.go` & `internal/binding/bind.go`, and fail-closed subtest `SKIP` / `verify_p0e2.sh` / `README.md` fixes) are implemented and verified on clean commit `15da9a445f7b15bbab081c2dbf7360aa877ce201` with zero external root dependencies and no performance regression. Status is **`Ready for Independent Review`**.
 
 ---
 
 ## 10. Focus Points for Codex Independent Review
 
-1. Verify `git diff 9a39cbe9601ebdfaea6dde3765df20d11d516f51..HEAD -- . ':!docs/'` is empty.
-2. Independently run `./scripts/verify_p1a0.sh` and external-app HTTP/CLI reproductions for R01–R04, A01-extra, and R06.
+1. Verify `git diff 15da9a445f7b15bbab081c2dbf7360aa877ce201..HEAD -- . ':!docs/'` is empty.
+2. Independently run `./scripts/verify_p1a0.sh` and external-app HTTP/CLI reproductions for R01–R04, A01-extra, R06, `[]*DTO` nil-slice immutability, `type Count *int32`, and subtest `SKIP` rejection.
 3. Audit `internal/schema/tags.go` (`validateZeroValueSatisfiesConstraints`) and `internal/binding/json.go` (`validateAndPrepareOutputField`) for any edge cases in nested/slice/pointer combinations.

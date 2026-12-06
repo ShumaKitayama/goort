@@ -6,8 +6,8 @@
   "branch": "p1a-0/contract-projection-preflight",
   "baselineCommit": "1082617438409297d4d79c0638537e65c0c91383",
   "baselineTree": "d92895dd6f476a5da463bf2c4b0e9cbfce373156",
-  "implementationCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
-  "implementationTree": "be039c331540d6b4bebd06abb8c4a0c9b81f36dc",
+  "implementationCommit": "15da9a445f7b15bbab081c2dbf7360aa877ce201",
+  "implementationTree": "8600343e4abaf9f6666aec6477ecfa7571f46bb2",
   "dirtyStateDuringVerification": false,
   "environment": {
     "goVersion": "go1.27.4",
@@ -27,7 +27,7 @@
     },
     "verificationAfter": {
       "path": "docs/evidence/p1a0/verification-after.log",
-      "sha256": "d5b4a85993486b6fdc25d312b736ee033a9231ef8ab2ef4076ed70587a75e1e8"
+      "sha256": "6fd3bf9f1254dc275ee65d0ad9240812ce0394cf2779f30c2d75084a60f1ae90"
     },
     "benchmarkBefore": {
       "path": "docs/evidence/p1a0/benchmark-before.log",
@@ -35,7 +35,7 @@
     },
     "benchmarkAfter": {
       "path": "docs/evidence/p1a0/benchmark-after.log",
-      "sha256": "832fca57f6d8b359e6c5246154d7ab002c6dcf007ec34e58c78242e33503c7b9"
+      "sha256": "358a4dc25551e5e069dbc3cb8ea582e89ddbf860e72579f45630909702a2bfb1"
     }
   },
   "commands": [
@@ -43,7 +43,7 @@
       "name": "verify_p1a0",
       "command": "./scripts/verify_p1a0.sh",
       "cwd": ".",
-      "targetCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
+      "targetCommit": "15da9a445f7b15bbab081c2dbf7360aa877ce201",
       "exitCode": 0,
       "log": "docs/evidence/p1a0/verification-after.log"
     },
@@ -51,7 +51,7 @@
       "name": "http_benchmarks_after",
       "command": "GOWORK=off go test -mod=readonly -run=^$ -bench='^Benchmark(Health|CreateOrder|CreateOrderConstrained)$' -benchmem -count=5 .",
       "cwd": ".",
-      "targetCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
+      "targetCommit": "15da9a445f7b15bbab081c2dbf7360aa877ce201",
       "exitCode": 0,
       "log": "docs/evidence/p1a0/benchmark-after.log"
     },
@@ -59,27 +59,27 @@
       "name": "agc_benchmarks_after",
       "command": "GOWORK=off go test -mod=readonly -run=^$ -bench='^BenchmarkAGC_' -benchmem -count=3 ./internal/agc",
       "cwd": "tools",
-      "targetCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
+      "targetCommit": "15da9a445f7b15bbab081c2dbf7360aa877ce201",
       "exitCode": 0,
       "log": "docs/evidence/p1a0/benchmark-after.log"
     }
   ],
   "benchmarks": {
     "healthNsPerOpMedianBefore": 3641,
-    "healthNsPerOpMedianAfter": 3692,
+    "healthNsPerOpMedianAfter": 3669,
     "healthTargetNsPerOp": 5000,
     "createOrderNsPerOpMedianBefore": 9710,
-    "createOrderNsPerOpMedianAfter": 9198,
+    "createOrderNsPerOpMedianAfter": 9110,
     "createOrderTargetNsPerOp": 10000,
-    "createOrderConstrainedNsPerOpMedianAfter": 6742,
+    "createOrderConstrainedNsPerOpMedianAfter": 6739,
     "agcSmallFreshMsMedianBefore": 1059.07,
-    "agcSmallFreshMsMedianAfter": 880.89,
+    "agcSmallFreshMsMedianAfter": 994.28,
     "agcMediumFreshMsMedianBefore": 1194.86,
-    "agcMediumFreshMsMedianAfter": 905.61,
+    "agcMediumFreshMsMedianAfter": 1017.06,
     "policyMediumP95Us": 7,
-    "diffPlusPolicyMediumP95Us": 20.625,
-    "approvalPlusGateP95Us": 5,
-    "freshLocalGateMediumP95Ms": 203.958,
+    "diffPlusPolicyMediumP95Us": 19,
+    "approvalPlusGateP95Us": 5.166,
+    "freshLocalGateMediumP95Ms": 263.954,
     "freshLocalGateTargetMs": 500
   },
   "changedFiles": [

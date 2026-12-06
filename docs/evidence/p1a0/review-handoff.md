@@ -3,7 +3,7 @@
 - **Target Repository:** `https://github.com/ShumaKitayama/goort`
 - **Branch:** `p1a-0/contract-projection-preflight`
 - **Baseline Commit:** `1082617438409297d4d79c0638537e65c0c91383` (Tree: `d92895dd6f476a5da463bf2c4b0e9cbfce373156`)
-- **Verified Implementation Commit:** `9a39cbe9601ebdfaea6dde3765df20d11d516f51` (Tree: `be039c331540d6b4bebd06abb8c4a0c9b81f36dc`)
+- **Verified Implementation Commit:** `15da9a445f7b15bbab081c2dbf7360aa877ce201` (Tree: `8600343e4abaf9f6666aec6477ecfa7571f46bb2`)
 - **Status:** `Ready for Independent Review`
 
 ## 1. Evidence & Artifact Index
@@ -13,9 +13,9 @@
 - 44-item Acceptance Matrix: [`docs/evidence/p1a0/test-matrix.json`](./test-matrix.json)
 - Logs:
   - [`docs/evidence/p1a0/verification-before.log`](./verification-before.log) (`sha256: 0d41a5b73a29a993d7046304799c830bd7574ac097a0cf3c023aed8dda35bda1`)
-  - [`docs/evidence/p1a0/verification-after.log`](./verification-after.log) (`sha256: d5b4a85993486b6fdc25d312b736ee033a9231ef8ab2ef4076ed70587a75e1e8`)
+  - [`docs/evidence/p1a0/verification-after.log`](./verification-after.log) (`sha256: 6fd3bf9f1254dc275ee65d0ad9240812ce0394cf2779f30c2d75084a60f1ae90`)
   - [`docs/evidence/p1a0/benchmark-before.log`](./benchmark-before.log) (`sha256: 14724f5b186ca267c9057e2a1994f2c602868fcbba5fff7c776483c8049ada34`)
-  - [`docs/evidence/p1a0/benchmark-after.log`](./benchmark-after.log) (`sha256: 832fca57f6d8b359e6c5246154d7ab002c6dcf007ec34e58c78242e33503c7b9`)
+  - [`docs/evidence/p1a0/benchmark-after.log`](./benchmark-after.log) (`sha256: 358a4dc25551e5e069dbc3cb8ea582e89ddbf860e72579f45630909702a2bfb1`)
 
 ## 2. Key Implementation Files for Audit
 
@@ -38,7 +38,7 @@
 
 ```sh
 # 1. Confirm zero non-doc diff between implementationCommit and submission HEAD
-git diff 9a39cbe9601ebdfaea6dde3765df20d11d516f51..HEAD -- . ':!docs/'
+git diff 15da9a445f7b15bbab081c2dbf7360aa877ce201..HEAD -- . ':!docs/'
 
 # 2. Run full P1a-0 verification suite (gofmt, zero-dep, build, vet, test, race, 10 fuzz, R06 selector)
 ./scripts/verify_p1a0.sh
