@@ -1,0 +1,46 @@
+=== After-Fix HTTP Benchmarks (5 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkCreateOrderConstrained-8   	  174684	      6696 ns/op	    8953 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  179864	      6735 ns/op	    8954 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  178618	      6742 ns/op	    8954 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  176215	      6742 ns/op	    8953 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  179613	      6778 ns/op	    8956 B/op	      59 allocs/op
+BenchmarkHealth-8                   	  324886	      3687 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  333397	      3692 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  318264	      4290 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  326082	      3849 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  321315	      3678 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8              	  130164	      9972 ns/op	    9736 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  123969	      9996 ns/op	    9736 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  131072	      9198 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  130912	      9040 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  132782	      9062 ns/op	    9735 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	18.537s
+=== After-Fix AGC Benchmarks (3 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/agc
+cpu: Apple M1
+BenchmarkAGC_SmallFresh-8    	       2	 837459854 ns/op	618514680 B/op	 6561540 allocs/op
+BenchmarkAGC_SmallFresh-8    	       2	 883352062 ns/op	618644740 B/op	 6560993 allocs/op
+BenchmarkAGC_SmallFresh-8    	       2	 880890417 ns/op	618001200 B/op	 6560814 allocs/op
+BenchmarkAGC_MediumFresh-8   	       2	1073059062 ns/op	618742792 B/op	 6569551 allocs/op
+BenchmarkAGC_MediumFresh-8   	       2	 905613208 ns/op	619097440 B/op	 6569624 allocs/op
+BenchmarkAGC_MediumFresh-8   	       2	 902569042 ns/op	619429304 B/op	 6569568 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	11.234s
+=== After-Fix Policy & Gate P95 ===
+=== RUN   TestP0d2_StandaloneP95Evidence
+    bench_test.go:110: PolicyEngine_Medium(N=100,min=3.375µs,p50=4.292µs,p95=7µs,max=9.584µs) DiffPlusPolicy_Medium(N=100,min=12µs,p50=14.917µs,p95=20.625µs,max=78µs)
+--- PASS: TestP0d2_StandaloneP95Evidence (0.00s)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	0.160s
+=== RUN   TestP0d3_PerformanceTargets
+    bench_test.go:132: ApprovalPlusGate(N=100,min=2.292µs,p50=2.459µs,p95=5µs,max=7.625µs,target<=10ms) FreshLocalGate_Medium(N=100,min=192.828959ms,p50=198.374291ms,p95=203.958166ms,max=214.585375ms,target<=500ms)
+--- PASS: TestP0d3_PerformanceTargets (21.82s)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	22.033s

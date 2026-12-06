@@ -1,0 +1,39 @@
+HEAD=1082617438409297d4d79c0638537e65c0c91383
+TREE=d92895dd6f476a5da463bf2c4b0e9cbfce373156
+go version go1.27.4 darwin/arm64
+Darwin M1MacBook-Air.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:46:57 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8103 arm64
+8
+=== Repro R01, R02, R03 against baseline 1082617 ===
+=== RUN   TestRepro_R01_RequiredPointerAndOptionalZero
+    main_test.go:42: R01 required *string null -> status=200 body={"ok":"ok"}
+    main_test.go:44: R01 REPRODUCED: required *string accepted null with 200
+--- FAIL: TestRepro_R01_RequiredPointerAndOptionalZero (0.00s)
+=== RUN   TestRepro_R02_OutputConstraintUnenforced
+    main_test.go:68: R02 output min=1 with Quantity=0 -> status=200 body={"quantity":0}
+    main_test.go:70: R02 REPRODUCED: output min=1 violated with HTTP 200
+--- FAIL: TestRepro_R02_OutputConstraintUnenforced (0.00s)
+=== RUN   TestRepro_R03_BodyLimitReadProfile
+    main_test.go:99: R03 MaxBodyBytes=8 + InteractiveRead -> status=200 body={"name":"exceeds-eight-bytes"}
+    main_test.go:101: R03 REPRODUCED: >8 byte body accepted with 200 under InteractiveRead
+--- FAIL: TestRepro_R03_BodyLimitReadProfile (0.00s)
+FAIL
+FAIL	example.com/p1a0repro	0.330s
+FAIL
+=== Repro R06 (non-existent TestP0d1_PerformanceTargets exits 0) ===
+testing: warning: no tests to run
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	0.328s [no tests to run]
+R06 exit=0
+=== Repro R04 (leaf->mid->api tag change: Incremental vs Fresh) ===
+Incremental contains value: 0, other: 0
+Fresh contains value: 0, other: 0
+=== Repro R04 (leaf->mid->api tag change: Incremental vs Fresh, clean run) ===
+Incremental contains value: 0, other: 0
+Fresh contains value: 0, other: 0
+=== Repro A01-extra (scalar -> slice of unclassified struct: PRIV-003 missing) ===
+goort snapshot: go/packages errors: -: # example.com/r04repro/api
+api/app.go:5:2: "net/http" imported and not used; /tmp/goort-p1a0-repro2/api/app.go:5:2: "net/http" imported and not used
+=== Repro R04 (leaf->mid->api tag change: Incremental vs Fresh, valid app) ===
+Incremental contains value: 1, other: 0
+Fresh contains value: 0, other: 1
+=== Repro A01-extra (scalar -> slice of unclassified struct: PRIV-003 missing) ===

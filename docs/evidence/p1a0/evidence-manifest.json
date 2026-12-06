@@ -1,0 +1,123 @@
+{
+  "formatVersion": "goort.evidence.manifest/v1",
+  "phase": "P1a-0",
+  "specRevision": "GOort-P1a-0-Implementation-Spec v1.0",
+  "repositoryURL": "https://github.com/ShumaKitayama/goort",
+  "branch": "p1a-0/contract-projection-preflight",
+  "baselineCommit": "1082617438409297d4d79c0638537e65c0c91383",
+  "baselineTree": "d92895dd6f476a5da463bf2c4b0e9cbfce373156",
+  "implementationCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
+  "implementationTree": "be039c331540d6b4bebd06abb8c4a0c9b81f36dc",
+  "dirtyStateDuringVerification": false,
+  "environment": {
+    "goVersion": "go1.27.4",
+    "goos": "darwin",
+    "goarch": "arm64",
+    "os": "Darwin 27.2.0 arm64",
+    "cpu": "Apple M1",
+    "gomaxprocs": 8,
+    "gowork": "off",
+    "rootModule": "github.com/ShumaKitayama/goort",
+    "rootExternalDependencies": []
+  },
+  "logs": {
+    "verificationBefore": {
+      "path": "docs/evidence/p1a0/verification-before.log",
+      "sha256": "0d41a5b73a29a993d7046304799c830bd7574ac097a0cf3c023aed8dda35bda1"
+    },
+    "verificationAfter": {
+      "path": "docs/evidence/p1a0/verification-after.log",
+      "sha256": "d5b4a85993486b6fdc25d312b736ee033a9231ef8ab2ef4076ed70587a75e1e8"
+    },
+    "benchmarkBefore": {
+      "path": "docs/evidence/p1a0/benchmark-before.log",
+      "sha256": "14724f5b186ca267c9057e2a1994f2c602868fcbba5fff7c776483c8049ada34"
+    },
+    "benchmarkAfter": {
+      "path": "docs/evidence/p1a0/benchmark-after.log",
+      "sha256": "832fca57f6d8b359e6c5246154d7ab002c6dcf007ec34e58c78242e33503c7b9"
+    }
+  },
+  "commands": [
+    {
+      "name": "verify_p1a0",
+      "command": "./scripts/verify_p1a0.sh",
+      "cwd": ".",
+      "targetCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
+      "exitCode": 0,
+      "log": "docs/evidence/p1a0/verification-after.log"
+    },
+    {
+      "name": "http_benchmarks_after",
+      "command": "GOWORK=off go test -mod=readonly -run=^$ -bench='^Benchmark(Health|CreateOrder|CreateOrderConstrained)$' -benchmem -count=5 .",
+      "cwd": ".",
+      "targetCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
+      "exitCode": 0,
+      "log": "docs/evidence/p1a0/benchmark-after.log"
+    },
+    {
+      "name": "agc_benchmarks_after",
+      "command": "GOWORK=off go test -mod=readonly -run=^$ -bench='^BenchmarkAGC_' -benchmem -count=3 ./internal/agc",
+      "cwd": "tools",
+      "targetCommit": "9a39cbe9601ebdfaea6dde3765df20d11d516f51",
+      "exitCode": 0,
+      "log": "docs/evidence/p1a0/benchmark-after.log"
+    }
+  ],
+  "benchmarks": {
+    "healthNsPerOpMedianBefore": 3641,
+    "healthNsPerOpMedianAfter": 3692,
+    "healthTargetNsPerOp": 5000,
+    "createOrderNsPerOpMedianBefore": 9710,
+    "createOrderNsPerOpMedianAfter": 9198,
+    "createOrderTargetNsPerOp": 10000,
+    "createOrderConstrainedNsPerOpMedianAfter": 6742,
+    "agcSmallFreshMsMedianBefore": 1059.07,
+    "agcSmallFreshMsMedianAfter": 880.89,
+    "agcMediumFreshMsMedianBefore": 1194.86,
+    "agcMediumFreshMsMedianAfter": 905.61,
+    "policyMediumP95Us": 7,
+    "diffPlusPolicyMediumP95Us": 20.625,
+    "approvalPlusGateP95Us": 5,
+    "freshLocalGateMediumP95Ms": 203.958,
+    "freshLocalGateTargetMs": 500
+  },
+  "changedFiles": [
+    "app.go",
+    "internal/binding/bind.go",
+    "internal/binding/json.go",
+    "internal/schema/reflect.go",
+    "internal/schema/schema_test.go",
+    "internal/schema/sre.go",
+    "internal/schema/tags.go",
+    "p1a0_acceptance_test.go",
+    "scripts/verify_p1a0.sh",
+    "scripts/verify_selected_tests.py",
+    "tools/internal/agc/cache.go",
+    "tools/internal/agc/extractor.go",
+    "tools/internal/agc/incremental.go",
+    "tools/internal/agc/p1a0_r01_r03_test.go",
+    "tools/internal/agc/p1a0_r04_test.go",
+    "tools/internal/contracts/compatibility.go",
+    "tools/internal/contracts/diff.go",
+    "tools/internal/contracts/p1a0_r02_test.go",
+    "tools/internal/policy/p1a0_a01extra_test.go",
+    "tools/internal/schemaparity/extract.go",
+    "tools/internal/schemaparity/parity_test.go"
+  ],
+  "existingTestFixtureUpdates": [
+    {
+      "file": "internal/schema/schema_test.go",
+      "reason": "Optional non-pointer nested struct with required child violated R01 §3.2.6; marked Nested goort:\"required\" while preserving nested struct coverage."
+    },
+    {
+      "file": "tools/internal/schemaparity/parity_test.go",
+      "reason": "Optional non-pointer Limit (min=1) and Weight (min=0.1) and optional non-pointer Nested with required child violated R01; updated to *int32, *float64, and goort:\"required\"."
+    }
+  ],
+  "excludedAndUnverified": [
+    "OpenAPI 3.1 / TypeScript SDK generation (P1a-1+) not started.",
+    "R05 (public submodule versioning/replace) excluded.",
+    "Trust Tier 1 live GitHub Rulesets / Branch Protection excluded (NOT VERIFIED)."
+  ]
+}
