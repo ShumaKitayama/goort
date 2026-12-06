@@ -1,0 +1,168 @@
+package openapi
+
+import (
+	"fmt"
+	"net/http"
+	"slices"
+	"strconv"
+
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+)
+
+func problemDetailsComponentSchema() *Schema {
+	return &Schema{
+		Type: "object",
+		Properties: map[string]*Schema{
+			"type":   {Type: "string"},
+			"title":  {Type: "string"},
+			"status": {Type: "integer", Format: "int32"},
+			"detail": {Type: "string"},
+			"code":   {Type: "string"},
+			"field":  {Type: "string"},
+			"rule":   {Type: "string"},
+		},
+		Required: []string{"type", "title", "status"},
+	}
+}
+
+type problemVariant struct {
+	Status int
+	Code   string
+	Type   string
+	Title  string
+	Kind   string // "declared" | "framework"
+}
+
+func buildErrorResponses(op agc.ContractOperation, hasBody bool, hasParams bool) (map[string]Response, error) {
+	byStatus := make(map[int][]problemVariant)
+	seenCode := make(map[string]problemVariant)
+
+	addVariant := func(pv problemVariant) error {
+		if prev, exists := seenCode[pv.Code]; exists {
+			if prev.Status != pv.Status || prev.Type != pv.Type || prev.Title != pv.Title || prev.Kind != pv.Kind {
+				return fmt.Errorf("operation %s: error code %q collision (%+v vs %+v)", op.OperationID, pv.Code, prev, pv)
+			}
+			return nil
+		}
+		seenCode[pv.Code] = pv
+		byStatus[pv.Status] = append(byStatus[pv.Status], pv)
+		return nil
+	}
+
+	// 1. Declared domain errors
+	for _, es := range op.ErrorSpecs {
+		if es.Status == http.StatusNoContent || es.Status == http.StatusResetContent || es.Status == http.StatusNotModified {
+			return nil, fmt.Errorf("operation %s: error %q cannot use body-less HTTP status %d", op.OperationID, es.Code, es.Status)
+		}
+		if err := addVariant(problemVariant{
+			Status: es.Status,
+			Code:   es.Code,
+			Type:   es.Type,
+			Title:  es.Title,
+			Kind:   "declared",
+		}); err != nil {
+			return nil, err
+		}
+	}
+
+	// 2. Actual framework errors from internal/runtime/pipeline.go, internal/binding, and error.go
+	if hasBody || hasParams {
+		for _, v := range []problemVariant{
+			{Status: http.StatusBadRequest, Code: "INVALID_JSON", Type: "https://goort.dev/problems/invalid-json", Title: "Bad Request", Kind: "framework"},
+			{Status: http.StatusBadRequest, Code: "INVALID_TYPE", Type: "https://goort.dev/problems/invalid-type", Title: "Bad Request", Kind: "framework"},
+			{Status: http.StatusBadRequest, Code: "VALIDATION_FAILED", Type: "https://goort.dev/problems/validation-failed", Title: "Bad Request", Kind: "framework"},
+		} {
+			if err := addVariant(v); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if op.Access.Level != "public" {
+		if err := addVariant(problemVariant{
+			Status: http.StatusUnauthorized, Code: "UNAUTHENTICATED", Type: "https://goort.dev/problems/unauthenticated", Title: "Unauthorized", Kind: "framework",
+		}); err != nil {
+			return nil, err
+		}
+		if err := addVariant(problemVariant{
+			Status: http.StatusForbidden, Code: "FORBIDDEN", Type: "https://goort.dev/problems/forbidden", Title: "Forbidden", Kind: "framework",
+		}); err != nil {
+			return nil, err
+		}
+	}
+	if op.Method == http.MethodPost || op.Method == http.MethodPut || op.Method == http.MethodPatch || op.Method == http.MethodDelete {
+		if err := addVariant(problemVariant{
+			Status: http.StatusForbidden, Code: "CSRF_REJECTED", Type: "https://goort.dev/problems/csrf-rejected", Title: "Forbidden", Kind: "framework",
+		}); err != nil {
+			return nil, err
+		}
+	}
+	if hasBody {
+		if err := addVariant(problemVariant{
+			Status: http.StatusRequestEntityTooLarge, Code: "PAYLOAD_TOO_LARGE", Type: "https://goort.dev/problems/payload-too-large", Title: "Payload Too Large", Kind: "framework",
+		}); err != nil {
+			return nil, err
+		}
+		if err := addVariant(problemVariant{
+			Status: http.StatusUnsupportedMediaType, Code: "UNSUPPORTED_MEDIA_TYPE", Type: "https://goort.dev/problems/unsupported-media-type", Title: "Unsupported Media Type", Kind: "framework",
+		}); err != nil {
+			return nil, err
+		}
+	}
+	for _, v := range []problemVariant{
+		{Status: http.StatusInternalServerError, Code: "INTERNAL_ERROR", Type: "https://goort.dev/problems/internal-error", Title: "Internal Server Error", Kind: "framework"},
+		{Status: http.StatusServiceUnavailable, Code: "OVERLOADED", Type: "https://goort.dev/problems/overloaded", Title: "Service Unavailable", Kind: "framework"},
+		{Status: http.StatusGatewayTimeout, Code: "REQUEST_TIMEOUT", Type: "https://goort.dev/problems/timeout", Title: "Gateway Timeout", Kind: "framework"},
+	} {
+		if err := addVariant(v); err != nil {
+			return nil, err
+		}
+	}
+
+	out := make(map[string]Response, len(byStatus))
+	for status, variants := range byStatus {
+		slices.SortFunc(variants, func(a, b problemVariant) int {
+			if a.Code < b.Code {
+				return -1
+			}
+			if a.Code > b.Code {
+				return 1
+			}
+			return 0
+		})
+		var schemaObj *Schema
+		if len(variants) == 1 {
+			schemaObj = problemVariantSchema(variants[0])
+		} else {
+			branches := make([]*Schema, len(variants))
+			for i, pv := range variants {
+				branches[i] = problemVariantSchema(pv)
+			}
+			schemaObj = &Schema{OneOf: branches}
+		}
+		out[strconv.Itoa(status)] = Response{
+			Description: http.StatusText(status),
+			Content: map[string]MediaType{
+				"application/problem+json": {Schema: schemaObj},
+			},
+		}
+	}
+	return out, nil
+}
+
+func problemVariantSchema(pv problemVariant) *Schema {
+	return &Schema{
+		AllOf: []*Schema{
+			{Ref: "#/components/schemas/ProblemDetails"},
+			{
+				Type: "object",
+				Properties: map[string]*Schema{
+					"status": {Const: pv.Status},
+					"code":   {Const: pv.Code},
+					"type":   {Const: pv.Type},
+					"title":  {Const: pv.Title},
+				},
+				Required: []string{"status", "code", "type", "title"},
+			},
+		},
+	}
+}
