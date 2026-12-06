@@ -543,6 +543,13 @@ func tryTargetedIncremental(
 		cur := queue[0]
 		queue = queue[1:]
 		dirtyDependents = append(dirtyDependents, cur)
+		for _, dep := range revDeps[cur] {
+			if !visited[dep] {
+				visited[dep] = true
+				queue = append(queue, dep)
+				report.InvalidationReasons[dep] = "transitive dependency changed: " + cur
+			}
+		}
 	}
 
 	if len(dirtyDependents) > 0 {

@@ -1,0 +1,30 @@
+=== Baseline HTTP Benchmarks (5 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  306420	      3640 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  333385	      3636 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  331455	      3734 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  323941	      3659 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  328861	      3641 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	  126555	      9352 ns/op	    9733 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  119725	      9745 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  129468	      9313 ns/op	    9736 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  129477	      9723 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  130062	      9710 ns/op	    9735 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	12.882s
+=== Baseline AGC Benchmarks ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/agc
+cpu: Apple M1
+BenchmarkAGC_SmallFresh-8    	       2	 900803375 ns/op	618090412 B/op	 6558496 allocs/op
+BenchmarkAGC_SmallFresh-8    	       1	1061521333 ns/op	619005272 B/op	 6558060 allocs/op
+BenchmarkAGC_SmallFresh-8    	       2	1059067875 ns/op	618384252 B/op	 6557874 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1150851542 ns/op	618096664 B/op	 6566843 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1194855875 ns/op	618726952 B/op	 6566807 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1576977083 ns/op	618253000 B/op	 6566710 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	9.412s

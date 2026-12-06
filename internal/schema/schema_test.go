@@ -49,7 +49,7 @@ func TestBuildInputSchema_SupportedTypes(t *testing.T) {
 			At       time.Time                 `json:"at"`
 			Note     *string                   `json:"note,omitzero"`
 			Tags     []string                  `json:"tags"`
-			Nested   nested                    `json:"nested"`
+			Nested   nested                    `json:"nested" goort:"required"`
 			Email    privacy.Sensitive[string] `json:"email" goort:"required,email"`
 			Internal string                    `json:"-"`
 		}

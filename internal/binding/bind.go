@@ -114,10 +114,15 @@ func BindRequest(w http.ResponseWriter, r *http.Request, plan *Plan, maxBodyByte
 		}
 	}
 
-	bodyReader := r.Body
-	if maxBodyBytes > 0 {
-		bodyReader = http.MaxBytesReader(w, r.Body, maxBodyBytes)
+	if maxBodyBytes <= 0 {
+		return reflect.Value{}, &BindError{
+			Status: http.StatusInternalServerError,
+			Code:   "INTERNAL_ERROR",
+			Title:  "Internal Server Error",
+			Detail: "Body size limit is not configured.",
+		}
 	}
+	bodyReader := http.MaxBytesReader(w, r.Body, maxBodyBytes)
 	rawBody, err := io.ReadAll(bodyReader)
 	if err != nil {
 		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
@@ -146,7 +151,7 @@ func assignScalarField(dst reflect.Value, fp ScalarFieldPlan, raw string) *BindE
 	target := dst
 	if fp.IsPointer {
 		ptr := reflect.New(dst.Type().Elem())
-		dst.Set(ptr)
+		dst.Set(ptr.Convert(dst.Type()))
 		target = ptr.Elem()
 	}
 

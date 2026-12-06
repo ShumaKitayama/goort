@@ -130,7 +130,9 @@ func evalOutputFieldRemoved(f schema.FieldSchema) DirectionalCompatibility {
 }
 
 // evalConstraintChange evaluates exact inclusion for Schema IR constraints without float64 precision loss.
-func evalConstraintChange(oldC, newC schema.Constraints) DirectionalCompatibility {
+// For inputs (isInput=true), widening accepted values is OCNS-compatible and NCOS-breaking.
+// For outputs (isInput=false), tightening emitted values is OCNS-compatible and NCOS-breaking (§4.3, R02).
+func evalConstraintChange(oldC, newC schema.Constraints, isInput bool) DirectionalCompatibility {
 	oldSubsetNew := true
 	newSubsetOld := true
 
@@ -180,7 +182,7 @@ func evalConstraintChange(oldC, newC schema.Constraints) DirectionalCompatibilit
 		newSubsetOld = false
 	}
 
-	// UUID / Email (adding format restriction narrows accepted set)
+	// UUID / Email (adding format restriction narrows accepted/emitted set)
 	if !oldC.UUID && newC.UUID {
 		oldSubsetNew = false
 	}
@@ -194,12 +196,19 @@ func evalConstraintChange(oldC, newC schema.Constraints) DirectionalCompatibilit
 		newSubsetOld = false
 	}
 
+	ocnsCompat := oldSubsetNew
+	ncosCompat := newSubsetOld
+	if !isInput {
+		ocnsCompat = newSubsetOld
+		ncosCompat = oldSubsetNew
+	}
+
 	oldToNew := CompatCompatible
-	if !oldSubsetNew {
+	if !ocnsCompat {
 		oldToNew = CompatBreaking
 	}
 	newToOld := CompatCompatible
-	if !newSubsetOld {
+	if !ncosCompat {
 		newToOld = CompatBreaking
 	}
 	return DirectionalCompatibility{

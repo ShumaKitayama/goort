@@ -291,34 +291,22 @@ func prepareOutputValue(v reflect.Value, plan *ObjectPlan) (any, bool, error) {
 				continue
 			}
 			fv = fv.Elem()
+		} else if fp.Schema.OutputOmission == schema.OmitOmitzero && fv.IsZero() {
+			continue
 		}
-		switch fp.Schema.WireFormat {
-		case schema.WireFloat64:
-			f := fv.Float()
-			if math.IsNaN(f) || math.IsInf(f, 0) {
-				return nil, false, fmt.Errorf("output.%s contains non-finite float64", fp.Schema.Name)
-			}
-		case schema.WireArray:
-			if fv.IsNil() && fp.Schema.OutputOmission != schema.OmitOmitzero {
-				ensureClone()
-				target := copyVal.Field(fp.Index)
-				if fp.IsPointer {
-					target = target.Elem()
-				}
-				target.Set(reflect.MakeSlice(fv.Type(), 0, 0))
-			}
-		case schema.WireObject:
-			sub, subChanged, err := prepareOutputValue(fv, fp.Children)
-			if err != nil {
-				return nil, false, err
-			}
-			if subChanged {
-				ensureClone()
-				target := copyVal.Field(fp.Index)
-				if fp.IsPointer {
-					target = target.Elem()
-				}
-				target.Set(reflect.ValueOf(sub))
+		updated, changed, err := validateAndPrepareOutputField(fv, fp)
+		if err != nil {
+			return nil, false, err
+		}
+		if changed {
+			ensureClone()
+			target := copyVal.Field(fp.Index)
+			if fp.IsPointer {
+				ptrCopy := reflect.New(updated.Type())
+				ptrCopy.Elem().Set(updated)
+				target.Set(ptrCopy.Convert(target.Type()))
+			} else {
+				target.Set(updated)
 			}
 		}
 	}
@@ -327,6 +315,81 @@ func prepareOutputValue(v reflect.Value, plan *ObjectPlan) (any, bool, error) {
 		return copyVal.Interface(), true, nil
 	}
 	return v.Interface(), false, nil
+}
+
+func validateAndPrepareOutputField(fv reflect.Value, fp *BodyFieldPlan) (reflect.Value, bool, error) {
+	fs := fp.Schema
+	switch fs.WireFormat {
+	case schema.WireString:
+		if bErr := validateStringConstraints(fs.Name, fv.String(), fs.Constraints); bErr != nil {
+			return reflect.Value{}, false, fmt.Errorf("output.%s contract violation (%s)", fs.Name, bErr.Rule)
+		}
+		return reflect.Value{}, false, nil
+	case schema.WireInt32, schema.WireInt64String:
+		if bErr := validateIntConstraints(fs.Name, fv.Int(), fs.Constraints); bErr != nil {
+			return reflect.Value{}, false, fmt.Errorf("output.%s contract violation (%s)", fs.Name, bErr.Rule)
+		}
+		return reflect.Value{}, false, nil
+	case schema.WireFloat64:
+		f := fv.Float()
+		if math.IsNaN(f) || math.IsInf(f, 0) {
+			return reflect.Value{}, false, fmt.Errorf("output.%s contains non-finite float64", fs.Name)
+		}
+		if bErr := validateFloatConstraints(fs.Name, f, fs.Constraints); bErr != nil {
+			return reflect.Value{}, false, fmt.Errorf("output.%s contract violation (%s)", fs.Name, bErr.Rule)
+		}
+		return reflect.Value{}, false, nil
+	case schema.WireArray:
+		outSlice := fv
+		changed := false
+		if fv.IsNil() && fs.OutputOmission != schema.OmitOmitzero {
+			outSlice = reflect.MakeSlice(fv.Type(), 0, 0)
+			changed = true
+		}
+		if fp.Elem != nil {
+			for j := range outSlice.Len() {
+				elem := outSlice.Index(j)
+				if fp.Elem.IsPointer {
+					if elem.IsNil() {
+						continue
+					}
+					elem = elem.Elem()
+				}
+				subVal, subChanged, err := validateAndPrepareOutputField(elem, fp.Elem)
+				if err != nil {
+					return reflect.Value{}, false, err
+				}
+				if subChanged {
+					if !changed {
+						clonedSlice := reflect.MakeSlice(fv.Type(), outSlice.Len(), outSlice.Len())
+						reflect.Copy(clonedSlice, outSlice)
+						outSlice = clonedSlice
+						changed = true
+					}
+					dstElem := outSlice.Index(j)
+					if fp.Elem.IsPointer {
+						ptrCopy := reflect.New(subVal.Type())
+						ptrCopy.Elem().Set(subVal)
+						dstElem.Set(ptrCopy.Convert(dstElem.Type()))
+					} else {
+						dstElem.Set(subVal)
+					}
+				}
+			}
+		}
+		return outSlice, changed, nil
+	case schema.WireObject:
+		sub, subChanged, err := prepareOutputValue(fv, fp.Children)
+		if err != nil {
+			return reflect.Value{}, false, err
+		}
+		if subChanged {
+			return reflect.ValueOf(sub), true, nil
+		}
+		return reflect.Value{}, false, nil
+	default:
+		return reflect.Value{}, false, nil
+	}
 }
 
 var errResponseTooLarge = errors.New("response exceeds maximum allowed size")

@@ -143,9 +143,9 @@ func buildFieldSchema(src schema.Source, wireName string, t types.Type, goortTag
 	t = types.Unalias(t)
 	var nullable bool
 	baseType := t
-	if ptr, ok := t.(*types.Pointer); ok {
+	if ptr, ok := t.Underlying().(*types.Pointer); ok {
 		elem := types.Unalias(ptr.Elem())
-		if _, isMulti := elem.(*types.Pointer); isMulti {
+		if _, isMulti := elem.Underlying().(*types.Pointer); isMulti {
 			return schema.FieldSchema{}, fmt.Errorf("multi-level pointer %s is not supported", t.String())
 		}
 		nullable = true
@@ -245,7 +245,7 @@ func buildFieldSchema(src schema.Source, wireName string, t types.Type, goortTag
 	fs := schema.FieldSchema{
 		Name:                    wireName,
 		Source:                  src,
-		InputRequired:           src != schema.SourceOutput && required,
+		InputRequired:           src == schema.SourcePath || (src != schema.SourceOutput && required),
 		InputNullable:           src == schema.SourceBody && nullable,
 		PresenceDistinguishable: false,
 		OutputNullable:          src == schema.SourceOutput && nullable,
@@ -257,7 +257,7 @@ func buildFieldSchema(src schema.Source, wireName string, t types.Type, goortTag
 		Element:                 elemSchema,
 	}
 
-	if err := schema.ValidateFieldRules(src, fs, stringTag); err != nil {
+	if err := schema.ValidateFieldRules(src, fs, stringTag, nullable); err != nil {
 		return schema.FieldSchema{}, err
 	}
 	return fs, nil

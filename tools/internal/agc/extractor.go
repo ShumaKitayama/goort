@@ -149,7 +149,8 @@ func (a *analyzerState) extractOperation(
 		return cop, sop, false
 	}
 
-	if bi.Method == http.MethodGet && hasBodyField(inType) {
+	hasBody := hasBodyField(inType)
+	if bi.Method == http.MethodGet && hasBody {
 		a.addDiag(Diagnostic{
 			SchemaVersion: GraphVersion, RuleID: "GOORT-AGC-003", Severity: SeverityError, Axis: "structure",
 			EntrypointID: ep.ID, OperationID: spec.ID, Verdict: VerdictViolated,
@@ -232,6 +233,22 @@ func (a *analyzerState) extractOperation(
 	}
 
 	limits := resolveEffectiveLimits(bi.Method, effProfile, ep.Overrides)
+	if hasBody && (effProfile == schema.ProfileInteractiveRead || (!ep.Overrides.MaxBodyBytesDynamic && limits.MaxBodyBytes != nil && *limits.MaxBodyBytes <= 0)) {
+		msg := "InteractiveRead profile is not allowed on routes with a Body; use InteractiveWrite."
+		if effProfile != schema.ProfileInteractiveRead {
+			msg = "Routes with a Body must resolve a positive effective MaxBodyBytes."
+		}
+		a.addDiag(Diagnostic{
+			SchemaVersion: GraphVersion, RuleID: "GOORT-SRE-001", Severity: SeverityError, Axis: "reliability",
+			EntrypointID: ep.ID, OperationID: spec.ID, Verdict: VerdictViolated,
+			Evidence:       Evidence{Kind: EvidenceStatic, Enforcement: EnforcementNotEnforced, Coverage: "effective_body_limit"},
+			SourceLocation: loc,
+			Message:        msg,
+			Remediation:    "Use InteractiveWrite (or default profile) and ensure effective MaxBodyBytes > 0 for routes with a Body.",
+			NextAction:     ActionFix,
+		})
+		return cop, sop, false
+	}
 
 	sensitiveFields := collectSensitiveFields(inSchema)
 	if sensitiveFields == nil {
