@@ -246,7 +246,7 @@ func buildFieldSchema(src Source, wireName string, t reflect.Type, goortTag stri
 	fs := FieldSchema{
 		Name:                    wireName,
 		Source:                  src,
-		InputRequired:           src != SourceOutput && required,
+		InputRequired:           src == SourcePath || (src != SourceOutput && required),
 		InputNullable:           src == SourceBody && nullable,
 		PresenceDistinguishable: false,
 		OutputNullable:          src == SourceOutput && nullable,
@@ -258,7 +258,7 @@ func buildFieldSchema(src Source, wireName string, t reflect.Type, goortTag stri
 		Element:                 elemSchema,
 	}
 
-	if err := ValidateFieldRules(src, fs, stringTag); err != nil {
+	if err := ValidateFieldRules(src, fs, stringTag, nullable); err != nil {
 		return FieldSchema{}, err
 	}
 	return fs, nil

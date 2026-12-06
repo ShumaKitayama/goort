@@ -41,7 +41,7 @@ type AllSupportedInput struct {
 	}
 	Query struct {
 		DryRun bool    `query:"dryRun"`
-		Limit  int32   `query:"limit" goort:"min=1,max=50"`
+		Limit  *int32  `query:"limit" goort:"min=1,max=50"`
 		Cursor *string `query:"cursor"`
 	}
 	Headers struct {
@@ -52,11 +52,11 @@ type AllSupportedInput struct {
 		ProductID    AliasString               `json:"productId" goort:"required,uuid"`
 		Quantity     int32                     `json:"quantity" goort:"required,min=1,max=100"`
 		AmountMicros int64                     `json:"amountMicros,string" goort:"required,min=1"`
-		Weight       float64                   `json:"weight" goort:"min=0.1,max=99.5"`
+		Weight       *float64                  `json:"weight" goort:"min=0.1,max=99.5"`
 		CreatedAt    time.Time                 `json:"createdAt" goort:"required"`
 		Note         *string                   `json:"note,omitzero"`
 		Tags         []string                  `json:"tags"`
-		Nested       NestedItem                `json:"nested"`
+		Nested       NestedItem                `json:"nested" goort:"required"`
 		Items        []NestedItem              `json:"items"`
 		ContactEmail privacy.Sensitive[string] `json:"contactEmail" goort:"required,email"`
 		Ignored      string                    `json:"-"`

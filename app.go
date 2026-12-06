@@ -220,6 +220,9 @@ func New(opts Options, routes ...Route) (*App, error) {
 		if err != nil {
 			return nil, fmt.Errorf("goort.New: route %q compile plan: %w", r.id, err)
 		}
+		if err := schema.ValidateRouteBodyLimits(plan.HasBody, resolvedSRE); err != nil {
+			return nil, fmt.Errorf("goort.New: route %q: %w", r.id, err)
+		}
 
 		h := runtime.NewRouteHandler(runtime.RouteHandlerConfig{
 			ID:               r.id,

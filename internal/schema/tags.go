@@ -174,14 +174,28 @@ func ParseJSONTag(tag string, fallback string) (wireName string, stringTag bool,
 	return wireName, stringTag, omitzero, false, nil
 }
 
-// ValidateFieldRules enforces cross-field and source-specific schema rules.
-func ValidateFieldRules(src Source, f FieldSchema, stringTag bool) error {
+// ValidateFieldRules enforces cross-field and source-specific schema rules,
+// including R01 required/pointer/zero-value invariants shared by Runtime and AGC.
+func ValidateFieldRules(src Source, f FieldSchema, stringTag, isPtr bool) error {
 	if src == SourcePath || src == SourceQuery || src == SourceHeader {
 		switch f.WireFormat {
 		case WireArray, WireObject:
 			return fmt.Errorf("%s.%s: %s is not supported in %s", src, f.Name, f.WireFormat, src)
 		case WireSensitiveString:
 			return fmt.Errorf("%s.%s: Sensitive is only allowed in body", src, f.Name)
+		}
+	}
+	if src == SourcePath && isPtr {
+		return fmt.Errorf("%s.%s: pointer type is not supported in path", src, f.Name)
+	}
+	if src != SourceOutput {
+		if f.InputRequired && isPtr {
+			return fmt.Errorf("%s.%s: required pointer input (*T) is not supported; use non-pointer T", src, f.Name)
+		}
+		if !f.InputRequired && !isPtr && f.Name != "" {
+			if err := validateZeroValueSatisfiesConstraints(src, f); err != nil {
+				return err
+			}
 		}
 	}
 	if src == SourceOutput && f.Privacy == PrivacySensitive {
@@ -199,6 +213,48 @@ func ValidateFieldRules(src Source, f FieldSchema, stringTag bool) error {
 		}
 		if src == SourceOutput && f.Element.Privacy == PrivacySensitive {
 			return fmt.Errorf("output.%s: Sensitive is forbidden in response output", f.Name)
+		}
+	}
+	return nil
+}
+
+func validateZeroValueSatisfiesConstraints(src Source, f FieldSchema) error {
+	c := f.Constraints
+	switch f.WireFormat {
+	case WireString, WireSensitiveString, WireRFC3339:
+		if c.MinLen != nil && *c.MinLen > 0 {
+			return fmt.Errorf("%s.%s: optional non-pointer string with minLen=%d cannot satisfy constraint when omitted; use *string or required", src, f.Name, *c.MinLen)
+		}
+		if c.UUID {
+			return fmt.Errorf("%s.%s: optional non-pointer string with uuid cannot satisfy constraint when omitted; use *string or required", src, f.Name)
+		}
+		if c.Email {
+			return fmt.Errorf("%s.%s: optional non-pointer string with email cannot satisfy constraint when omitted; use *string or required", src, f.Name)
+		}
+	case WireInt32, WireInt64String, WireInt64Text:
+		if c.MinInt != nil && *c.MinInt > 0 {
+			return fmt.Errorf("%s.%s: optional non-pointer int with min=%d cannot satisfy constraint when omitted; use pointer or required", src, f.Name, *c.MinInt)
+		}
+		if c.MaxInt != nil && *c.MaxInt < 0 {
+			return fmt.Errorf("%s.%s: optional non-pointer int with max=%d cannot satisfy constraint when omitted; use pointer or required", src, f.Name, *c.MaxInt)
+		}
+	case WireFloat64:
+		if c.MinFloat != nil && *c.MinFloat > 0 {
+			return fmt.Errorf("%s.%s: optional non-pointer float64 with min=%v cannot satisfy constraint when omitted; use *float64 or required", src, f.Name, *c.MinFloat)
+		}
+		if c.MaxFloat != nil && *c.MaxFloat < 0 {
+			return fmt.Errorf("%s.%s: optional non-pointer float64 with max=%v cannot satisfy constraint when omitted; use *float64 or required", src, f.Name, *c.MaxFloat)
+		}
+	case WireObject:
+		for _, ch := range f.Children {
+			if ch.InputRequired {
+				return fmt.Errorf("%s.%s: optional non-pointer object cannot contain required child %s; use pointer or required", src, f.Name, ch.Name)
+			}
+			if !ch.InputNullable {
+				if err := validateZeroValueSatisfiesConstraints(src, ch); err != nil {
+					return err
+				}
+			}
 		}
 	}
 	return nil

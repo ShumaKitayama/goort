@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	CacheSchemaVersion   = "goort.agc.cache/v1"
-	agcToolVersion       = "goort-agc/v0.1-p0c3"
+	CacheSchemaVersion   = "goort.agc.cache/v2"
+	agcToolVersion       = "goort-agc/v0.1-p1a0"
 	DefaultMaxCacheBytes = int64(256 * 1024 * 1024) // 256 MiB provisional cap
 )
 
@@ -82,7 +82,7 @@ type CachedGraphEntry struct {
 }
 
 func cacheBaseDir(workspaceRoot string) string {
-	return filepath.Join(workspaceRoot, ".goort", "cache", "v1")
+	return filepath.Join(workspaceRoot, ".goort", "cache", "v2")
 }
 
 func validateCachePathSafety(workspaceRoot string) (string, string, error) {
@@ -97,11 +97,11 @@ func validateCachePathSafety(workspaceRoot string) (string, string, error) {
 		return "", "", errors.New("refusing to operate cache on filesystem root")
 	}
 
-	// Ensure .goort, .goort/cache, and .goort/cache/v1 are not symlinks.
+	// Ensure .goort, .goort/cache, and .goort/cache/v2 are not symlinks.
 	goortDir := filepath.Join(cleanRoot, ".goort")
 	cacheDir := filepath.Join(goortDir, "cache")
-	v1Dir := filepath.Join(cacheDir, "v1")
-	for _, p := range []string{goortDir, cacheDir, v1Dir} {
+	v2Dir := filepath.Join(cacheDir, "v2")
+	for _, p := range []string{goortDir, cacheDir, v2Dir} {
 		info, err := os.Lstat(p)
 		if err != nil {
 			if os.IsNotExist(err) {
@@ -116,11 +116,11 @@ func validateCachePathSafety(workspaceRoot string) (string, string, error) {
 			return "", "", fmt.Errorf("cache path is not a directory: %s", p)
 		}
 	}
-	rel, err := filepath.Rel(cleanRoot, v1Dir)
+	rel, err := filepath.Rel(cleanRoot, v2Dir)
 	if err != nil || strings.HasPrefix(rel, "..") {
-		return "", "", fmt.Errorf("cache path escapes workspace root: %s", v1Dir)
+		return "", "", fmt.Errorf("cache path escapes workspace root: %s", v2Dir)
 	}
-	return cleanRoot, v1Dir, nil
+	return cleanRoot, v2Dir, nil
 }
 
 // ClearCache safely removes GOort-managed AGC cache files under workspaceRoot.
@@ -275,11 +275,6 @@ func fingerprintPackageFiles(workspaceRoot string, absFiles []string, prev []Fil
 		}
 		modNano := info.ModTime().UnixNano()
 		size := info.Size()
-
-		if old, ok := prevByRel[rel]; ok && old.Size == size && old.ModTimeUnixNano == modNano && old.SHA256 != "" {
-			out = append(out, old)
-			continue
-		}
 
 		sum, err := hashFileSHA256(absPath)
 		if err != nil {

@@ -490,7 +490,7 @@ func diffField(ep, op, path string, isInput bool, of, nf schema.FieldSchema) []C
 	ncb, _ := CanonicalBytes(nf.Constraints)
 	if string(ocb) != string(ncb) {
 		evs = append(evs, newChange("VALIDATION_CONSTRAINT_CHANGED", ep, op, path+".constraints", of.Constraints, nf.Constraints,
-			evalConstraintChange(of.Constraints, nf.Constraints)))
+			evalConstraintChange(of.Constraints, nf.Constraints, isInput)))
 	}
 
 	if len(of.Children) > 0 || len(nf.Children) > 0 {
@@ -501,6 +501,11 @@ func diffField(ep, op, path string, isInput bool, of, nf schema.FieldSchema) []C
 	} else if (of.Element == nil) != (nf.Element == nil) {
 		evs = append(evs, newChange("FIELD_TYPE_CHANGED", ep, op, path+".element", of.Element, nf.Element,
 			DirectionalCompatibility{OldClientToNewServer: CompatBreaking, NewClientToOldServer: CompatBreaking}))
+		if nf.Element != nil {
+			compat := nestedFieldCompat("element introduced by structural type change; compatibility is evaluated by FIELD_TYPE_CHANGED")
+			evs = append(evs, newChange("FIELD_ADDED", ep, op, path+".element", nil, *nf.Element, compat))
+			evs = append(evs, emitNestedAddedFields(ep, op, path+".element", *nf.Element, compat)...)
+		}
 	}
 
 	if len(evs) == 0 {

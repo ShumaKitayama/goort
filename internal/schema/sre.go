@@ -141,3 +141,19 @@ func ResolveEffectiveLimits(opts SREOptions, profile, method string) (ResolvedSR
 		MaxGlobalConcurrency:  globalCap,
 	}, nil
 }
+
+// ValidateRouteBodyLimits enforces R03 invariants shared identically by Runtime and AGC:
+// routes declaring a Body section (including empty Body struct{}) MUST NOT use InteractiveRead
+// and MUST resolve a strictly positive effective MaxBodyBytes.
+func ValidateRouteBodyLimits(hasBody bool, resolved ResolvedSRELimits) error {
+	if !hasBody {
+		return nil
+	}
+	if resolved.Profile == ProfileInteractiveRead {
+		return errors.New("InteractiveRead profile is not allowed on routes with a Body; use InteractiveWrite")
+	}
+	if resolved.MaxBodyBytes <= 0 {
+		return fmt.Errorf("effective MaxBodyBytes must be > 0 on routes with a Body (got %d)", resolved.MaxBodyBytes)
+	}
+	return nil
+}
