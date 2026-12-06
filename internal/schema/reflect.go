@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goort-dev/goort/internal/privacy"
+	"github.com/ShumaKitayama/goort/internal/privacy"
 )
 
 var (

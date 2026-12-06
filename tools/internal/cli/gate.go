@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/gate"
-	"github.com/goort-dev/goort/tools/internal/protocol"
+	"github.com/ShumaKitayama/goort/tools/internal/gate"
+	"github.com/ShumaKitayama/goort/tools/internal/protocol"
 )
 
 var forbiddenSelfAttestedFlags = []string{

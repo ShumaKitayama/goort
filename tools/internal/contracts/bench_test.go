@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 func buildFixtureSet(b *testing.B, fixture string) SnapshotSet {

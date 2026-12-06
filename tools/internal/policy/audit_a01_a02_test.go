@@ -3,8 +3,8 @@ package policy
 import (
 	"testing"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
 )
 
 func TestAuditA01_NewNonSensitiveFieldMustRequirePrivacyReview(t *testing.T) {

@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/goort-dev/goort/internal/privacy"
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/privacy"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 var (

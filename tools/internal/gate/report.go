@@ -3,8 +3,8 @@ package gate
 import (
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/policy"
-	"github.com/goort-dev/goort/tools/internal/ratchet"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/ratchet"
 )
 
 const VerificationReportVersion = "goort.gate.report/v1"

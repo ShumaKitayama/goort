@@ -1,8 +1,8 @@
-module github.com/goort-dev/goort/adapters/otel
+module github.com/ShumaKitayama/goort/adapters/otel
 
 go 1.27.4
 
-require github.com/goort-dev/goort v0.0.0
+require github.com/ShumaKitayama/goort v0.0.0
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
@@ -19,4 +19,4 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 )
 
-replace github.com/goort-dev/goort => ../..
+replace github.com/ShumaKitayama/goort => ../..

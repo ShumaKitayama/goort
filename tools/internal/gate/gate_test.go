@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
 )
 
 func sampleContext() ProtectedContext {
@@ -350,7 +350,7 @@ func setupTempSmallAppWorkspace(t *testing.T, routeAccess string) (wsDir, baseDi
 	candDir = filepath.Join(wsDir, ".goort", "contracts")
 	_ = os.MkdirAll(wsDir, 0o755)
 
-	goMod := fmt.Sprintf("module example.com/gateapp\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => %s\n", root)
+	goMod := fmt.Sprintf("module example.com/gateapp\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => %s\n", root)
 	// Note: for local test workspace, we test CheckCandidateGoMod separately, or place go.mod cleanly.
 	// Wait: CheckCandidateGoMod rejects external replace! So let's copy minimal goort or use tools/testdata/smallapp directly for AGC!
 	_ = goMod

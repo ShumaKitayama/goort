@@ -6,11 +6,11 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 const (
-	privacyPkgPath = "github.com/goort-dev/goort/internal/privacy"
+	privacyPkgPath = "github.com/ShumaKitayama/goort/internal/privacy"
 	timePkgPath    = "time"
 )
 

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
 )
 
 // TestProperty_ApprovalSubjectAll17FieldsInvalidate verifies that mutating ANY single

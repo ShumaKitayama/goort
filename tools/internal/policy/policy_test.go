@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
 )
 
 func makeOp(ep, opID, method, path string, status int, accessLvl, perm string, inBody, out []schema.FieldSchema) contracts.OperationSnapshotEnvelope {

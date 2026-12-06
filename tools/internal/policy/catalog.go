@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 // RatchetRuleSpec defines a canonical P0d-2 Contract Ratchet policy rule.

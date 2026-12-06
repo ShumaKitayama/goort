@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/internal/protocol"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/protocol"
 )
 
 func TestCLI_SnapshotAndDiff_E2E(t *testing.T) {

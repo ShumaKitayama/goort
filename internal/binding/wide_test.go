@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/internal/binding"
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/binding"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 // buildWide returns a struct type with n required string fields F000..F(n-1).

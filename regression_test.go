@@ -17,8 +17,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/internal/privacy"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/internal/privacy"
 )
 
 const (

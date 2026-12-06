@@ -4,14 +4,14 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 )
 
-const instrumentationName = "github.com/goort-dev/goort/adapters/otel"
+const instrumentationName = "github.com/ShumaKitayama/goort/adapters/otel"
 
 // Options configures the opt-in OpenTelemetry adapter.
 // Callers retain full ownership of their TracerProvider and MeterProvider lifecycles.

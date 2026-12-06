@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
 )
 
 func BenchmarkPolicyEvaluate_MediumChange(b *testing.B) {

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 func makeTestOp(ep, opID, method, path string, status int, accessLvl, perm string, inBody []schema.FieldSchema, out []schema.FieldSchema) OperationSnapshotEnvelope {

@@ -1,3 +1,3 @@
-module github.com/goort-dev/goort
+module github.com/ShumaKitayama/goort
 
 go 1.27.4

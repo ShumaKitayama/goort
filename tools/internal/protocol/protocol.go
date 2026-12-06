@@ -4,7 +4,7 @@ import (
 	"encoding/json/v2"
 	"io"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 const (

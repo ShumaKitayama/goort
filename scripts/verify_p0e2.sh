@@ -15,7 +15,7 @@ echo "gofmt: OK"
 
 echo "=== [2/7] root zero-external-dependency check ==="
 mods="$(GOWORK=off go list -m all)"
-if [ "${mods}" != "github.com/goort-dev/goort" ]; then
+if [ "${mods}" != "github.com/ShumaKitayama/goort" ]; then
   echo "ERROR: root module has unexpected dependencies:"
   echo "${mods}"
   exit 1

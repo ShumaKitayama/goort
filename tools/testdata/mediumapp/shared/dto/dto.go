@@ -1,6 +1,6 @@
 package dto
 
-import "github.com/goort-dev/goort"
+import "github.com/ShumaKitayama/goort"
 
 type TenantUUID = string
 

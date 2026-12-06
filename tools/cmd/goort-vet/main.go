@@ -1,7 +1,7 @@
 package main
 
 import (
-	goortanalysis "github.com/goort-dev/goort/tools/internal/analysis"
+	goortanalysis "github.com/ShumaKitayama/goort/tools/internal/analysis"
 	"golang.org/x/tools/go/analysis/unitchecker"
 )
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
 )
 
 const (

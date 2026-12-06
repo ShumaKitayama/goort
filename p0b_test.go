@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 )
 
 // ---------- Group C: Authorization trust ----------

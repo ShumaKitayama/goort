@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 func TestGoortVetMatchesAGC(t *testing.T) {
@@ -23,7 +23,7 @@ func TestGoortVetMatchesAGC(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	goMod := "module example.com/vettest\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => " + repoRoot + "\n"
+	goMod := "module example.com/vettest\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
 	if err := os.WriteFile(filepath.Join(ws, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ import (
 	"context"
 	"net/http"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 type Out struct {
@@ -66,7 +66,7 @@ import (
 	"net/http"
 	_ "unsafe"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 type SecretAlias = g.Sensitive[string]

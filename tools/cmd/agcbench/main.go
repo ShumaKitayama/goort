@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 type ScenarioResult struct {
@@ -96,7 +96,7 @@ func prepareIsolatedWorkspace(srcDir, repoRoot string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	oldMod := "github.com/goort-dev/goort/tools/" + filepath.ToSlash(filepath.Join("testdata", filepath.Base(srcDir)))
+	oldMod := "github.com/ShumaKitayama/goort/tools/" + filepath.ToSlash(filepath.Join("testdata", filepath.Base(srcDir)))
 	newMod := "example.com/agcbenchfixture"
 
 	err = filepath.WalkDir(srcDir, func(path string, d fs.DirEntry, err error) error {
@@ -124,7 +124,7 @@ func prepareIsolatedWorkspace(srcDir, repoRoot string) (string, string, error) {
 		_ = os.RemoveAll(tmp)
 		return "", "", err
 	}
-	goMod := fmt.Sprintf("module %s\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => %s\n", newMod, repoRoot)
+	goMod := fmt.Sprintf("module %s\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => %s\n", newMod, repoRoot)
 	if err := os.WriteFile(filepath.Join(tmp, "go.mod"), []byte(goMod), 0o644); err != nil {
 		_ = os.RemoveAll(tmp)
 		return "", "", err

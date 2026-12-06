@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 )
 
 func TestGroupB_InspectRegistryDefensiveAndSafe(t *testing.T) {

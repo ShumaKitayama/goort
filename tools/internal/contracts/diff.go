@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 // ChangeEvent represents a single typed semantic difference between Baseline and Candidate contracts.

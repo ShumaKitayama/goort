@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
 )
 
 const privHeader = `package privtest
@@ -17,7 +17,7 @@ import (
 	"context"
 	"net/http"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 var _ = http.StatusOK
@@ -36,7 +36,7 @@ func privWorkspaceResult(t *testing.T, src string) agc.AnalysisResult {
 	if err != nil {
 		t.Fatal(err)
 	}
-	goMod := "module example.com/privtest\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => " + repoRoot + "\n"
+	goMod := "module example.com/privtest\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
 	if err := os.WriteFile(filepath.Join(ws, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}

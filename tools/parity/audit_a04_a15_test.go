@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/parity"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/parity"
 )
 
 func TestAuditA04_DynamicSREUnknownAndSubMsPrecision(t *testing.T) {
@@ -19,7 +19,7 @@ import (
 	"context"
 	"net/http"
 	"time"
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 type Out struct { OK string `+"`json:\"ok\" goort:\"non_sensitive\"`"+` }
 func Ping(context.Context, g.NoInput) (Out, error) { return Out{OK: "ok"}, nil }
@@ -79,7 +79,7 @@ import (
 	"context"
 	"net/http"
 	"time"
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 type Out struct { OK string `+"`json:\"ok\" goort:\"non_sensitive\"`"+` }
 func Ping(context.Context, g.NoInput) (Out, error) { return Out{OK: "ok"}, nil }
@@ -129,7 +129,7 @@ func TestAuditA15_InvalidStaticCSRFOriginsRejectedByAGC(t *testing.T) {
 import (
 	"context"
 	"net/http"
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 type Out struct { OK string `+"`json:\"ok\" goort:\"non_sensitive\"`"+` }
 func Ping(context.Context, g.NoInput) (Out, error) { return Out{OK: "ok"}, nil }

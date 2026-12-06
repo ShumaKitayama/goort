@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort"
-	goortotel "github.com/goort-dev/goort/adapters/otel"
+	"github.com/ShumaKitayama/goort"
+	goortotel "github.com/ShumaKitayama/goort/adapters/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"

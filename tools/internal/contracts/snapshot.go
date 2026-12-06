@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 const (

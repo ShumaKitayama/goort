@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 func TestAuditA16_IncrementalDetectsNodeModulesPackageAddAndDelete(t *testing.T) {
@@ -31,7 +31,7 @@ import (
 	"context"
 	"net/http"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 type HealthOut struct {

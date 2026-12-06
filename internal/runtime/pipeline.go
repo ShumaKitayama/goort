@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/goort-dev/goort/internal/binding"
+	"github.com/ShumaKitayama/goort/internal/binding"
 )
 
 // ProblemPayload is the RFC 9457 body written on boundary errors.

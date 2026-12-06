@@ -33,7 +33,7 @@ GOWORK=off go test -race -count=1 ./...
 (cd adapters/otel && GOWORK=off go test -race -count=1 ./...)
 ```
 
-The module list should contain only `github.com/goort-dev/goort`. The tools tests cover schema parity, and the adapter tests cover tracing and metrics. See [ADR-022](docs/adr/ADR-022-p0b-security-and-reliability.md) for the P0b acceptance matrix and benchmark conditions. For documentation changes, check links and run any examples you change.
+The module list should contain only `github.com/ShumaKitayama/goort`. The tools tests cover schema parity, and the adapter tests cover tracing and metrics. See [ADR-022](docs/adr/ADR-022-p0b-security-and-reliability.md) for the P0b acceptance matrix and benchmark conditions. For documentation changes, check links and run any examples you change.
 
 ## Open a pull request
 

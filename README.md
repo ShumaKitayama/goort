@@ -14,7 +14,7 @@ GOort is an early-stage Go framework for building web applications whose route c
 
 ## Run a local example
 
-Use Go **1.27.4 or newer**. The GitHub checkout is `ShumaKitayama/goort`. The module declared in [`go.mod`](go.mod), and the import used in Go code, is `github.com/goort-dev/goort`. These steps run from a checkout using a small local module with a `replace` directive.
+Use Go **1.27.4 or newer**. GOort's public Go module and import path is `github.com/ShumaKitayama/goort`. These steps use a local checkout so you can run the example against its exact revision.
 
 ```sh
 git clone https://github.com/ShumaKitayama/goort.git
@@ -25,9 +25,9 @@ module example.com/goort-health
 
 go 1.27.4
 
-require github.com/goort-dev/goort v0.0.0
+require github.com/ShumaKitayama/goort v0.0.0
 
-replace github.com/goort-dev/goort => "$(pwd -P)"
+replace github.com/ShumaKitayama/goort => "$(pwd -P)"
 EOF_MODULE
 cd "$example_dir"
 ```
@@ -42,7 +42,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 )
 
 type healthResponse struct {
@@ -82,11 +82,13 @@ The [RFC](docs/rfc/goort-RFC-v1.1.md) describes how GOort aims to use Go declara
 
 From the repository root, run `./scripts/verify_p0e2.sh`. It checks `gofmt`, zero external dependencies in root `go.mod`, builds/vets/tests the root, `adapters/otel`, and `tools` modules independently, runs race detection and fuzz targets, and records isolated performance benchmarks. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and [ADR-031](docs/adr/ADR-031-p0e-closure-and-trust-boundary-hardening.md) for the latest verification record.
 
-## OSS Distribution Status (Owner Decision Pending)
+## Distribution and CI status
 
-- **License (`Owner判断待ち`):** No `LICENSE` file is committed yet; OSS license selection awaits the repository owner's decision.
-- **Module Path (`Owner判断待ち`):** [`go.mod`](go.mod) declares `github.com/goort-dev/goort` while the repository is hosted at `github.com/ShumaKitayama/goort`. Until the canonical public module path is finalized, use the local `replace` directive shown above.
-- **Live CI Trust Tier (`Owner判断待ち`):** GitHub Rulesets on `main` are not yet active on the live repository (`Trust Tier 1: NOT VERIFIED`); see [`docs/trust/github-ruleset-proposal.json`](docs/trust/github-ruleset-proposal.json) and [`docs/trust/github-setup.md`](docs/trust/github-setup.md).
+The Go module path follows the GitHub repository as of the MIT-licensed revision. When updating from an earlier checkout, update the module requirement and imports together. The historical baseline tags retain the module path used when they were recorded.
+
+To use the current development version of the core module in an existing Go project, run `go get github.com/ShumaKitayama/goort@main`.
+
+The [reference GitHub Actions run](https://github.com/ShumaKitayama/goort/actions/runs/47593522122) demonstrated Trust Tier 0. See the [GitHub enforcement guide](docs/trust/github-setup.md) for the prerequisites for Trust Tier 1.
 
 ## Developer CLI (`v0.1-P0c-3`)
 
@@ -107,4 +109,4 @@ See [CLI Reference](docs/cli/reference.md), [JSON Protocol](docs/cli/protocol.md
 
 ## License
 
-This repository does not currently publish a project license.
+GOort is licensed under the [MIT License](LICENSE).

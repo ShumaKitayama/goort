@@ -3,18 +3,18 @@ package apps
 import (
 	"context"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/admin"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/audit"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/billing"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/catalog"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/health"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/inventory"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/orders"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/users"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/pkg/webhooks"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/shared/auth"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/shared/dto"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/admin"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/audit"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/billing"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/catalog"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/health"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/inventory"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/orders"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/users"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/pkg/webhooks"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/shared/auth"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/shared/dto"
 )
 
 func Ping(context.Context, goort.NoInput) (dto.StatusOut, error) {

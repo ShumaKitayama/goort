@@ -5,9 +5,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
 )
 
 type ApprovalState string

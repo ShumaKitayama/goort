@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 type wireNestedDTO struct {

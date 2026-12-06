@@ -6,10 +6,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/tools/parity"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/cmd/apps"
-	"github.com/goort-dev/goort/tools/testdata/smallapp"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/tools/parity"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/cmd/apps"
+	"github.com/ShumaKitayama/goort/tools/testdata/smallapp"
 )
 
 func toolsRoot(t *testing.T) string {

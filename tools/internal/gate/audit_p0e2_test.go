@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
 )
 
 func auditInMemClient(h http.Handler) *http.Client {
@@ -77,7 +77,7 @@ func setupGateAuditWorkspace(t *testing.T) (string, string) {
 	t.Helper()
 	ws := t.TempDir()
 	copyRootGoortModule(t, filepath.Join(ws, "_goort"))
-	goMod := "module example.com/gateaudit\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => ./_goort\n"
+	goMod := "module example.com/gateaudit\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => ./_goort\n"
 	if err := os.WriteFile(filepath.Join(ws, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ import (
 	"context"
 	"net/http"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 type Out struct {

@@ -9,13 +9,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/schemaparity"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/schemaparity"
 )
 
 const (
-	goortPkgPath   = "github.com/goort-dev/goort"
-	privacyPkgPath = "github.com/goort-dev/goort/internal/privacy"
+	goortPkgPath   = "github.com/ShumaKitayama/goort"
+	privacyPkgPath = "github.com/ShumaKitayama/goort/internal/privacy"
 )
 
 type builderInfo struct {

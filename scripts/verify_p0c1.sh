@@ -19,7 +19,7 @@ echo ""
 echo "=== 1. Runtime Module Dependency Check (Zero External Deps) ==="
 RUNTIME_MODS="$(GOWORK=off go list -m all)"
 echo "$RUNTIME_MODS"
-if [ "$(echo "$RUNTIME_MODS" | wc -l | tr -d ' ')" -ne 1 ] || [ "$RUNTIME_MODS" != "github.com/goort-dev/goort" ]; then
+if [ "$(echo "$RUNTIME_MODS" | wc -l | tr -d ' ')" -ne 1 ] || [ "$RUNTIME_MODS" != "github.com/ShumaKitayama/goort" ]; then
   echo "ERROR: Runtime module must have zero external dependencies!"
   exit 1
 fi

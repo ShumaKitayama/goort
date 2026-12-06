@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/protocol"
-	"github.com/goort-dev/goort/tools/internal/ratchet"
+	"github.com/ShumaKitayama/goort/tools/internal/protocol"
+	"github.com/ShumaKitayama/goort/tools/internal/ratchet"
 )
 
 func TestCLI_CheckRatchetAndDiffPolicy_E2E(t *testing.T) {

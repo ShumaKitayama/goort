@@ -1,8 +1,8 @@
 package users
 
 import (
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/shared/dto"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/shared/dto"
 )
 
 func Me(goort.AuthContext, goort.NoInput) (dto.StatusOut, error) {

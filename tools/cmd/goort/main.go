@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/goort-dev/goort/tools/internal/cli"
+	"github.com/ShumaKitayama/goort/tools/internal/cli"
 )
 
 func main() {

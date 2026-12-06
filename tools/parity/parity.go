@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 type Status string

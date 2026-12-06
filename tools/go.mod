@@ -1,9 +1,9 @@
-module github.com/goort-dev/goort/tools
+module github.com/ShumaKitayama/goort/tools
 
 go 1.27.4
 
 require (
-	github.com/goort-dev/goort v0.0.0
+	github.com/ShumaKitayama/goort v0.0.0
 	golang.org/x/tools v0.53.0
 )
 
@@ -12,4 +12,4 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 )
 
-replace github.com/goort-dev/goort => ..
+replace github.com/ShumaKitayama/goort => ..

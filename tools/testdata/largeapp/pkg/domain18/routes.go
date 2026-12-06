@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/tools/testdata/largeapp/shared/dto"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/tools/testdata/largeapp/shared/dto"
 )
 
 func Ping(context.Context, goort.NoInput) (dto.PublicPingOutput, error) {

@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 // ValidateAppSemantics verifies that a syntactically valid AppSnapshot is semantically valid.

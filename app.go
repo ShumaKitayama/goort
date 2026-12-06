@@ -9,9 +9,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/goort-dev/goort/internal/binding"
-	"github.com/goort-dev/goort/internal/runtime"
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/binding"
+	"github.com/ShumaKitayama/goort/internal/runtime"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 var noContentType = reflect.TypeFor[NoContent]()

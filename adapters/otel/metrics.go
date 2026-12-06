@@ -3,7 +3,7 @@ package otel
 import (
 	"context"
 
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"

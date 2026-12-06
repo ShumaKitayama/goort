@@ -14,7 +14,7 @@ mkdir -p bin
 ```
 
 > [!NOTE]
-> `tools/go.mod` uses a local `replace github.com/goort-dev/goort => ..` directive. Do not assume `go install ...@latest` works against unpublished modules, and do not commit `bin/` binaries.
+> `tools/go.mod` uses a local `replace github.com/ShumaKitayama/goort => ..` directive. Do not assume `go install ...@latest` works against unpublished modules, and do not commit `bin/` binaries.
 
 ---
 

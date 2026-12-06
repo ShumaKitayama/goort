@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 func buildV1SnapshotDir(t *testing.T, dir string) SnapshotSet {

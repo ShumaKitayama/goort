@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
 )
 
 // GateRequest configures a full P0d-3 Gate evaluation.

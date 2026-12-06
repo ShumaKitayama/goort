@@ -3,7 +3,7 @@ package goort
 import (
 	"time"
 
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 // Profile selects conservative SRE execution defaults for a route.

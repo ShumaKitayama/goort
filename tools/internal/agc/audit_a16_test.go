@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 func copySmallFixtureA16(t *testing.T) string {
@@ -30,13 +30,13 @@ func copySmallFixtureA16(t *testing.T) string {
 		if err != nil {
 			return err
 		}
-		b = []byte(strings.ReplaceAll(string(b), "github.com/goort-dev/goort/tools/testdata/smallapp", "example.com/a16test"))
+		b = []byte(strings.ReplaceAll(string(b), "github.com/ShumaKitayama/goort/tools/testdata/smallapp", "example.com/a16test"))
 		return os.WriteFile(target, b, 0o644)
 	}); err != nil {
 		t.Fatal(err)
 	}
 	repoRoot, _ := filepath.Abs(filepath.Join("..", "..", ".."))
-	goMod := "module example.com/a16test\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => " + repoRoot + "\n"
+	goMod := "module example.com/a16test\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
 	if err := os.WriteFile(filepath.Join(dst, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ import (
 	"context"
 	"net/http"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 type HealthOut struct {

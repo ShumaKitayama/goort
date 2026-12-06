@@ -5,7 +5,7 @@ import (
 	"go/token"
 	"path/filepath"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 	"golang.org/x/tools/go/analysis"
 )
 

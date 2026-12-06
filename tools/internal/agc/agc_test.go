@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 func absPath(t testing.TB, rel string) string {
@@ -88,7 +88,7 @@ func TestGroupD_ThreeProjectionsDeterminismAndCommentIsolation(t *testing.T) {
 	toolsRoot := absPath(t, "../..")
 	goortRoot := absPath(t, "../../..")
 
-	goMod := "module example.com/projtest\ngo 1.27.4\nrequire github.com/goort-dev/goort v0.0.0\nreplace github.com/goort-dev/goort => " + goortRoot + "\n"
+	goMod := "module example.com/projtest\ngo 1.27.4\nrequire github.com/ShumaKitayama/goort v0.0.0\nreplace github.com/ShumaKitayama/goort => " + goortRoot + "\n"
 	if err := os.WriteFile(filepath.Join(tmp, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestGroupD_ThreeProjectionsDeterminismAndCommentIsolation(t *testing.T) {
 	srcA := `package projtest
 import (
 	"context"
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 )
 type Out struct { Status string ` + "`json:\"status\"`" + ` }
 func Handler(context.Context, goort.NoInput) (Out, error) { return Out{Status: "ok"}, nil }
@@ -110,7 +110,7 @@ func New() (*goort.App, error) {
 	srcB := `package projtest
 import (
 	"context"
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 )
 // Added comments and blank lines shift line numbers without changing the contract.
 
@@ -160,7 +160,7 @@ func TestGroupE_StaticRulesAndExitCodes(t *testing.T) {
 	runCase := func(t *testing.T, src string) agc.AnalysisResult {
 		t.Helper()
 		tmp := t.TempDir()
-		goMod := "module example.com/rulecase\ngo 1.27.4\nrequire github.com/goort-dev/goort v0.0.0\nreplace github.com/goort-dev/goort => " + goortRoot + "\n"
+		goMod := "module example.com/rulecase\ngo 1.27.4\nrequire github.com/ShumaKitayama/goort v0.0.0\nreplace github.com/ShumaKitayama/goort => " + goortRoot + "\n"
 		if err := os.WriteFile(filepath.Join(tmp, "go.mod"), []byte(goMod), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -178,7 +178,7 @@ func TestGroupE_StaticRulesAndExitCodes(t *testing.T) {
 
 	t.Run("GOORT-AGC-001_dynamic_route_branch", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "github.com/goort-dev/goort")
+import ("context"; "github.com/ShumaKitayama/goort")
 type Out struct { S string `+"`json:\"s\"`"+` }
 func H(context.Context, goort.NoInput) (Out, error) { return Out{}, nil }
 func Routes(flag bool) []goort.Route {
@@ -194,7 +194,7 @@ func New() (*goort.App, error) { return goort.New(goort.Options{}, Routes(true).
 
 	t.Run("GOORT-AGC-002_duplicate_op_id", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "github.com/goort-dev/goort")
+import ("context"; "github.com/ShumaKitayama/goort")
 type Out struct { S string `+"`json:\"s\"`"+` }
 func H(context.Context, goort.NoInput) (Out, error) { return Out{}, nil }
 func New() (*goort.App, error) {
@@ -211,7 +211,7 @@ func New() (*goort.App, error) {
 
 	t.Run("GOORT-AGC-003_unsupported_int", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "github.com/goort-dev/goort")
+import ("context"; "github.com/ShumaKitayama/goort")
 type BadOut struct { N int `+"`json:\"n\"`"+` }
 func H(context.Context, goort.NoInput) (BadOut, error) { return BadOut{}, nil }
 func New() (*goort.App, error) {
@@ -225,7 +225,7 @@ func New() (*goort.App, error) {
 
 	t.Run("GOORT-PRIV-001_sensitive_in_output", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "github.com/goort-dev/goort")
+import ("context"; "github.com/ShumaKitayama/goort")
 type AliasSec = goort.Sensitive[string]
 type BadOut struct { Email AliasSec `+"`json:\"email\"`"+` }
 func H(context.Context, goort.NoInput) (BadOut, error) { return BadOut{}, nil }
@@ -240,7 +240,7 @@ func New() (*goort.App, error) {
 
 	t.Run("GOORT-PRIV-002_sensitive_in_query", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "github.com/goort-dev/goort")
+import ("context"; "github.com/ShumaKitayama/goort")
 type BadIn struct { Query struct { Email goort.Sensitive[string] `+"`query:\"email\"`"+` } }
 type Out struct { S string `+"`json:\"s\"`"+` }
 func H(context.Context, BadIn) (Out, error) { return Out{}, nil }
@@ -255,7 +255,7 @@ func New() (*goort.App, error) {
 
 	t.Run("GOORT-PRIV-003_unsafe_with_sensitive_and_private_field_allowed", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "unsafe"; "github.com/goort-dev/goort")
+import ("context"; "unsafe"; "github.com/ShumaKitayama/goort")
 type Holder struct { secret goort.Sensitive[string] }
 type In struct { Body struct { Email goort.Sensitive[string] `+"`json:\"email\" goort:\"required,email\"`"+` } }
 type Out struct { S string `+"`json:\"s\"`"+` }
@@ -274,7 +274,7 @@ func New() (*goort.App, error) {
 
 	t.Run("GOORT-AUTH-001_dynamic_permission", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("net/http"; "context"; "os"; "github.com/goort-dev/goort")
+import ("net/http"; "context"; "os"; "github.com/ShumaKitayama/goort")
 type Stub struct{}
 func (Stub) Authenticate(*http.Request) (goort.Identity, error) { return goort.Identity{Principal: "u"}, nil }
 func (Stub) AuthorizeAuth(context.Context, goort.Identity, string) error { return nil }
@@ -296,7 +296,7 @@ func New() (*goort.App, error) {
 
 	t.Run("GOORT-REL-001_context_background_in_handler", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "github.com/goort-dev/goort")
+import ("context"; "github.com/ShumaKitayama/goort")
 type Out struct { S string `+"`json:\"s\"`"+` }
 func H(context.Context, goort.NoInput) (Out, error) { _ = context.Background(); return Out{}, nil }
 func New() (*goort.App, error) {
@@ -310,7 +310,7 @@ func New() (*goort.App, error) {
 
 	t.Run("Dynamic_TrustedOrigins_Permitted_Unknown_Exit0", func(t *testing.T) {
 		res := runCase(t, `package rulecase
-import ("context"; "os"; "strings"; "github.com/goort-dev/goort")
+import ("context"; "os"; "strings"; "github.com/ShumaKitayama/goort")
 type Out struct { S string `+"`json:\"s\"`"+` }
 func H(context.Context, goort.NoInput) (Out, error) { return Out{}, nil }
 func New() (*goort.App, error) {

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 type optionsOverrides struct {

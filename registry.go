@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 // RegistrySnapshot is a defensive, read-only snapshot of the effective routes

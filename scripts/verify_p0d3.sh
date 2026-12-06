@@ -18,7 +18,7 @@ echo
 echo "--- [1] Root module zero external dependencies check ---"
 ROOT_MODS="$(GOWORK=off go list -m all)"
 echo "${ROOT_MODS}"
-if [[ "${ROOT_MODS}" != "github.com/goort-dev/goort" ]]; then
+if [[ "${ROOT_MODS}" != "github.com/ShumaKitayama/goort" ]]; then
   echo "FAIL: root module has unexpected external dependencies"
   exit 1
 fi

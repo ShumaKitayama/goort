@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
 )
 
 func copyMediumFixture(t *testing.T) string {
@@ -32,14 +32,14 @@ func copyMediumFixture(t *testing.T) string {
 		if err != nil {
 			return err
 		}
-		b = []byte(strings.ReplaceAll(string(b), "github.com/goort-dev/goort/tools/testdata/mediumapp", "example.com/ratchettest"))
+		b = []byte(strings.ReplaceAll(string(b), "github.com/ShumaKitayama/goort/tools/testdata/mediumapp", "example.com/ratchettest"))
 		return os.WriteFile(target, b, 0o644)
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	repoRoot, _ := filepath.Abs(filepath.Join("..", "..", ".."))
-	goMod := "module example.com/ratchettest\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => " + repoRoot + "\n"
+	goMod := "module example.com/ratchettest\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
 	if err := os.WriteFile(filepath.Join(dst, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}

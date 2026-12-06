@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 // RenameCandidate records a suspected operation rename or namespace move

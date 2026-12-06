@@ -1,7 +1,7 @@
 package contracts
 
 import (
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 type CompatibilityVerdict string

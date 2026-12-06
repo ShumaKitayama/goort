@@ -3,8 +3,8 @@ package webhooks
 import (
 	"net/http"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/shared/dto"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/shared/dto"
 )
 
 func List(goort.TenantContext, dto.TenantPath) (dto.StatusOut, error) {

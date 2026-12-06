@@ -3,7 +3,7 @@ package goort
 import (
 	"context"
 
-	"github.com/goort-dev/goort/internal/runtime"
+	"github.com/ShumaKitayama/goort/internal/runtime"
 )
 
 // RequestInfo is the safe metadata provided to an Observer when a request starts.

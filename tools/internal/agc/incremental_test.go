@@ -118,11 +118,11 @@ func copyDirToTemp(t *testing.T, src string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	goMod := "module example.com/testfixture\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => " + repoRoot + "\n"
+	goMod := "module example.com/testfixture\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
 	if err := os.WriteFile(filepath.Join(dst, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	// Rewrite imports from github.com/goort-dev/goort/tools/testdata/mediumapp -> example.com/testfixture
+	// Rewrite imports from github.com/ShumaKitayama/goort/tools/testdata/mediumapp -> example.com/testfixture
 	err = filepath.WalkDir(dst, func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") {
 			return err
@@ -131,7 +131,7 @@ func copyDirToTemp(t *testing.T, src string) string {
 		if err != nil {
 			return err
 		}
-		updated := strings.ReplaceAll(string(b), "github.com/goort-dev/goort/tools/testdata/mediumapp", "example.com/testfixture")
+		updated := strings.ReplaceAll(string(b), "github.com/ShumaKitayama/goort/tools/testdata/mediumapp", "example.com/testfixture")
 		return os.WriteFile(path, []byte(updated), 0o644)
 	})
 	if err != nil {

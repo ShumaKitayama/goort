@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/cmd/apps"
-	"github.com/goort-dev/goort/tools/testdata/smallapp"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/cmd/apps"
+	"github.com/ShumaKitayama/goort/tools/testdata/smallapp"
 )
 
 func TestAppContractParity(t *testing.T) {

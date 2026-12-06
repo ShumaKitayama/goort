@@ -10,8 +10,8 @@ import (
 	"unicode/utf8"
 	"uuid"
 
-	"github.com/goort-dev/goort/internal/privacy"
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/privacy"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 // BindError represents a safe, non-leaking input binding or validation failure.

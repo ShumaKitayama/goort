@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 func rev2PercentileStats(samples []time.Duration) (minV, p50, p95, maxV time.Duration) {

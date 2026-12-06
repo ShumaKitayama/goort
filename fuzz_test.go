@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goort-dev/goort"
+	"github.com/ShumaKitayama/goort"
 )
 
 func FuzzStrictJSONBody(f *testing.F) {

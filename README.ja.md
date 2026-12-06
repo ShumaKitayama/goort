@@ -14,7 +14,7 @@ GOortは、人間とAIが同じGoのルート宣言をもとに、Webアプリ�
 
 ## ローカルで試す
 
-Go **1.27.4以降**を使う。取得先は `ShumaKitayama/goort` で、[`go.mod`](go.mod) のモジュール宣言とGoコードのimportは `github.com/goort-dev/goort` だ。[英語READMEのサンプル手順](README.md#run-a-local-example)では、チェックアウトと `replace` を使って `/health` を起動する。
+Go **1.27.4以降**を使う。GOortの公開モジュールとimportのパスは `github.com/ShumaKitayama/goort` だ。以前のチェックアウトから更新する場合は、モジュールの依存先とimportを合わせて変更する。[サンプル手順](README.md#run-a-local-example)では、指定したチェックアウトから `/health` を起動する。
 
 ## P0bの実装範囲
 
@@ -31,4 +31,4 @@ Application Graph Compiler、Contract Ratchet、OpenAPI・TypeScript生成、DB�
 
 ## ライセンス
 
-現時点で、このリポジトリのプロジェクトライセンスは公開されていない。
+GOortは[MITライセンス](LICENSE)で公開する。

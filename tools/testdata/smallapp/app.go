@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 
 const ErrOutOfStock g.ErrorCode = "ORDER_OUT_OF_STOCK"

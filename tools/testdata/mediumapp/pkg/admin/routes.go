@@ -3,8 +3,8 @@ package admin
 import (
 	"context"
 
-	g "github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/tools/testdata/mediumapp/shared/dto"
+	g "github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/tools/testdata/mediumapp/shared/dto"
 )
 
 func UsersGet(g.AuthContext, g.NoInput) (dto.StatusOut, error) {

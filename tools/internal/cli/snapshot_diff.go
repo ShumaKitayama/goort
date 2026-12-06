@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/internal/policy"
-	"github.com/goort-dev/goort/tools/internal/protocol"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/policy"
+	"github.com/ShumaKitayama/goort/tools/internal/protocol"
 )
 
 func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) int {

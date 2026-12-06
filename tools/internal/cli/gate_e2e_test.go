@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/internal/contracts"
-	"github.com/goort-dev/goort/tools/internal/gate"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/internal/contracts"
+	"github.com/ShumaKitayama/goort/tools/internal/gate"
 )
 
 func buildGoortForGateTest(t *testing.T) (binPath, toolsRoot string) {

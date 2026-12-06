@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/goort-dev/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 // BindRequest binds and validates Path, Query, Headers, and Body into a fresh

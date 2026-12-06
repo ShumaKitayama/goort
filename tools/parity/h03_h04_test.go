@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goort-dev/goort"
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
-	"github.com/goort-dev/goort/tools/parity"
+	"github.com/ShumaKitayama/goort"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/tools/parity"
 )
 
 func writeParityFixture(t *testing.T, src string) string {
@@ -19,7 +19,7 @@ func writeParityFixture(t *testing.T, src string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	goMod := "module example.com/h03h04\n\ngo 1.27.4\n\nrequire github.com/goort-dev/goort v0.0.0\n\nreplace github.com/goort-dev/goort => " + repoRoot + "\n"
+	goMod := "module example.com/h03h04\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
 	if err := os.WriteFile(filepath.Join(ws, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestH03_EffectiveSREResolverParity(t *testing.T) {
 import (
 	"context"
 	"net/http"
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 type Out struct { OK string `+"`json:\"ok\" goort:\"non_sensitive\"`"+` }
 func Ping(context.Context, g.NoInput) (Out, error) { return Out{OK: "ok"}, nil }
@@ -89,7 +89,7 @@ func NewApp() (*g.App, error) {
 import (
 	"context"
 	"net/http"
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 type Out struct { OK string `+"`json:\"ok\" goort:\"non_sensitive\"`"+` }
 func Ping(context.Context, g.NoInput) (Out, error) { return Out{OK: "ok"}, nil }
@@ -116,7 +116,7 @@ func TestH04_DynamicTrustedOriginsNeverMatches(t *testing.T) {
 import (
 	"context"
 	"net/http"
-	g "github.com/goort-dev/goort"
+	g "github.com/ShumaKitayama/goort"
 )
 type Out struct { OK string `+"`json:\"ok\" goort:\"non_sensitive\"`"+` }
 func Ping(context.Context, g.NoInput) (Out, error) { return Out{OK: "ok"}, nil }

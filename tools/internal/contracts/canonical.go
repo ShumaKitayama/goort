@@ -5,8 +5,8 @@ import (
 	jsonv2 "encoding/json/v2"
 	"slices"
 
-	"github.com/goort-dev/goort/internal/schema"
-	"github.com/goort-dev/goort/tools/internal/agc"
+	"github.com/ShumaKitayama/goort/internal/schema"
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
 
 // NormalizeAppContract returns a deterministic copy of ContractEntrypoint with normalized slices.
