@@ -1,0 +1,35 @@
+=== Baseline HTTP Benchmarks (5 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkCreateOrderConstrained-8   	  166732	      6762 ns/op	    8954 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  177966	      6729 ns/op	    8953 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  177170	      6748 ns/op	    8953 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  176241	      6765 ns/op	    8955 B/op	      59 allocs/op
+BenchmarkCreateOrderConstrained-8   	  179079	      6711 ns/op	    8953 B/op	      59 allocs/op
+BenchmarkHealth-8                   	  329343	      3688 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  330259	      3795 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  274203	      4711 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  324352	      4684 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8                   	  333175	      3704 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8              	  130693	     16776 ns/op	    9738 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  118688	      9980 ns/op	    9736 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  130681	      9069 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  127518	      9184 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8              	  131006	      9183 ns/op	    9735 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	20.118s
+=== Baseline AGC Benchmarks (3 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/agc
+cpu: Apple M1
+BenchmarkAGC_SmallFresh-8    	       2	 873842542 ns/op	618582220 B/op	 6561646 allocs/op
+BenchmarkAGC_SmallFresh-8    	       1	1152259000 ns/op	619003200 B/op	 6561349 allocs/op
+BenchmarkAGC_SmallFresh-8    	       1	1012346458 ns/op	618759888 B/op	 6561211 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1145628417 ns/op	619247384 B/op	 6570020 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1022795917 ns/op	619439016 B/op	 6570014 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1030874083 ns/op	619192744 B/op	 6570022 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	7.552s

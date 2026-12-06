@@ -1,0 +1,68 @@
+{
+  "formatVersion": "1.0",
+  "phase": "P1a-1",
+  "specRevision": "GOort-P1a-1-Implementation-Spec v1.0",
+  "repositoryURL": "https://github.com/ShumaKitayama/goort",
+  "branch": "p1a-1/openapi-projection",
+  "baselineCommit": "6983ce5f9b535ebd07abbfd8b46d293652bb0c54",
+  "baselineTree": "60bbf0b2f2a3a1537995da31b3006794b7353a71",
+  "implementationCommit": "0d3eb9e258e438ea913d65aa44e4be4547efe927",
+  "implementationTree": "e422d3bf8ed7bfc9efc9327f07a2f9bef44adcec",
+  "dirtyState": "clean_at_implementation_commit",
+  "environment": {
+    "os": "Darwin 27.2.0 arm64",
+    "cpu": "Apple M1",
+    "cpus": 8,
+    "goVersion": "go version go1.27.4 darwin/arm64"
+  },
+  "externalValidator": {
+    "package": "github.com/santhosh-tekuri/jsonschema/v6",
+    "version": "v6.0.3",
+    "schemaSource": "https://spec.openapis.org/oas/3.1/schema/2025-02-13",
+    "localSchemaPath": "tools/internal/openapi/testdata/oas311-schema.json",
+    "scope": "tools_test_only"
+  },
+  "verificationCommand": {
+    "cwd": ".",
+    "command": "./scripts/verify_p1a1.sh",
+    "exitCode": 0
+  },
+  "logs": [
+    {
+      "path": "docs/evidence/p1a1/verification-before.log",
+      "sha256": "7f165fe624c155cd850e6e15fd029dd7819b712ada0bdbf18eda1ecd9c6f733b"
+    },
+    {
+      "path": "docs/evidence/p1a1/verification-after.log",
+      "sha256": "eae8eb83602d82bdff425a1f42250516735881907e0f1a6f997685bfb59332ce"
+    },
+    {
+      "path": "docs/evidence/p1a1/benchmark-before.log",
+      "sha256": "c30edaa910391f43d1fb6d9c407e19a404f8d8e554c36113123e7fab35ccb2c6"
+    },
+    {
+      "path": "docs/evidence/p1a1/benchmark-after.log",
+      "sha256": "7fbffc81b4ed8db2aa57b1a0e7cf588bafadfc2c100ea352a2332af9695ca47a"
+    }
+  ],
+  "generatedArtifacts": [
+    {
+      "path": "docs/evidence/p1a1/generated/openapi-example.json",
+      "sha256": "33421bdf54aab153fb999edca60a8f57856963f68bd066554cc4f3f8560fb380"
+    },
+    {
+      "path": "docs/evidence/p1a1/generated/wire-parity-results.json",
+      "sha256": "81b70992416802753ead0af8b7d70d98137c71d7d1f7773bf370bc93d33a2183"
+    }
+  ],
+  "exclusions": [
+    {
+      "item": "R05 / Trust Tier 1 live GitHub repository settings",
+      "reason": "Out of scope for P1a-1"
+    },
+    {
+      "item": "P1a-2 oasdiff compatibility gate & P1a-3 SDK generation",
+      "reason": "Deferred to subsequent phases per spec §13.9"
+    }
+  ]
+}
