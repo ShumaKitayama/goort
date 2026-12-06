@@ -137,7 +137,14 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 	goPath := filepath.Join(isoDir, "gopath")
 	homeDir := filepath.Join(isoDir, "home")
 	tmpDir := filepath.Join(isoDir, "tmp")
-	goCache := cmp.Or(os.Getenv("GOCACHE"), filepath.Join(isoDir, "gocache"))
+	goCache := os.Getenv("GOCACHE")
+	if goCache == "" {
+		if userCache, err := os.UserCacheDir(); err == nil && userCache != "" {
+			goCache = filepath.Join(userCache, "go-build")
+		} else {
+			goCache = filepath.Join(isoDir, "gocache")
+		}
+	}
 	goModCache := cmp.Or(os.Getenv("GOMODCACHE"), filepath.Join(build.Default.GOPATH, "pkg", "mod"))
 	for _, d := range []string{goPath, homeDir, tmpDir, goCache} {
 		_ = os.MkdirAll(d, 0o755)
