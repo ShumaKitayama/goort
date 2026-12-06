@@ -44,6 +44,21 @@ type BuildContext struct {
 
 // ResolveBuildContext resolves the deterministic BuildContext for dir, patterns, and buildFlags.
 func ResolveBuildContext(dir string, patterns []string, buildFlags []string) (BuildContext, error) {
+	return ResolveBuildContextWithEnv(dir, patterns, buildFlags, nil)
+}
+
+// ResolveBuildContextWithEnv uses the Go subprocess environment when explicitly supplied.
+func ResolveBuildContextWithEnv(dir string, patterns []string, buildFlags, env []string) (BuildContext, error) {
+	getenv := os.Getenv
+	if env != nil {
+		values := make(map[string]string, len(env))
+		for _, entry := range env {
+			if key, value, ok := strings.Cut(entry, "="); ok {
+				values[key] = value
+			}
+		}
+		getenv = func(key string) string { return values[key] }
+	}
 	absDir, err := filepath.Abs(dir)
 	if err != nil {
 		return BuildContext{}, err
@@ -56,15 +71,15 @@ func ResolveBuildContext(dir string, patterns []string, buildFlags []string) (Bu
 		patterns = []string{"./..."}
 	}
 
-	goos := os.Getenv("GOOS")
+	goos := getenv("GOOS")
 	if goos == "" {
 		goos = build.Default.GOOS
 	}
-	goarch := os.Getenv("GOARCH")
+	goarch := getenv("GOARCH")
 	if goarch == "" {
 		goarch = build.Default.GOARCH
 	}
-	cgo := os.Getenv("CGO_ENABLED")
+	cgo := getenv("CGO_ENABLED")
 	if cgo == "" {
 		if build.Default.CgoEnabled {
 			cgo = "1"
@@ -73,7 +88,7 @@ func ResolveBuildContext(dir string, patterns []string, buildFlags []string) (Bu
 		}
 	}
 
-	goWorkMode := os.Getenv("GOWORK")
+	goWorkMode := getenv("GOWORK")
 	var goWorkPath, goModPath, goSumPath string
 	var wsRoot string
 
@@ -115,8 +130,8 @@ func ResolveBuildContext(dir string, patterns []string, buildFlags []string) (Bu
 		wsRoot = absDir
 	}
 
-	goEnv := os.Getenv("GOENV")
-	goFlagsEnv := os.Getenv("GOFLAGS")
+	goEnv := getenv("GOENV")
+	goFlagsEnv := getenv("GOFLAGS")
 	hasVendor := false
 	for _, f := range buildFlags {
 		if f == "-mod=vendor" {
@@ -155,10 +170,10 @@ func ResolveBuildContext(dir string, patterns []string, buildFlags []string) (Bu
 		GoWorkSumHash:    goWorkSumHash,
 		GoWorkMode:       goWorkMode,
 		GoFlagsEnv:       goFlagsEnv,
-		GoExperiment:     os.Getenv("GOEXPERIMENT"),
+		GoExperiment:     getenv("GOEXPERIMENT"),
 		GoEnv:            goEnv,
 		GoEnvHash:        hashFileIfExists(goEnv),
-		GoPackagesDriver: os.Getenv("GOPACKAGESDRIVER"),
+		GoPackagesDriver: getenv("GOPACKAGESDRIVER"),
 		HasVendor:        hasVendor,
 		LocalReplaceHash: localRepHash,
 		UntrackedReplace: untrackedRep,

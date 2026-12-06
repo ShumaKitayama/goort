@@ -2,12 +2,12 @@ package cli_test
 
 import (
 	"bytes"
+	"encoding/base64"
 	jsonv2 "encoding/json/v2"
-	"fmt"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -134,8 +134,98 @@ func TestCLI_GateE2EAndForbiddenFlags(t *testing.T) {
 		t.Fatalf("expected Exit 1 when required parity is NOT_RUN, got err=%v out=%s", errRej, outRej)
 	}
 
-	// Keep unused imports clean if needed
-	_ = fmt.Sprintf
-	_ = strings.Contains
-	_ = time.Now
+	// The controller key must reach GateRequest over the real CLI path.
+	key := bytes.Repeat([]byte{0x11}, 32)
+	ev := gate.VerificationEvidence{
+		CheckID: "runtime_registry_parity", EvaluatedTree: env.Data.Gate.EvaluatedTree,
+		BaseCommit: pc.ApprovedBaseCommit, VerifierIdentity: env.Data.Gate.VerifierIdentity.IdentityDigest,
+		BuildContextDigest: env.Data.Gate.BuildContextDigest, Issuer: "test-controller",
+		Status: gate.CheckPass, IssuedAt: time.Now().Add(-time.Minute), ExpiresAt: time.Now().Add(time.Minute),
+	}
+	ev, err = gate.SignEvidence(ev, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	evidencePath := filepath.Join(tmp, "evidence.json")
+	evidence, err := jsonv2.Marshal([]gate.VerificationEvidence{ev})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(evidencePath, evidence, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name       string
+		key        string
+		wantExit   int
+		wantStatus gate.CheckStatus
+	}{
+		{"configured key", base64.StdEncoding.EncodeToString(key), 0, gate.CheckPass},
+		{"wrong key", base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x22}, 32)), 1, gate.CheckFail},
+		{"missing key", "", 1, gate.CheckFail},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cmd := exec.CommandContext(t.Context(), binPath, append(cmdRej.Args[1:], "--evidence="+evidencePath)...)
+			cmd.Env = append(os.Environ(), "GOORT_EVIDENCE_HMAC_KEY="+tc.key)
+			out, err := cmd.CombinedOutput()
+			var exitErr *exec.ExitError
+			if err != nil {
+				var ok bool
+				exitErr, ok = errors.AsType[*exec.ExitError](err)
+				if !ok {
+					t.Fatal(err)
+				}
+			}
+			gotExit := 0
+			if exitErr != nil {
+				gotExit = exitErr.ExitCode()
+			}
+			if err := jsonv2.Unmarshal(out, &env); err != nil {
+				t.Fatalf("decode gate JSON: %v (%s)", err, out)
+			}
+			if gotExit != tc.wantExit || env.Data.Gate.Stages.RuntimeRegistryParity != tc.wantStatus {
+				t.Fatalf("exit=%d parity=%s error=%s", gotExit, env.Data.Gate.Stages.RuntimeRegistryParity, env.Data.Gate.Error)
+			}
+		})
+	}
+
+}
+
+func TestCLI_GateRepositoryInputs(t *testing.T) {
+	binPath, toolsRoot := buildGoortForGateTest(t)
+	repo := filepath.Dir(toolsRoot)
+	policy := filepath.Join(repo, ".goort", "policy.json")
+	baseline := filepath.Join(repo, ".goort", "contracts")
+	contextPath := filepath.Join(t.TempDir(), "context.json")
+	data, err := jsonv2.Marshal(gate.ProtectedContext{
+		SchemaVersion: gate.ProtectedContextSchemaVersion, ExecutionContext: "local_simulation",
+		Repository: "example/goort", RepositoryNumericID: 1, PullRequestNumber: 1,
+		PullRequestAuthorID: 2, TargetBranch: "main", ApprovedBaseCommit: "base", CandidateHeadCommit: "head",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(contextPath, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.CommandContext(t.Context(), binPath, "gate",
+		"--base-contracts="+baseline, "--candidate-dir="+repo,
+		"--policy="+policy, "--context="+contextPath, "--format=json")
+	cmd.Env = append(os.Environ(), "GOORT_EVIDENCE_HMAC_KEY=", "GOORT_GATE_APP_ID=")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("gate with committed workflow inputs: %v\n%s", err, out)
+	}
+	var response struct {
+		Data struct {
+			Gate gate.VerificationReport `json:"gate"`
+		} `json:"data"`
+	}
+	if err := jsonv2.Unmarshal(out, &response); err != nil {
+		t.Fatal(err)
+	}
+	got := response.Data.Gate
+	if got.FinalDecision != gate.GatePass || got.Stages.SnapshotReconciliation != gate.CheckPass {
+		t.Fatalf("gate=%s snapshot=%s: %s", got.FinalDecision, got.Stages.SnapshotReconciliation, got.Error)
+	}
 }

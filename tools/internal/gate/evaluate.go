@@ -29,6 +29,7 @@ type GateRequest struct {
 	Provider              ReviewProvider
 	Evidence              []VerificationEvidence
 	EvidenceHMACKey       []byte
+	ExpectedGateAppID     int64
 	Now                   func() time.Time
 }
 
@@ -47,6 +48,7 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 		PullRequestIdentity:   FormatPullRequestIdentity(req.Context.PullRequestNumber),
 		BaseCommit:            req.Context.ApprovedBaseCommit,
 		CandidateHead:         req.Context.CandidateHeadCommit,
+		IntegrationCommit:     req.Context.IntegrationCommit,
 		VerifierIdentity:      verifier,
 		RatchetDecision:       policy.DecisionInvalid,
 		RatchetValidity:       "INVALID",
@@ -121,9 +123,6 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 
 	// 5. Build flags from ProtectedContext only (never Candidate-supplied)
 	buildFlags := buildFlagsFromSpec(req.Context.BuildContext)
-	if bc, err := agc.ResolveBuildContext(req.CandidateDir, []string{"./..."}, buildFlags); err == nil {
-		report.BuildContextDigest = bc.Digest()
-	}
 
 	// 6. Fresh Static Analysis (NoCache: true, full scope "./...", isolated env A09)
 	isoDir, isoErr := os.MkdirTemp("", "goort-gate-iso-*")
@@ -163,6 +162,14 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 		report.Error = fmt.Sprintf("build isolated env: %v", envErr)
 		return report, 1
 	}
+
+	bc, err := agc.ResolveBuildContextWithEnv(req.CandidateDir, []string{"./..."}, buildFlags, isolatedEnv)
+	if err != nil {
+		report.FinalDecision = GateError
+		report.Error = fmt.Sprintf("resolve isolated build context: %v", err)
+		return report, 2
+	}
+	report.BuildContextDigest = bc.Digest()
 
 	svc := agc.NewService()
 	chk := svc.Check(ctx, agc.CommonRequest{
@@ -371,7 +378,7 @@ func EvaluateGate(ctx context.Context, req GateRequest) (VerificationReport, int
 	report.Stages.ApprovalVerification = appEval.Status
 
 	// 11. Determine Trust Tier & Enforcement Level (never self-attested!)
-	enforcement, tier, missing := determineTrustAndEnforcement(req.Context, provMeta)
+	enforcement, tier, missing := determineTrustAndEnforcement(req.Context, provMeta, req.ExpectedGateAppID)
 	report.EnforcementLevel = enforcement
 	report.TrustTier = tier
 	report.MissingProtections = missing
@@ -461,7 +468,7 @@ func resolveEvidenceStatus(checkID string, evidence []VerificationEvidence, subj
 	return CheckNotRun
 }
 
-func determineTrustAndEnforcement(pc ProtectedContext, meta ProviderMetadata) (EnforcementLevel, TrustTier, []string) {
+func determineTrustAndEnforcement(pc ProtectedContext, meta ProviderMetadata, expectedGateAppID int64) (EnforcementLevel, TrustTier, []string) {
 	if pc.ExecutionContext == "local_simulation" || meta.Simulated {
 		return EnforcementLocalSimulation, TrustTierLocalUnverified, []string{
 			"running in local_simulation mode",
@@ -474,17 +481,20 @@ func determineTrustAndEnforcement(pc ProtectedContext, meta ProviderMetadata) (E
 			"GitHub API provider required for Tier 1 trust",
 		}
 	}
-	if meta.ProtectionProof == nil || !meta.ProtectionProof.Protected ||
-		(!meta.ProtectionProof.RequireApprovingReviews && len(meta.ProtectionProof.RequiredStatusChecks) == 0) {
+	if pc.RequestedEnforcementLevel == EnforcementCIUnverifiedProtection {
 		return EnforcementCIUnverifiedProtection, TrustTierLocalUnverified, []string{
-			"GitHub Rulesets/Branch Protection not verified by API proof (self-attestation rejected)",
+			"controller requested unverified CI enforcement",
 		}
 	}
-	lvl := pc.RequestedEnforcementLevel
-	if lvl == "" || lvl == EnforcementLocalSimulation || lvl == EnforcementCIUnverifiedProtection {
-		lvl = EnforcementCIProtectedBasic
+	proof := meta.ProtectionProof
+	if !meta.PRVerified || proof == nil || proof.Branch != pc.TargetBranch ||
+		!proof.Protected || !proof.RequireApprovingReviews || expectedGateAppID <= 0 ||
+		!slices.Contains(proof.GateAppIDs, expectedGateAppID) {
+		return EnforcementCIUnverifiedProtection, TrustTierLocalUnverified, []string{
+			"GitHub API proof must verify the PR, branch, required reviews, and GOort check publisher",
+		}
 	}
-	return lvl, TrustTierProtectedCI, nil
+	return EnforcementCIProtectedBasic, TrustTierProtectedCI, nil
 }
 
 func buildAssuranceScope(tier TrustTier, lvl EnforcementLevel) []string {

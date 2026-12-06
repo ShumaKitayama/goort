@@ -32,6 +32,7 @@ type ProtectionProof struct {
 	Source                  string    `json:"source"` // "github_rulesets_api" | "github_branch_protection_api" | "github_api_unprotected"
 	Branch                  string    `json:"branch"`
 	Protected               bool      `json:"protected"`
+	GateAppIDs              []int64   `json:"gateAppIds,omitempty"`
 	RequiredStatusChecks    []string  `json:"requiredStatusChecks,omitempty"`
 	RequireApprovingReviews bool      `json:"requireApprovingReviews"`
 	VerifiedAt              time.Time `json:"verifiedAt,omitzero"`
@@ -49,6 +50,7 @@ type ProtectedContext struct {
 	PullRequestAuthorLogin    string           `json:"pullRequestAuthorLogin,omitzero"`
 	TargetBranch              string           `json:"targetBranch"`
 	ApprovedBaseCommit        string           `json:"approvedBaseCommit"`
+	IntegrationCommit         string           `json:"integrationCommit,omitzero"`
 	CandidateHeadCommit       string           `json:"candidateHeadCommit"`
 	EvaluatedTreeDigest       string           `json:"evaluatedTreeDigest,omitzero"`
 	BuildContext              BuildContextSpec `json:"buildContext,omitzero"`

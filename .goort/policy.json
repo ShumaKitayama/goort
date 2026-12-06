@@ -1,0 +1,7 @@
+{
+  "policySchemaVersion": "goort.policy/v1",
+  "ruleSetVersion": "goort.ratchet.rules/v1",
+  "evalSemanticsVersion": "goort.ratchet.eval/v2",
+  "profile": "conservative-default",
+  "compatibilityAssumptions": {}
+}

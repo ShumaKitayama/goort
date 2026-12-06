@@ -92,6 +92,9 @@ func (g *GitHubReviewProvider) FetchReviews(ctx context.Context, pc ProtectedCon
 	meta.ObservedRepoID = pr.Base.Repo.ID
 	meta.ObservedRepoName = pr.Base.Repo.FullName
 
+	if pr.Number != pc.PullRequestNumber || pr.Base.Ref != pc.TargetBranch || !strings.EqualFold(pr.Base.Repo.FullName, pc.Repository) {
+		return nil, meta, errors.New("GitHub PR number, target branch, or repository name differs from context")
+	}
 	if pr.Base.Repo.ID != pc.RepositoryNumericID {
 		return nil, meta, fmt.Errorf("GitHub repo numeric ID mismatch: got %d expected %d", pr.Base.Repo.ID, pc.RepositoryNumericID)
 	}
@@ -224,12 +227,15 @@ var (
 	errGitHubNotFound                    = errors.New("GitHub API resource not found (HTTP 404)")
 )
 
+const requiredGateCheck = "goort-contract-gate"
+
 type ghBranchRule struct {
 	Type       string `json:"type"`
 	Parameters struct {
 		RequiredApprovingReviewCount int `json:"required_approving_review_count"`
 		RequiredStatusChecks         []struct {
-			Context string `json:"context"`
+			Context       string `json:"context"`
+			IntegrationID int64  `json:"integration_id"`
 		} `json:"required_status_checks"`
 	} `json:"parameters"`
 }
@@ -242,6 +248,7 @@ type ghBranchProtection struct {
 		Contexts []string `json:"contexts"`
 		Checks   []struct {
 			Context string `json:"context"`
+			AppID   int64  `json:"app_id"`
 		} `json:"checks"`
 	} `json:"required_status_checks"`
 }
@@ -283,6 +290,9 @@ func (g *GitHubReviewProvider) FetchProtectionProof(ctx context.Context, pc Prot
 					if sc.Context != "" {
 						proof.RequiredStatusChecks = append(proof.RequiredStatusChecks, sc.Context)
 					}
+					if sc.Context == requiredGateCheck && sc.IntegrationID > 0 {
+						proof.GateAppIDs = append(proof.GateAppIDs, sc.IntegrationID)
+					}
 				}
 			}
 		}
@@ -311,6 +321,9 @@ func (g *GitHubReviewProvider) FetchProtectionProof(ctx context.Context, pc Prot
 		for _, c := range bp.RequiredStatusChecks.Checks {
 			if c.Context != "" {
 				proof.RequiredStatusChecks = append(proof.RequiredStatusChecks, c.Context)
+			}
+			if c.Context == requiredGateCheck && c.AppID > 0 {
+				proof.GateAppIDs = append(proof.GateAppIDs, c.AppID)
 			}
 		}
 	}

@@ -23,15 +23,16 @@ jobs:
       - name: Checkout trusted base
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           path: trusted-base
           persist-credentials: false
 
       - name: Checkout candidate PR head
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           path: candidate
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Setup Go from trusted base
@@ -57,8 +58,8 @@ jobs:
           CTX_FILE: ${{ runner.temp }}/protected-context.json
           GOORT_EVENT_NAME: ${{ github.event_name }}
           GOORT_IS_FORK: ${{ github.event.pull_request.head.repo.fork || false }}
-          GOORT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
-          GOORT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+          GOORT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          GOORT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           GOORT_PR_NUMBER: ${{ github.event.pull_request.number || 0 }}
           GOORT_PR_AUTHOR_ID: ${{ github.event.pull_request.user.id || 0 }}
           GOORT_REPO_ID: ${{ github.repository_id }}
@@ -67,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -c '
-          import json, os, sys, urllib.request
+          import json, os, subprocess, sys, urllib.request
 
           event_name = os.environ.get("GOORT_EVENT_NAME", "")
           is_fork = os.environ.get("GOORT_IS_FORK", "false").lower() == "true"
@@ -79,6 +80,8 @@ jobs:
           pr_number = int(os.environ.get("GOORT_PR_NUMBER", "0"))
           pr_author_id = int(os.environ.get("GOORT_PR_AUTHOR_ID", "0"))
           head_sha = os.environ["GOORT_HEAD_SHA"]
+          base_sha = os.environ["GOORT_BASE_SHA"]
+          integration_sha = ""
           target_branch = os.environ["GOORT_TARGET_BRANCH"].removeprefix("refs/heads/")
 
           if event_name == "merge_group" and pr_number <= 0:
@@ -98,12 +101,22 @@ jobs:
             except Exception as exc:
               print(f"BLOCKED: failed to resolve PR for merge_group commit {head_sha}: {exc}", file=sys.stderr)
               sys.exit(1)
-            if not pulls:
-              print(f"BLOCKED: no associated PR found for merge_group commit {head_sha}", file=sys.stderr)
-              sys.exit(1)
-            pr_number = int(pulls[0]["number"])
-            if pr_author_id <= 0:
-              pr_author_id = int(pulls[0]["user"]["id"])
+            parents = subprocess.check_output(
+              ["git", "-C", "candidate", "show", "-s", "--format=%H %P", "HEAD"], text=True
+            ).split()
+            if len(parents) != 3 or parents[0] != head_sha or parents[1] != base_sha:
+              sys.exit("BLOCKED: merge group is not a verified single-PR integration against the approved base")
+            matching = [
+              pr for pr in pulls
+              if pr["head"]["sha"] == parents[2] and pr["base"]["ref"] == target_branch
+              and pr["base"]["sha"] == base_sha and not pr["head"]["repo"]["fork"]
+            ]
+            if len(matching) != 1:
+              sys.exit("BLOCKED: merge group has no unique same-repository PR for its second parent")
+            pr = matching[0]
+            pr_number = int(pr["number"])
+            pr_author_id = int(pr["user"]["id"])
+            integration_sha, head_sha = head_sha, pr["head"]["sha"]
 
           if pr_number <= 0 or pr_author_id <= 0:
             print(f"BLOCKED: invalid pullRequestNumber={pr_number} or pullRequestAuthorId={pr_author_id}", file=sys.stderr)
@@ -117,7 +130,8 @@ jobs:
             "pullRequestNumber": pr_number,
             "pullRequestAuthorId": pr_author_id,
             "targetBranch": target_branch,
-            "approvedBaseCommit": os.environ["GOORT_BASE_SHA"],
+            "approvedBaseCommit": base_sha,
+            "integrationCommit": integration_sha,
             "candidateHeadCommit": head_sha,
             "requestedEnforcementLevel": "CI_UNVERIFIED_PROTECTION",
             "githubProtectionVerified": False,
@@ -126,13 +140,32 @@ jobs:
             json.dump(ctx, f)
           '
 
+      - name: Prepare filesystem and network isolation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          install -d "${RUNNER_TEMP}/candidate-bin" "${RUNNER_TEMP}/candidate-go-cache" "${RUNNER_TEMP}/candidate-mod-cache"
+          install -m 0755 trusted-base/scripts/candidate-go-sandbox.sh "${RUNNER_TEMP}/candidate-bin/go"
+          go env GOROOT > "${RUNNER_TEMP}/candidate-bin/goroot"
+          realpath candidate > "${RUNNER_TEMP}/candidate-bin/workspace"
+
+      - name: Verify the sandbox on the Linux runner
+        working-directory: trusted-base/tools
+        env:
+          GOWORK: "off"
+        run: |
+          test -x /usr/bin/bwrap
+          go test -count=1 -run '^TestCandidateGoSandbox$' ./internal/gate
+
       - name: Run GOort Gate against candidate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CTX_FILE: ${{ runner.temp }}/protected-context.json
+          GOCACHE: ${{ runner.temp }}/candidate-go-cache
+          GOMODCACHE: ${{ runner.temp }}/candidate-mod-cache
         run: |
           set -euo pipefail
-          "${RUNNER_TEMP}/trusted-bin/goort" gate \
+          PATH="${RUNNER_TEMP}/candidate-bin:${PATH}" "${RUNNER_TEMP}/trusted-bin/goort" gate \
             --base-contracts=trusted-base/.goort/contracts \
             --policy=trusted-base/.goort/policy.json \
             --candidate-dir=candidate \

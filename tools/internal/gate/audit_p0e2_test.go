@@ -128,7 +128,7 @@ func main() {}
 	return ws, baseDir
 }
 
-func newGitHubMockMux(protected bool) *http.ServeMux {
+func newGitHubMockMux(protected bool, checkName string, appID int64) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/repos/org/repo/pulls/42", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.MarshalWrite(w, map[string]any{
@@ -163,7 +163,7 @@ func newGitHubMockMux(protected bool) *http.ServeMux {
 			{
 				"type": "required_status_checks",
 				"parameters": map[string]any{
-					"required_status_checks": []map[string]any{{"context": "goort-gate"}},
+					"required_status_checks": []map[string]any{{"context": checkName, "integration_id": appID}},
 				},
 			},
 		})
@@ -184,13 +184,14 @@ func TestAuditA06_RejectsSelfAttestedTier1AndVerifiesAPIProof(t *testing.T) {
 	provUnprot := &GitHubReviewProvider{
 		BaseURL:    "http://gh.local",
 		Token:      "tok",
-		HTTPClient: auditInMemClient(newGitHubMockMux(false)),
+		HTTPClient: auditInMemClient(newGitHubMockMux(false, requiredGateCheck, 401)),
 	}
 	rep, code := EvaluateGate(t.Context(), GateRequest{
-		Context:          pc,
-		BaseContractsDir: baseDir,
-		CandidateDir:     ws,
-		Provider:         provUnprot,
+		Context:           pc,
+		BaseContractsDir:  baseDir,
+		CandidateDir:      ws,
+		Provider:          provUnprot,
+		ExpectedGateAppID: 401,
 	})
 	if code == 0 || rep.TrustTier != TrustTierLocalUnverified {
 		t.Fatalf("A06: unprotected branch must stay Tier 0 and fail requested CI_PROTECTED_BASIC: code=%d tier=%d err=%s", code, rep.TrustTier, rep.Error)
@@ -200,18 +201,42 @@ func TestAuditA06_RejectsSelfAttestedTier1AndVerifiesAPIProof(t *testing.T) {
 	provProt := &GitHubReviewProvider{
 		BaseURL:    "http://gh.local",
 		Token:      "tok",
-		HTTPClient: auditInMemClient(newGitHubMockMux(true)),
+		HTTPClient: auditInMemClient(newGitHubMockMux(true, requiredGateCheck, 401)),
 	}
 	repProt, codeProt := EvaluateGate(t.Context(), GateRequest{
-		Context:          pc,
-		BaseContractsDir: baseDir,
-		CandidateDir:     ws,
-		Provider:         provProt,
+		Context:           pc,
+		BaseContractsDir:  baseDir,
+		CandidateDir:      ws,
+		Provider:          provProt,
+		ExpectedGateAppID: 401,
 	})
 	if codeProt != 0 || repProt.TrustTier != TrustTierProtectedCI || repProt.FinalDecision != GatePass {
 		t.Fatalf("A06: verified ruleset protection should grant Tier 1 and PASS: code=%d tier=%d decision=%s err=%s",
 			codeProt, repProt.TrustTier, repProt.FinalDecision, repProt.Error)
 	}
+	for _, tc := range []struct {
+		name, checkName string
+		appID           int64
+	}{
+		{"unrelated check", "another-check", 401},
+		{"unpinned publisher", requiredGateCheck, 0},
+		{"wrong publisher", requiredGateCheck, 402},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			provider := &GitHubReviewProvider{
+				BaseURL:    "http://gh.local",
+				HTTPClient: auditInMemClient(newGitHubMockMux(true, tc.checkName, tc.appID)),
+			}
+			report, exit := EvaluateGate(t.Context(), GateRequest{
+				Context: pc, BaseContractsDir: baseDir, CandidateDir: ws,
+				Provider: provider, ExpectedGateAppID: 401,
+			})
+			if exit == 0 || report.TrustTier != TrustTierLocalUnverified {
+				t.Fatalf("unexpected approval from insufficient protection: %d, %v", exit, report.TrustTier)
+			}
+		})
+	}
+
 }
 
 func TestAuditA07_SignedEvidenceVerification(t *testing.T) {
@@ -221,7 +246,14 @@ func TestAuditA07_SignedEvidenceVerification(t *testing.T) {
 		t.Fatal(err)
 	}
 	verifier := ResolveVerifierIdentity("", "")
-	bc, err := agc.ResolveBuildContext(ws, []string{"./..."}, nil)
+	testDir := t.TempDir()
+	isolatedEnv, err := BuildIsolatedEnv(IsolationConfig{
+		GoCache: testDir, GoModCache: testDir, GoPath: testDir, Home: testDir, TmpDir: testDir,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bc, err := agc.ResolveBuildContextWithEnv(ws, []string{"./..."}, nil, isolatedEnv)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -234,7 +266,7 @@ func TestAuditA07_SignedEvidenceVerification(t *testing.T) {
 	provProt := &GitHubReviewProvider{
 		BaseURL:    "http://gh.local",
 		Token:      "tok",
-		HTTPClient: auditInMemClient(newGitHubMockMux(true)),
+		HTTPClient: auditInMemClient(newGitHubMockMux(true, requiredGateCheck, 401)),
 	}
 
 	baseEv := VerificationEvidence{
@@ -253,14 +285,15 @@ func TestAuditA07_SignedEvidenceVerification(t *testing.T) {
 
 	// 1. Unsigned evidence in Tier 1 -> FAIL
 	repUnsigned, codeUnsigned := EvaluateGate(t.Context(), GateRequest{
-		Context:          pc,
-		Verifier:         verifier,
-		BaseContractsDir: baseDir,
-		CandidateDir:     ws,
-		Provider:         provProt,
-		Evidence:         []VerificationEvidence{baseEv},
-		EvidenceHMACKey:  hmacKey,
-		Now:              func() time.Time { return now },
+		Context:           pc,
+		Verifier:          verifier,
+		BaseContractsDir:  baseDir,
+		CandidateDir:      ws,
+		Provider:          provProt,
+		ExpectedGateAppID: 401,
+		Evidence:          []VerificationEvidence{baseEv},
+		EvidenceHMACKey:   hmacKey,
+		Now:               func() time.Time { return now },
 	})
 	if codeUnsigned == 0 || repUnsigned.Stages.IndependentTests != CheckFail {
 		t.Fatalf("A07: unsigned evidence must fail in Tier 1: code=%d stage=%s", codeUnsigned, repUnsigned.Stages.IndependentTests)
@@ -274,14 +307,15 @@ func TestAuditA07_SignedEvidenceVerification(t *testing.T) {
 		t.Fatal(err)
 	}
 	repBadExit, codeBadExit := EvaluateGate(t.Context(), GateRequest{
-		Context:          pc,
-		Verifier:         verifier,
-		BaseContractsDir: baseDir,
-		CandidateDir:     ws,
-		Provider:         provProt,
-		Evidence:         []VerificationEvidence{signedBadExit},
-		EvidenceHMACKey:  hmacKey,
-		Now:              func() time.Time { return now },
+		Context:           pc,
+		Verifier:          verifier,
+		BaseContractsDir:  baseDir,
+		CandidateDir:      ws,
+		Provider:          provProt,
+		ExpectedGateAppID: 401,
+		Evidence:          []VerificationEvidence{signedBadExit},
+		EvidenceHMACKey:   hmacKey,
+		Now:               func() time.Time { return now },
 	})
 	if codeBadExit == 0 || repBadExit.Stages.IndependentTests != CheckFail {
 		t.Fatalf("A07: non-zero exitCode must fail even if Status=PASS: code=%d stage=%s", codeBadExit, repBadExit.Stages.IndependentTests)
@@ -295,14 +329,15 @@ func TestAuditA07_SignedEvidenceVerification(t *testing.T) {
 		t.Fatal(err)
 	}
 	repExpired, codeExpired := EvaluateGate(t.Context(), GateRequest{
-		Context:          pc,
-		Verifier:         verifier,
-		BaseContractsDir: baseDir,
-		CandidateDir:     ws,
-		Provider:         provProt,
-		Evidence:         []VerificationEvidence{signedExpired},
-		EvidenceHMACKey:  hmacKey,
-		Now:              func() time.Time { return now },
+		Context:           pc,
+		Verifier:          verifier,
+		BaseContractsDir:  baseDir,
+		CandidateDir:      ws,
+		Provider:          provProt,
+		ExpectedGateAppID: 401,
+		Evidence:          []VerificationEvidence{signedExpired},
+		EvidenceHMACKey:   hmacKey,
+		Now:               func() time.Time { return now },
 	})
 	if codeExpired == 0 || repExpired.Stages.IndependentTests != CheckFail {
 		t.Fatalf("A07: expired evidence must fail: code=%d stage=%s", codeExpired, repExpired.Stages.IndependentTests)
@@ -314,14 +349,15 @@ func TestAuditA07_SignedEvidenceVerification(t *testing.T) {
 		t.Fatal(err)
 	}
 	repOK, codeOK := EvaluateGate(t.Context(), GateRequest{
-		Context:          pc,
-		Verifier:         verifier,
-		BaseContractsDir: baseDir,
-		CandidateDir:     ws,
-		Provider:         provProt,
-		Evidence:         []VerificationEvidence{signedOK},
-		EvidenceHMACKey:  hmacKey,
-		Now:              func() time.Time { return now },
+		Context:           pc,
+		Verifier:          verifier,
+		BaseContractsDir:  baseDir,
+		CandidateDir:      ws,
+		Provider:          provProt,
+		ExpectedGateAppID: 401,
+		Evidence:          []VerificationEvidence{signedOK},
+		EvidenceHMACKey:   hmacKey,
+		Now:               func() time.Time { return now },
 	})
 	if codeOK != 0 || repOK.Stages.IndependentTests != CheckPass || repOK.FinalDecision != GatePass {
 		t.Fatalf("A07: valid signed evidence should PASS: code=%d stage=%s decision=%s err=%s",

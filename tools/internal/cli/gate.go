@@ -2,11 +2,13 @@ package cli
 
 import (
 	"context"
+	"encoding/base64"
 	jsonv2 "encoding/json/v2"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -105,6 +107,24 @@ func runGate(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 	}
 
+	// Trusted controller configuration is independent of the candidate and the JSON context.
+	var hmacKey []byte
+	if encoded := os.Getenv("GOORT_EVIDENCE_HMAC_KEY"); encoded != "" {
+		hmacKey, err = base64.StdEncoding.DecodeString(encoded)
+		if err != nil || len(hmacKey) < 32 {
+			fmt.Fprintln(stderr, "goort gate: GOORT_EVIDENCE_HMAC_KEY must be base64 for at least 32 bytes")
+			return 2
+		}
+	}
+	var expectedGateAppID int64
+	if configured := os.Getenv("GOORT_GATE_APP_ID"); configured != "" {
+		expectedGateAppID, err = strconv.ParseInt(configured, 10, 64)
+		if err != nil || expectedGateAppID <= 0 {
+			fmt.Fprintln(stderr, "goort gate: GOORT_GATE_APP_ID must be a positive GitHub App ID")
+			return 2
+		}
+	}
+
 	var prov gate.ReviewProvider
 	if strings.TrimSpace(reviewsPath) != "" || pc.ExecutionContext == "local_simulation" {
 		prov = gate.LocalSimulationProvider{ReviewsPath: reviewsPath}
@@ -131,6 +151,8 @@ func runGate(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		CandidateSnapshotsDir: candidateSnapshots,
 		Provider:              prov,
 		Evidence:              evidence,
+		EvidenceHMACKey:       hmacKey,
+		ExpectedGateAppID:     expectedGateAppID,
 	})
 
 	if format == "json" {

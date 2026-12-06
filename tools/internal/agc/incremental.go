@@ -65,7 +65,7 @@ func AnalyzeIncrementalContext(ctx context.Context, dir string, patterns []strin
 
 	// Phase 1: BuildContext Resolve
 	t0 := time.Now()
-	bc, err := ResolveBuildContext(dir, patterns, buildFlags)
+	bc, err := ResolveBuildContextWithEnv(dir, patterns, buildFlags, opts.Env)
 	report.Phases.BuildContextResolveMs = msSince(t0)
 	if err != nil {
 		report.Phases.TotalMs = msSince(totalStart)
@@ -73,10 +73,13 @@ func AnalyzeIncrementalContext(ctx context.Context, dir string, patterns []strin
 	}
 
 	cacheable, uncacheableReason := bc.Cacheable()
-	if opts.NoCache || !cacheable {
+	if opts.NoCache || opts.Env != nil || !cacheable {
 		if opts.NoCache {
 			report.CacheMode = "nocache"
 			report.InvalidationReasons["_mode"] = "nocache requested"
+		} else if opts.Env != nil {
+			report.CacheMode = "fallback-fresh"
+			report.InvalidationReasons["_buildContext"] = "explicit subprocess environment"
 		} else {
 			report.CacheMode = "fallback-fresh"
 			report.InvalidationReasons["_buildContext"] = uncacheableReason

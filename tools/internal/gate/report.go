@@ -69,6 +69,7 @@ type VerificationReport struct {
 	PullRequestIdentity     string                       `json:"pullRequestIdentity"`
 	BaseCommit              string                       `json:"baseCommit"`
 	CandidateHead           string                       `json:"candidateHead"`
+	IntegrationCommit       string                       `json:"integrationCommit,omitempty"`
 	EvaluatedTree           string                       `json:"evaluatedTree"`
 	VerifierIdentity        VerifierIdentity             `json:"verifierIdentity"`
 	BaselineDigest          string                       `json:"baselineDigest"`

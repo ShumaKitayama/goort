@@ -9,7 +9,7 @@ When analyzing or executing Candidate Go code, `BuildIsolatedEnv` constructs a c
 - `CGO_ENABLED=0`
 - `GOWORK=off`
 - `GOPROXY=off`
-- Isolated `GOCACHE`, `GOMODCACHE`, `GOPATH`, `HOME`, `TMPDIR`
+- Separate `GOPATH`, `HOME`, and `TMPDIR`, with cache directories supplied by the controller
 
 ## 2. Rejected Candidate Build Directives
 - `-toolexec`, `-overlay`, `-modfile`, `-mod=vendor` in `buildContext.buildFlags` are rejected.
@@ -22,4 +22,5 @@ When analyzing or executing Candidate Go code, `BuildIsolatedEnv` constructs a c
 
 ## 4. Local Simulation vs OS/Container Isolation
 - `GOPROXY=off` disables Go module proxy fetching, **not** OS-level network syscalls.
-- Full OS/container isolation (read-only mounts, unprivileged UID, network namespace isolation, CPU/memory/process/time limits) is provided by the hardened CI runner/container, not by the Go binary alone. Local runs are always reported as `LOCAL_SIMULATION` (`TrustTier: 0`).
+- The reference Linux workflow routes candidate Go subprocesses through Bubblewrap. It binds the checkout and module cache read-only, creates a private network namespace, and exposes only its configured temporary directories and build cache as writable. The wrapper exits on a sandbox setup failure.
+- Apply resource limits and protect the controller itself in the runner. Local simulations still report `LOCAL_SIMULATION` (`TrustTier: 0`).

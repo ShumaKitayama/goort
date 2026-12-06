@@ -86,6 +86,10 @@ func loadFromRoot(root *os.Root, expectedVersion string) (SnapshotSet, error) {
 		if st.Mode()&os.ModeSymlink != 0 {
 			return SnapshotSet{}, fmt.Errorf("symlink not allowed in snapshot directory: %s", name)
 		}
+		// Git needs a marker to retain an explicitly empty baseline directory.
+		if name == ".gitkeep" && st.Mode().IsRegular() && st.Size() == 0 {
+			continue
+		}
 		if !st.IsDir() {
 			return SnapshotSet{}, fmt.Errorf("unrecognized file in snapshot root: %s", name)
 		}

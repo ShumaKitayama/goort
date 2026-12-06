@@ -87,11 +87,39 @@ func TestAuditA10_A11_WorkflowContextScriptExecution(t *testing.T) {
 		t.Fatalf("A11: fork PR must fail closed, got exit 0:\n%s", string(out))
 	}
 
-	// 3. merge_group resolves PR from GitHub API and fails closed if unresolved.
+	// 3. Verify both commit identities against a real, single-PR merge commit.
+	workspace := t.TempDir()
+	candidate := filepath.Join(workspace, "candidate")
+	runGit := func(dir string, args ...string) string {
+		t.Helper()
+		git := exec.CommandContext(t.Context(), "git", args...)
+		git.Dir = dir
+		git.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + workspace, "GIT_CONFIG_NOSYSTEM=1",
+			"GIT_AUTHOR_NAME=Fixture", "GIT_AUTHOR_EMAIL=fixture@example.test",
+			"GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.test"}
+		out, err := git.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	runGit(workspace, "init", "-b", "main", candidate)
+	runGit(candidate, "commit", "--allow-empty", "-m", "base")
+	base := runGit(candidate, "rev-parse", "HEAD")
+	runGit(candidate, "switch", "-c", "feature")
+	runGit(candidate, "commit", "--allow-empty", "-m", "feature")
+	head := runGit(candidate, "rev-parse", "HEAD")
+	runGit(candidate, "switch", "main")
+	runGit(candidate, "merge", "--no-ff", "-m", "integration", "feature")
+	integration := runGit(candidate, "rev-parse", "HEAD")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/repos/org/repo/commits/mghead/pulls" {
+		if r.URL.Path == "/repos/org/repo/commits/"+integration+"/pulls" {
 			_ = json.MarshalWrite(w, []map[string]any{
-				{"number": 77, "user": map[string]any{"id": 202}},
+				{
+					"number": 77, "user": map[string]any{"id": 202},
+					"head": map[string]any{"sha": head, "repo": map[string]any{"fork": false}},
+					"base": map[string]any{"sha": base, "ref": "main"},
+				},
 			})
 			return
 		}
@@ -101,6 +129,7 @@ func TestAuditA10_A11_WorkflowContextScriptExecution(t *testing.T) {
 
 	mgCtx := filepath.Join(t.TempDir(), "mg-ctx.json")
 	mgCmd := exec.CommandContext(t.Context(), "python3", "-c", pyScript)
+	mgCmd.Dir = workspace
 	mgCmd.Env = []string{
 		"PATH=" + os.Getenv("PATH"),
 		"CTX_FILE=" + mgCtx,
@@ -108,8 +137,8 @@ func TestAuditA10_A11_WorkflowContextScriptExecution(t *testing.T) {
 		"GITHUB_TOKEN=test-tok",
 		"GOORT_EVENT_NAME=merge_group",
 		"GOORT_IS_FORK=false",
-		"GOORT_BASE_SHA=base111",
-		"GOORT_HEAD_SHA=mghead",
+		"GOORT_BASE_SHA=" + base,
+		"GOORT_HEAD_SHA=" + integration,
 		"GOORT_PR_NUMBER=0",
 		"GOORT_PR_AUTHOR_ID=0",
 		"GOORT_REPO_ID=1001",
@@ -123,7 +152,8 @@ func TestAuditA10_A11_WorkflowContextScriptExecution(t *testing.T) {
 	if err != nil {
 		t.Fatalf("A11: LoadProtectedContextFile(merge_group) failed: %v", err)
 	}
-	if pcMG.PullRequestNumber != 77 || pcMG.PullRequestAuthorID != 202 {
+	if pcMG.PullRequestNumber != 77 || pcMG.PullRequestAuthorID != 202 || pcMG.CandidateHeadCommit != head ||
+		pcMG.ApprovedBaseCommit != base || pcMG.IntegrationCommit != integration {
 		t.Fatalf("A11: expected PR #77 author 202, got %+v", pcMG)
 	}
 }
