@@ -6,7 +6,7 @@ Build with AI. Ship with evidence.
 
 [日本語](README.ja.md)
 
-GOort is an early-stage Go framework for building web applications whose route contracts and changes can be checked by people and automation. The current implementation is **v0.1-P0b (Security & Reliability)**, an HTTP runtime milestone. The fullstack toolchain is planned.
+GOort is an early-stage Go framework for building web applications whose route contracts and changes can be checked by people and automation. The current implementation covers **v0.1-P0 (P0a–P0e)**: HTTP runtime, Application Graph Compiler (AGC), Contract Snapshots & Semantic Diff, Policy Ratchet, and Outer Harness Gate. Code generation (OpenAPI / TypeScript SDK, P1a+) and database integrations are planned work.
 
 - **AI-Native.** Typed declarations give developers and agents a common source of truth. The design calls for structured feedback and independent verification of changes.
 - **SRE-by-Design.** Runtime profiles apply request deadlines, size limits, and concurrency bounds. Verification commands and recorded results are part of the project.
@@ -65,21 +65,28 @@ func main() {
 
 Run `GOWORK=off go run .`. In another terminal, `curl -fsS http://127.0.0.1:8080/health` returns `{"status":"ok"}`.
 
-## Available in P0b
+## Available in v0.1-P0 (P0a–P0e)
 
 - **Typed routes.** `Public*`, `Auth*`, and `Tenant*` builders cover GET, POST, PUT, PATCH, and DELETE. `goort.New` validates the declarations and builds binding plans. Protected routes use application-provided authentication and authorization hooks.
-- **HTTP contracts.** Go input structs separate `Path`, `Query`, `Headers`, and `Body`. JSON bodies receive strict validation. Declared route errors use RFC 9457 Problem Details. The tools module contains schema parity tests that compare static extraction with the runtime schema.
+- **HTTP contracts.** Go input structs separate `Path`, `Query`, `Headers`, and `Body`. JSON bodies receive strict validation. Declared route errors use RFC 9457 Problem Details. The `tools` module contains schema parity tests that compare static extraction with the runtime schema.
 - **Runtime boundaries.** Request-scoped authorization contexts, cross-origin request checks using `http.CrossOriginProtection`, and `Sensitive[string]` for reducing accidental exposure at supported output boundaries. See the [security policy](SECURITY.md) for scope and reporting.
 - **Reliability controls.** App-wide and profile-level concurrency limits, deadlines, and request and response size limits. Cancellation is cooperative.
 - **Optional telemetry.** `goort.Observer` is the core observation interface. [`adapters/otel`](adapters/otel) is a separate module that connects it to OpenTelemetry tracing and metrics.
+- **Static analysis & Contract Ratchet (`tools/`).** Fresh and incremental AGC (`goort check`, `goort graph`, `goort impact`), operation-scoped Contract Snapshots & Semantic Diff (`goort snapshot`, `goort diff`), Policy Evaluation (`goort policy`), and Outer Harness Gate (`goort gate`) with isolated candidate analysis and signed verification evidence.
 
 ## Architecture and roadmap
 
-The [RFC](docs/rfc/goort-RFC-v1.1.md) describes how GOort aims to use Go declarations as the source for an application graph, contract checks, and generated artifacts. The [architecture and roadmap](docs/architecture.md) maps those plans to the current runtime. The Application Graph Compiler, Contract Ratchet, OpenAPI and TypeScript generation, and database integrations are planned work.
+The [RFC](docs/rfc/goort-RFC-v1.1.md) describes how GOort aims to use Go declarations as the source for an application graph, contract checks, and generated artifacts. The [architecture and roadmap](docs/architecture.md) maps those plans to the current implementation. OpenAPI / TypeScript SDK generation (P1a+) and database integrations are planned work.
 
 ## Verify and contribute
 
-From the repository root, run `./scripts/verify_p0b.sh`. It checks the root, tools, and OpenTelemetry modules independently and runs the existing fuzz targets and benchmarks. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and [ADR-022](docs/adr/ADR-022-p0b-security-and-reliability.md) for recorded results and their test conditions.
+From the repository root, run `./scripts/verify_p0e2.sh`. It checks `gofmt`, zero external dependencies in root `go.mod`, builds/vets/tests the root, `adapters/otel`, and `tools` modules independently, runs race detection and fuzz targets, and records isolated performance benchmarks. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and [ADR-031](docs/adr/ADR-031-p0e-closure-and-trust-boundary-hardening.md) for the latest verification record.
+
+## OSS Distribution Status (Owner Decision Pending)
+
+- **License (`Owner判断待ち`):** No `LICENSE` file is committed yet; OSS license selection awaits the repository owner's decision.
+- **Module Path (`Owner判断待ち`):** [`go.mod`](go.mod) declares `github.com/goort-dev/goort` while the repository is hosted at `github.com/ShumaKitayama/goort`. Until the canonical public module path is finalized, use the local `replace` directive shown above.
+- **Live CI Trust Tier (`Owner判断待ち`):** GitHub Rulesets on `main` are not yet active on the live repository (`Trust Tier 1: NOT VERIFIED`); see [`docs/trust/github-ruleset-proposal.json`](docs/trust/github-ruleset-proposal.json) and [`docs/trust/github-setup.md`](docs/trust/github-setup.md).
 
 ## Developer CLI (`v0.1-P0c-3`)
 
