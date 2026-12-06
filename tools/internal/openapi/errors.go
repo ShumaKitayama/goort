@@ -26,11 +26,12 @@ func problemDetailsComponentSchema() *Schema {
 }
 
 type problemVariant struct {
-	Status int
-	Code   string
-	Type   string
-	Title  string
-	Kind   string // "declared" | "framework"
+	Status   int
+	Code     string
+	Type     string
+	AltTypes []string
+	Title    string
+	Kind     string // "declared" | "framework"
 }
 
 func buildErrorResponses(op agc.ContractOperation, hasBody bool, hasParams bool) (map[string]Response, error) {
@@ -65,16 +66,30 @@ func buildErrorResponses(op agc.ContractOperation, hasBody bool, hasParams bool)
 		}
 	}
 
-	// 2. Actual framework errors from internal/runtime/pipeline.go, internal/binding, and error.go
+	// 2. Actual framework errors from internal/runtime/pipeline.go, internal/binding, and error.go.
+	// Note: internal/runtime/pipeline.go:278 formats BindError.Type as "https://goort.dev/problems/" + bErr.Code
+	// (uppercase code), whereas pipeline-level errors use lowercase slugs.
 	if hasBody || hasParams {
+		validationAlt := []string(nil)
+		if op.Access.Level == "tenant" {
+			// pipeline.go:261 emits lowercase "validation-failed" when tenant path parameter is missing.
+			validationAlt = []string{"https://goort.dev/problems/validation-failed"}
+		}
 		for _, v := range []problemVariant{
-			{Status: http.StatusBadRequest, Code: "INVALID_JSON", Type: "https://goort.dev/problems/invalid-json", Title: "Bad Request", Kind: "framework"},
-			{Status: http.StatusBadRequest, Code: "INVALID_TYPE", Type: "https://goort.dev/problems/invalid-type", Title: "Bad Request", Kind: "framework"},
-			{Status: http.StatusBadRequest, Code: "VALIDATION_FAILED", Type: "https://goort.dev/problems/validation-failed", Title: "Bad Request", Kind: "framework"},
+			{Status: http.StatusBadRequest, Code: "INVALID_JSON", Type: "https://goort.dev/problems/INVALID_JSON", Title: "Bad Request", Kind: "framework"},
+			{Status: http.StatusBadRequest, Code: "INVALID_TYPE", Type: "https://goort.dev/problems/INVALID_TYPE", Title: "Bad Request", Kind: "framework"},
+			{Status: http.StatusBadRequest, Code: "VALIDATION_FAILED", Type: "https://goort.dev/problems/VALIDATION_FAILED", AltTypes: validationAlt, Title: "Bad Request", Kind: "framework"},
 		} {
 			if err := addVariant(v); err != nil {
 				return nil, err
 			}
+		}
+	}
+	if len(op.InputSchema.Query) > 0 || len(op.InputSchema.Headers) > 0 {
+		if err := addVariant(problemVariant{
+			Status: http.StatusBadRequest, Code: "AMBIGUOUS_INPUT", Type: "https://goort.dev/problems/AMBIGUOUS_INPUT", Title: "Bad Request", Kind: "framework",
+		}); err != nil {
+			return nil, err
 		}
 	}
 	if op.Access.Level != "public" {
@@ -98,12 +113,12 @@ func buildErrorResponses(op agc.ContractOperation, hasBody bool, hasParams bool)
 	}
 	if hasBody {
 		if err := addVariant(problemVariant{
-			Status: http.StatusRequestEntityTooLarge, Code: "PAYLOAD_TOO_LARGE", Type: "https://goort.dev/problems/payload-too-large", Title: "Payload Too Large", Kind: "framework",
+			Status: http.StatusRequestEntityTooLarge, Code: "PAYLOAD_TOO_LARGE", Type: "https://goort.dev/problems/PAYLOAD_TOO_LARGE", Title: "Payload Too Large", Kind: "framework",
 		}); err != nil {
 			return nil, err
 		}
 		if err := addVariant(problemVariant{
-			Status: http.StatusUnsupportedMediaType, Code: "UNSUPPORTED_MEDIA_TYPE", Type: "https://goort.dev/problems/unsupported-media-type", Title: "Unsupported Media Type", Kind: "framework",
+			Status: http.StatusUnsupportedMediaType, Code: "UNSUPPORTED_MEDIA_TYPE", Type: "https://goort.dev/problems/UNSUPPORTED_MEDIA_TYPE", Title: "Unsupported Media Type", Kind: "framework",
 		}); err != nil {
 			return nil, err
 		}
@@ -150,6 +165,15 @@ func buildErrorResponses(op agc.ContractOperation, hasBody bool, hasParams bool)
 }
 
 func problemVariantSchema(pv problemVariant) *Schema {
+	typeSchema := &Schema{Const: pv.Type}
+	if len(pv.AltTypes) > 0 {
+		enumVals := make([]any, 0, 1+len(pv.AltTypes))
+		enumVals = append(enumVals, pv.Type)
+		for _, alt := range pv.AltTypes {
+			enumVals = append(enumVals, alt)
+		}
+		typeSchema = &Schema{Enum: enumVals}
+	}
 	return &Schema{
 		AllOf: []*Schema{
 			{Ref: "#/components/schemas/ProblemDetails"},
@@ -158,7 +182,7 @@ func problemVariantSchema(pv problemVariant) *Schema {
 				Properties: map[string]*Schema{
 					"status": {Const: pv.Status},
 					"code":   {Const: pv.Code},
-					"type":   {Const: pv.Type},
+					"type":   typeSchema,
 					"title":  {Const: pv.Title},
 				},
 				Required: []string{"status", "code", "type", "title"},

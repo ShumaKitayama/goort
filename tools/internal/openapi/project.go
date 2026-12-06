@@ -162,6 +162,9 @@ func Project(res agc.AnalysisResult, opts Options) (Result, error) {
 		if err != nil {
 			return Result{}, err
 		}
+		if _, exists := responses[successCode]; exists {
+			return Result{}, fmt.Errorf("operation %s: success status %s collides with error response", op.OperationID, successCode)
+		}
 		responses[successCode] = successResp
 
 		opSec := []map[string][]string{}
@@ -390,6 +393,9 @@ func projectParameters(op agc.ContractOperation, fidelitySet map[string]bool) ([
 
 func projectSuccessResponse(op agc.ContractOperation, fidelitySet map[string]bool) (string, Response, error) {
 	status := op.SuccessStatus
+	if status < 200 || status > 299 {
+		return "", Response{}, fmt.Errorf("operation %s: invalid success status %d (must be 2xx)", op.OperationID, status)
+	}
 	if status == http.StatusNoContent {
 		if len(op.OutputSchema) > 0 {
 			return "", Response{}, fmt.Errorf("operation %s: 204 No Content cannot declare output fields", op.OperationID)
