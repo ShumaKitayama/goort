@@ -5,9 +5,26 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/ShumaKitayama/goort/tools/internal/agc"
 )
+
+var reservedFrameworkErrorCodes = map[string]bool{
+	"INVALID_JSON":           true,
+	"INVALID_TYPE":           true,
+	"VALIDATION_FAILED":      true,
+	"AMBIGUOUS_INPUT":        true,
+	"UNAUTHENTICATED":        true,
+	"FORBIDDEN":              true,
+	"NOT_FOUND":              true,
+	"METHOD_NOT_ALLOWED":     true,
+	"PAYLOAD_TOO_LARGE":      true,
+	"UNSUPPORTED_MEDIA_TYPE": true,
+	"INTERNAL_ERROR":         true,
+	"OVERLOADED":             true,
+	"REQUEST_TIMEOUT":        true,
+}
 
 func problemDetailsComponentSchema() *Schema {
 	return &Schema{
@@ -50,10 +67,16 @@ func buildErrorResponses(op agc.ContractOperation, hasBody bool, hasParams bool)
 		return nil
 	}
 
-	// 1. Declared domain errors
+	// 1. Declared domain errors (mirroring runtime error.go validateErrorSpecs).
 	for _, es := range op.ErrorSpecs {
-		if es.Status == http.StatusNoContent || es.Status == http.StatusResetContent || es.Status == http.StatusNotModified {
-			return nil, fmt.Errorf("operation %s: error %q cannot use body-less HTTP status %d", op.OperationID, es.Code, es.Status)
+		if es.Code == "" {
+			return nil, fmt.Errorf("operation %s: ErrorSpec.Code must not be empty", op.OperationID)
+		}
+		if reservedFrameworkErrorCodes[es.Code] {
+			return nil, fmt.Errorf("operation %s: ErrorSpec.Code %q conflicts with reserved framework error code", op.OperationID, es.Code)
+		}
+		if es.Status < 400 || es.Status > 599 || es.Status == http.StatusInternalServerError {
+			return nil, fmt.Errorf("operation %s: error %q has invalid HTTP status %d (must be 400..599 excluding 500)", op.OperationID, es.Code, es.Status)
 		}
 		if err := addVariant(problemVariant{
 			Status: es.Status,
@@ -154,8 +177,16 @@ func buildErrorResponses(op agc.ContractOperation, hasBody bool, hasParams bool)
 			}
 			schemaObj = &Schema{OneOf: branches}
 		}
+		desc := http.StatusText(status)
+		if desc == "" {
+			if len(variants) == 1 && strings.TrimSpace(variants[0].Title) != "" {
+				desc = variants[0].Title
+			} else {
+				desc = fmt.Sprintf("HTTP %d Error", status)
+			}
+		}
 		out[strconv.Itoa(status)] = Response{
-			Description: http.StatusText(status),
+			Description: desc,
 			Content: map[string]MediaType{
 				"application/problem+json": {Schema: schemaObj},
 			},
