@@ -3,11 +3,11 @@
   "phase": "P1a-1",
   "specRevision": "GOort-P1a-1-Implementation-Spec v1.0",
   "repositoryURL": "https://github.com/ShumaKitayama/goort",
-  "branch": "p1a-1/fix-errorspec-parity",
+  "branch": "p1a-1/share-errorspec-validation",
   "baselineCommit": "6983ce5f9b535ebd07abbfd8b46d293652bb0c54",
   "baselineTree": "60bbf0b2f2a3a1537995da31b3006794b7353a71",
-  "implementationCommit": "45eace803e7344ff5307d0f9b228a934ef333cb1",
-  "implementationTree": "6aee01d59d4d5d5d5db5e0057daabe227f071a0b",
+  "implementationCommit": "a4ecd5113b97959263a4a3a97905e7b8ec6511d2",
+  "implementationTree": "20cb33559ac33fddfba51869c605b3674909a07c",
   "dirtyState": "clean_at_implementation_commit",
   "environment": {
     "os": "Darwin 27.2.0 arm64",
@@ -34,7 +34,7 @@
     },
     {
       "path": "docs/evidence/p1a1/verification-after.log",
-      "sha256": "ff0ec7fea8452007e2839db4e261c09ed8b9a6fd2d59522d0c23d43426a3bb86"
+      "sha256": "4037bf6ded9f42ef19f67a0746c14d6619ae91f671e841c01c3a6f7506f66dbb"
     },
     {
       "path": "docs/evidence/p1a1/benchmark-before.log",
