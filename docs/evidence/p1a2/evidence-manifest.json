@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.0",
+  "phase": "P1a-2",
+  "specRevision": "GOort-P1a-2-Implementation-Spec v1.0",
+  "repositoryURL": "https://github.com/ShumaKitayama/goort",
+  "branch": "p1a-2/openapi-compatibility",
+  "baselineCommit": "62dd2a4cc4bf7b0df2068e5b48e8cdecc892b6b4",
+  "baselineTree": "f7ae465ce780f8fa4e92e944fb6b6c1d87afc1a8",
+  "implementationCommit": "67b467241e8694f97cb3883f89b542913857bc57",
+  "implementationTree": "42fd6c065a03d9b8f5e05797178aeecf7c0a8fa3",
+  "dirtyState": "clean_at_implementation_commit",
+  "environment": {
+    "os": "Darwin 27.2.0 arm64",
+    "cpu": "Apple M1",
+    "cpus": 8,
+    "goVersion": "go version go1.27.4 darwin/arm64"
+  },
+  "externalTool": {
+    "name": "oasdiff",
+    "version": "1.42.0",
+    "license": "Apache-2.0",
+    "source": "github.com/oasdiff/oasdiff@v1.42.0",
+    "binarySha256": "c76cdd3f75b2c3d87683538e113dc3a20018e83015efcfcff151d5330cd33a40"
+  },
+  "verificationCommand": {
+    "cwd": ".",
+    "command": "GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff ./scripts/verify_p1a2.sh",
+    "exitCode": 0
+  },
+  "logs": [
+    {
+      "path": "docs/evidence/p1a2/verification-before.log",
+      "sha256": "24aef3fb2846533db69c9c98327b8b3643960d7f68ba1430626de3efbd66f242"
+    },
+    {
+      "path": "docs/evidence/p1a2/verification-after.log",
+      "sha256": "30b12a3fefc2049605ff9f20147e593f1763a7bfe510698f50931d0dd6b5d631"
+    },
+    {
+      "path": "docs/evidence/p1a2/benchmark-before.log",
+      "sha256": "f62910604890f9508de0c35a7f013f7a0900a496bbaf21412c82888bbba76feb"
+    },
+    {
+      "path": "docs/evidence/p1a2/benchmark-after.log",
+      "sha256": "327d4bd3f01d2e33af018a73e0841aabc6c67aa43ced12f3fc093ab1225857ee"
+    },
+    {
+      "path": "docs/evidence/p1a2/oasdiff-version-and-probe.log",
+      "sha256": "8e7d9a8d7606553737f7b9a92664a97c144b81d716a5c70111b48b9a10d00887"
+    }
+  ],
+  "generatedArtifacts": [
+    {
+      "path": "docs/evidence/p1a2/generated/base.openapi.json",
+      "sha256": "5d1817585031da80db3679fcda6aaea7141123a93a911754f453aa2428f21217"
+    },
+    {
+      "path": "docs/evidence/p1a2/generated/candidate.openapi.json",
+      "sha256": "e661aa8ee6e4b6302384275a6d08fba7dcb69c7069c9cdab49a21157c11bebf0"
+    },
+    {
+      "path": "docs/evidence/p1a2/generated/compatibility-report.json",
+      "sha256": "1932c54e82b39fbffe5d1de345a3710a8fb2d5b28a0f13998820b406ce1cb546"
+    },
+    {
+      "path": "docs/evidence/p1a2/generated/wire-parity-results.json",
+      "sha256": "f20720225304f7a843826d3d974fa4b129776e2227d690aeed425da1f95f8d9c"
+    }
+  ],
+  "exclusions": [
+    {
+      "item": "TypeScript SDK generation (P1a-3+)",
+      "reason": "Deferred to P1a-3 per spec §3"
+    },
+    {
+      "item": "R05 / Live GitHub Trust Tier 1",
+      "reason": "Out of scope for P1a-2"
+    }
+  ]
+}

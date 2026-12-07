@@ -1,0 +1,5 @@
+HEAD=62dd2a4cc4bf7b0df2068e5b48e8cdecc892b6b4
+TREE=f7ae465ce780f8fa4e92e944fb6b6c1d87afc1a8
+GO_VERSION=go version go1.27.4 darwin/arm64
+OS=Darwin M1MacBook-Air.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:46:57 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8103 arm64
+ROOT_MODS=github.com/ShumaKitayama/goort

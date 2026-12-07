@@ -1,0 +1,121 @@
+=== version (exit=0) ===
+STDOUT:
+oasdiff version 1.42.0
+=== validate_help (exit=0) ===
+STDOUT:
+Validate an OpenAPI spec, reporting per-RFC violations such as invalid
+type values, missing required fields, malformed paths, and unresolved $refs.
+
+Each finding has a stable rule ID, a severity (error, warning, or info), a
+human-readable message, and a source location (file:line:column when the
+loader tracks origins). Output format is selectable: text by default,
+'-f yaml' or '-f json' for structured output, or '-f githubactions' to emit
+CI annotations that surface each finding inline on the pull request.
+
+Most findings are errors (the spec can't be reliably consumed). A few are
+downgraded: version-portability issues (a 3.1 field in an older doc) and a
+default value that doesn't match its schema are warnings; an example that
+doesn't match its schema is info. Use --fail-on to control which severities
+fail the command.
+
+Exit codes:
+  0 — no findings at or above the --fail-on level
+  1 — at least one finding at or above the --fail-on level
+  102 — failed to load the spec
+
+Spec can be a path to a file, a URL, a git ref (e.g. main:openapi.yaml), or '-' to read standard input.
+
+Usage:
+  oasdiff validate spec [flags]
+
+Flags:
+      --allow-external-refs[=true|false]   allow external $refs in specs; disable to prevent SSRF when processing untrusted specs (default true)
+      --color string                       when to colorize textual output: auto, always, or never (default "auto")
+  -o, --fail-on string                     exit with code 1 when a finding has this severity or higher: ERR, WARN, or INFO (default "ERR")
+  -f, --format string                      output format: githubactions, json, text, or yaml (default "text")
+  -h, --help[=true|false]                  help for validate
+
+Global Flags:
+      --config string   path to config file (overrides .oasdiff.* lookup; can also use the OASDIFF_CONFIG env var)
+=== breaking_help (exit=0) ===
+STDOUT:
+Display breaking changes between base and revision specs.
+Base and revision can be a path to a file, a URL, a git ref (e.g. main:openapi.yaml), or '-' to read standard input.
+In 'composed' mode, base and revision can be a glob and oasdiff will compare matching endpoints between the two sets of files.
+
+Usage:
+  oasdiff breaking base revision [flags]
+
+Flags:
+      --allow-external-refs[=true|false]   allow external $refs in specs; disable to prevent SSRF when processing untrusted specs (default true)
+      --attributes strings                 OpenAPI Extensions to include in json or yaml output
+      --auto-upgrade[=true|false]          canonicalize both specs to the latest OpenAPI 3.x before diffing; useful for cross-version comparisons (e.g. 3.0 vs 3.1)
+      --color string                       when to colorize textual output: auto, always, or never (default "auto")
+  -c, --composed[=true|false]              work in 'composed' mode, compare paths in all specs matching base and revision globs
+      --deprecation-days-beta uint         min days required between deprecating a beta resource and removing it
+      --deprecation-days-stable uint       min days required between deprecating a stable resource and removing it
+      --err-ignore string                  configuration file for ignoring errors
+  -o, --fail-on string                     exit with return code 1 on a change at this severity or higher, or with MISSING-VERSION-BUMP on breaking changes that have no major version increase in info.version: ERR, WARN, or MISSING-VERSION-BUMP
+      --fetch[=true|false]                 fetch missing git revisions from the 'origin' remote (writes objects to your local repo)
+      --filter-extension string            exclude paths and operations with an OpenAPI Extension matching this regular expression
+      --flatten-allof[=true|false]         merge subschemas under allOf before diff
+  -f, --format string                      output format: githubactions, html, json, junit, markdown, markup, singleline, text, or yaml (default "text")
+  -h, --help[=true|false]                  help for breaking
+      --include-path-params[=true|false]   include path parameter names in endpoint matching
+  -l, --lang string                        language for localized output: en, ru, pt-br, or es (default "en")
+      --match-inline-refs[=true|false]     match validation-equivalent inline/$ref subschemas as the same anyOf/oneOf branch (default true)
+  -p, --match-path string                  include only paths that match this regular expression
+      --open[=true|false]                  after printing the breaking changes, encrypt the comparison and upload it to oasdiff.com, then open the side-by-side review in a browser
+      --prefix-base string                 add this prefix to paths in base-spec before comparison
+      --prefix-revision string             add this prefix to paths in revised-spec before comparison
+      --severity-levels string             configuration file for custom severity levels
+      --stability-level string             minimum stability level to include: draft, alpha, beta, or stable
+      --strip-prefix-base string           strip this prefix from paths in base-spec before comparison
+      --strip-prefix-revision string       strip this prefix from paths in revised-spec before comparison
+      --template string                    path to custom template file for changelog generation
+  -q, --unmatch-path string                exclude paths that match this regular expression
+      --warn-ignore string                 configuration file for ignoring warnings
+
+Global Flags:
+      --config string   path to config file (overrides .oasdiff.* lookup; can also use the OASDIFF_CONFIG env var)
+=== validate_example (exit=0) ===
+STDOUT:
+No findings detected
+=== breaking_identical (exit=0) ===
+STDOUT:
+[]
+=== breaking_add_opt_forward (exit=0) ===
+STDOUT:
+[]
+=== breaking_add_opt_reverse (exit=0) ===
+STDOUT:
+[]
+=== breaking_add_req_forward (exit=0) ===
+STDOUT:
+[]
+=== breaking_deprecated_warn (exit=0) ===
+STDOUT:
+[]
+=== validate_invalid (exit=102) ===
+STDERR:
+Error: failed to load original spec from "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/oasdiff_probe_n64f27y4/bad.json": failed to unmarshal data: json error: jsontext: invalid character 'n' at start of string (expecting '"') after offset 1, yaml error: yaml: line 2: did not find expected ',' or '}'
+=== breaking_invalid (exit=102) ===
+STDERR:
+Error: failed to load revision spec from "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/oasdiff_probe_n64f27y4/bad.json": failed to unmarshal data: json error: jsontext: invalid character 'n' at start of string (expecting '"') after offset 1, yaml error: yaml: line 2: did not find expected ',' or '}'
+=== breaking_missing (exit=102) ===
+STDERR:
+Error: failed to load revision spec from "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/oasdiff_probe_n64f27y4/missing.json": open /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/oasdiff_probe_n64f27y4/missing.json: no such file or directory
+=== validate_oas31_nullable_oneof (exit=0) ===
+STDOUT:
+No findings detected
+=== breaking_oas31_identical (exit=0) ===
+STDOUT:
+[]
+EXIT: 1
+STDOUT: [{"id":"new-required-request-property","text":"added the new required request property `newReq`","level":3,"operation":"POST","operationId":"wire.create_item","path":"/tenants/{tenant}/items","section":"paths","revisionSource":{"file":"/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/oasdiff_fmt__p05g38y/cand.json","line":1,"column":9746,"endLine":1,"endColumn":17436},"fingerprint":"de6bb0e5f404"}]
+
+STDERR: 
+EXT_REF_EXIT: 123
+EXT_REF_STDOUT: 
+EXT_REF_STDERR: Error: failed to load original spec from "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/oasdiff_fmt__p05g38y/ext.json": encountered disallowed external reference: "https://evil.example.com/x.json"
+
