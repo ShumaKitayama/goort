@@ -2,10 +2,11 @@
 
 ## 1. Commit & Tree Identity
 - **Repository:** `https://github.com/ShumaKitayama/goort`
-- **Branch:** `p1a-2/openapi-compatibility`
+- **Branch:** `p1a-2/fix-review-findings`
 - **Baseline Commit:** `62dd2a4cc4bf7b0df2068e5b48e8cdecc892b6b4` (Tree: `f7ae465ce780f8fa4e92e944fb6b6c1d87afc1a8`)
-- **Implementation Commit (verified clean code/tests):** `67b467241e8694f97cb3883f89b542913857bc57` (Tree: `42fd6c065a03d9b8f5e05797178aeecf7c0a8fa3`)
-- **Submission Commit (docs/evidence only):** recorded on `HEAD` after this commit (diff vs `67b467241e8694f97cb3883f89b542913857bc57` is docs/evidence-only).
+- **Prior PR #8 Merge Base:** `e0c956ca0a311e8c944ca2d4bcb5aaea4bc1f234`
+- **Implementation Commit (Rev 2, verified clean code/tests):** `ba7b8020a87ee977e76cdbe128f9e01023d910fb` (Tree: `ef2c616cafb4bb68fd70d5069b4def0de43275e2`)
+- **Submission Commit (docs/evidence only):** recorded on `HEAD` after this commit (diff vs `ba7b8020a87ee977e76cdbe128f9e01023d910fb` is docs/evidence-only).
 
 ## 2. Pinned External Tool Reproduction
 ```bash
@@ -24,7 +25,7 @@ GOBIN=/tmp/goort-p1a2-tools GOWORK=off go install github.com/oasdiff/oasdiff@v1.
 
 ## 4. One-Command Verification
 ```bash
-git checkout 67b467241e8694f97cb3883f89b542913857bc57
+git checkout ba7b8020a87ee977e76cdbe128f9e01023d910fb
 GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff ./scripts/verify_p1a2.sh
 ```
 
