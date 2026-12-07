@@ -217,6 +217,9 @@ func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) i
 }
 
 func runDiff(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "openapi" {
+		return runDiffOpenAPI(ctx, args[1:], stdout, stderr)
+	}
 	var cf commonFlags
 	var baseDir, candDir, operation, policyPath string
 	fs := flag.NewFlagSet("diff", flag.ContinueOnError)
