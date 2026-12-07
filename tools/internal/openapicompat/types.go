@@ -78,10 +78,11 @@ type PolicyMeta struct {
 
 // ToolMeta records the pinned external tool identity.
 type ToolMeta struct {
-	Name         string `json:"name"`
-	Version      string `json:"version"`
-	BinarySHA256 string `json:"binarySha256"`
-	RuleConfigID string `json:"ruleConfigId"`
+	Name           string `json:"name"`
+	Version        string `json:"version"`
+	BinarySHA256   string `json:"binarySha256"`
+	SHA256Verified bool   `json:"sha256Verified"`
+	RuleConfigID   string `json:"ruleConfigId"`
 }
 
 // Finding represents a normalized, deterministic oasdiff finding without temp paths.

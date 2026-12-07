@@ -10,6 +10,7 @@ if [ ! -x "${OASDIFF_BIN}" ]; then
   exit 1
 fi
 export GOORT_OASDIFF_BIN="${OASDIFF_BIN}"
+export GOORT_OASDIFF_SHA256="${GOORT_OASDIFF_SHA256:-$(shasum -a 256 "${OASDIFF_BIN}" | awk '{print $1}')}"
 
 echo "=== [1/7] gofmt check (P1a2-E01) ==="
 unformatted="$(gofmt -l .)"

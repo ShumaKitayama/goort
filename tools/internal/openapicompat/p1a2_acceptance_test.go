@@ -25,6 +25,7 @@ import (
 	"github.com/ShumaKitayama/goort/tools/internal/openapi"
 	"github.com/ShumaKitayama/goort/tools/internal/openapicompat"
 	"github.com/ShumaKitayama/goort/tools/internal/policy"
+	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
 func repoRootDir(t *testing.T) string {
@@ -393,14 +394,27 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 	})
 
 	t.Run("P1a2-B04_B05_ToolFailuresEmptyStdoutCorruptJSONTimeout", func(t *testing.T) {
-		// Missing binary / wrong sha256 -> Probe fails.
+		// Missing binary / wrong sha256 / RequireSHA256 without ExpectedSHA256 -> Probe fails.
 		rBadHash := openapicompat.ExecRunner{BinaryPath: oasBin, ExpectedSHA256: "0000"}
 		if _, err := rBadHash.Probe(t.Context()); err == nil {
 			t.Fatal("B04: expected sha256 mismatch to fail")
 		}
+		rMissingHash := openapicompat.ExecRunner{BinaryPath: oasBin, RequireSHA256: true}
+		if _, err := rMissingHash.Probe(t.Context()); err == nil {
+			t.Fatal("B04: expected RequireSHA256 without ExpectedSHA256 to fail")
+		}
+
+		// Exact version match: suffix like "1.42.0-dev" must be rejected.
+		tmpDir := t.TempDir()
+		badVerScript := filepath.Join(tmpDir, "oasdiff-badver")
+		if err := os.WriteFile(badVerScript, []byte("#!/bin/sh\necho 'oasdiff version 1.42.0-dev'\nexit 0\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := (openapicompat.ExecRunner{BinaryPath: badVerScript}).Probe(t.Context()); err == nil {
+			t.Fatal("B04: expected version suffix mismatch to be rejected by exact version check")
+		}
 
 		// Fake script producing empty stdout or corrupt JSON -> INVALID.
-		tmpDir := t.TempDir()
 		emptyScript := filepath.Join(tmpDir, "oasdiff-empty")
 		if err := os.WriteFile(emptyScript, []byte("#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo \"oasdiff version 1.42.0\"; exit 0; fi\nif [ \"$1\" = \"validate\" ]; then exit 0; fi\nexit 0\n"), 0o755); err != nil {
 			t.Fatal(err)
@@ -480,7 +494,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		if err := os.WriteFile(envChecker, []byte("#!/bin/sh\nif [ -n \"$GOORT_TEST_SECRET_SENTINEL\" ]; then echo \"LEAKED:$GOORT_TEST_SECRET_SENTINEL\" >&2; exit 9; fi\nif [ \"$1\" = \"--version\" ]; then echo \"oasdiff version 1.42.0\"; exit 0; fi\necho '[]'\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		r := openapicompat.ExecRunner{BinaryPath: envChecker, VersionPrefix: "oasdiff version 1.42.0"}
+		r := openapicompat.ExecRunner{BinaryPath: envChecker, ExpectedVersion: "oasdiff version 1.42.0"}
 		if _, err := r.Probe(t.Context()); err != nil {
 			t.Fatalf("B08: sentinel env leaked into subprocess: %v", err)
 		}
@@ -773,6 +787,170 @@ func main() {
 	}
 
 	_ = resRolling
+
+	// C03: Output min relaxation (1 -> 0) verified with real loopback HTTP + old/new response schemas.
+	t.Run("P1a2-C03_OutputMinChangeRealHTTP", func(t *testing.T) {
+		mkScoreApp := func(minOut, emitVal int) string {
+			return fmt.Sprintf(`package main
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"github.com/ShumaKitayama/goort"
+)
+type ScoreOut struct {
+	Score int32 `+"`json:\"score\" goort:\"min=%d,non_sensitive\"`"+`
+}
+func getScore(_ context.Context, _ goort.NoInput) (ScoreOut, error) {
+	return ScoreOut{Score: %d}, nil
+}
+func main() {
+	app, err := goort.New(goort.Options{AppID: "scoresvc"}, goort.PublicGet(goort.PublicSpec{ID: "score.get", Path: "/score"}, getScore))
+	if err != nil { panic(err) }
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil { panic(err) }
+		fmt.Printf("ADDR=%%s\n", ln.Addr().String())
+		srv := &http.Server{Handler: app}
+		go func() { _ = srv.Serve(ln) }()
+		ch := make(chan os.Signal, 1)
+		signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
+		<-ch
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+}
+`, minOut, emitVal)
+		}
+		bDir := writeFixtureModule(t, map[string]string{"main.go": mkScoreApp(1, 1)})
+		cDir := writeFixtureModule(t, map[string]string{"main.go": mkScoreApp(0, 0)})
+		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if comp.Report.Decisions.LocalDecision != openapicompat.DecisionBlock {
+			t.Fatalf("C03: expected BLOCK on output min 1->0, got %s", comp.Report.Decisions.LocalDecision)
+		}
+		newScoreURL := startFixtureServer(t, cDir)
+		resp, err := (&http.Client{Timeout: 3 * time.Second}).Get(newScoreURL + "/score")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode != 200 || !strings.Contains(string(b), `"score":0`) {
+			t.Fatalf("C03: expected 200 {\"score\":0}, got %d %q", resp.StatusCode, string(b))
+		}
+		// Validate actual HTTP body against New schema (PASS) and Old schema (FAIL).
+		validateAgainstOp200 := func(oasJSON []byte, body []byte) error {
+			var doc map[string]any
+			_ = jsonv2.Unmarshal(oasJSON, &doc)
+			paths := doc["paths"].(map[string]any)
+			sch := paths["/score"].(map[string]any)["get"].(map[string]any)["responses"].(map[string]any)["200"].(map[string]any)["content"].(map[string]any)["application/json"].(map[string]any)["schema"].(map[string]any)
+			sch["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+			sb, _ := jsonv2.Marshal(sch)
+			sdoc, _ := jsonschema.UnmarshalJSON(bytes.NewReader(sb))
+			c := jsonschema.NewCompiler()
+			_ = c.AddResource("https://goort.local/score.json", sdoc)
+			compiled, err := c.Compile("https://goort.local/score.json")
+			if err != nil {
+				return err
+			}
+			inst, _ := jsonschema.UnmarshalJSON(bytes.NewReader(body))
+			return compiled.Validate(inst)
+		}
+		if err := validateAgainstOp200(comp.CandOpenAPI, b); err != nil {
+			t.Fatalf("C03: actual body failed New schema: %v", err)
+		}
+		if err := validateAgainstOp200(comp.BaseOpenAPI, b); err == nil {
+			t.Fatal("C03: actual body {\"score\":0} unexpectedly passed Old schema (min=1)")
+		}
+		wireResults = append(wireResults, wireResult{Case: "c03_output_min_relaxed_to_old_schema", Direction: "OldClient<-NewServer", Status: resp.StatusCode, Expected: 200})
+	})
+
+	// C07: 200 <-> 204 change and implicit HEAD empty body verified with real loopback HTTP.
+	t.Run("P1a2-C07_Status200To204AndImplicitHeadRealHTTP", func(t *testing.T) {
+		mkStatusApp := func(noContent bool) string {
+			actSig := "func doAction(_ context.Context, _ goort.NoInput) (EmptyOut, error) { return EmptyOut{}, nil }"
+			actSpec := `goort.PublicPost(goort.PublicSpec{ID: "act.run", Path: "/action"}, doAction)`
+			if noContent {
+				actSig = "func doAction(_ context.Context, _ goort.NoInput) (goort.NoContent, error) { return goort.NoContent{}, nil }"
+				actSpec = `goort.PublicPost(goort.PublicSpec{ID: "act.run", Path: "/action", Status: http.StatusNoContent}, doAction)`
+			}
+			return fmt.Sprintf(`package main
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"github.com/ShumaKitayama/goort"
+)
+type EmptyOut struct{}
+func ping(_ context.Context, _ goort.NoInput) (EmptyOut, error) { return EmptyOut{}, nil }
+%s
+func main() {
+	app, err := goort.New(
+		goort.Options{AppID: "statussvc"},
+		goort.PublicGet(goort.PublicSpec{ID: "ping.get", Path: "/ping"}, ping),
+		%s,
+	)
+	if err != nil { panic(err) }
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil { panic(err) }
+		fmt.Printf("ADDR=%%s\n", ln.Addr().String())
+		srv := &http.Server{Handler: app}
+		go func() { _ = srv.Serve(ln) }()
+		ch := make(chan os.Signal, 1)
+		signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
+		<-ch
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+}
+`, actSig, actSpec)
+		}
+		bDir := writeFixtureModule(t, map[string]string{"main.go": mkStatusApp(false)})
+		cDir := writeFixtureModule(t, map[string]string{"main.go": mkStatusApp(true)})
+		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if comp.Report.Decisions.LocalDecision != openapicompat.DecisionBlock {
+			t.Fatalf("C07: expected BLOCK on 200->204 change, got %s", comp.Report.Decisions.LocalDecision)
+		}
+		oldS := startFixtureServer(t, bDir)
+		newS := startFixtureServer(t, cDir)
+
+		// Implicit HEAD returns 200 with empty body.
+		headReq, _ := http.NewRequestWithContext(t.Context(), http.MethodHead, oldS+"/ping", nil)
+		headResp, err := (&http.Client{Timeout: 3 * time.Second}).Do(headReq)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hb, _ := io.ReadAll(headResp.Body)
+		_ = headResp.Body.Close()
+		if headResp.StatusCode != 200 || len(hb) != 0 {
+			t.Fatalf("C07: implicit HEAD expected 200 empty body, got %d %q", headResp.StatusCode, string(hb))
+		}
+		stOld, bOld := httpPostJSON(t, oldS+"/action", "")
+		stNew, bNew := httpPostJSON(t, newS+"/action", "")
+		if stOld != 200 || strings.TrimSpace(bOld) != "{}" || stNew != 204 || len(bNew) != 0 {
+			t.Fatalf("C07: expected old=200 {} new=204 empty, got old=%d %q new=%d %q", stOld, bOld, stNew, bNew)
+		}
+		wireResults = append(wireResults, wireResult{Case: "c07_200_to_204", Direction: "OldClient->NewServer", Status: stNew, Expected: 204})
+	})
 
 	if dumpDir := os.Getenv("GOORT_P1A2_DUMP_DIR"); dumpDir != "" {
 		if err := os.MkdirAll(dumpDir, 0o755); err != nil {
