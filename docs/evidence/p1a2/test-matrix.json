@@ -1,6 +1,6 @@
 {
   "phase": "P1a-2",
-  "implementationCommit": "67b467241e8694f97cb3883f89b542913857bc57",
+  "implementationCommit": "ba7b8020a87ee977e76cdbe128f9e01023d910fb",
   "summary": {
     "PASS": 44,
     "FAIL": 0,
@@ -28,11 +28,11 @@
     {"id": "B09", "test": "TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter/P1a2-B09_OAS311CoverageCheck", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:338", "status": "PASS"},
     {"id": "C01", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
     {"id": "C02", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
-    {"id": "C03", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
-    {"id": "C04", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
-    {"id": "C05", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
-    {"id": "C06", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
-    {"id": "C07", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
+    {"id": "C03", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity/P1a2-C03_OutputMinChangeRealHTTP", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:649", "status": "PASS"},
+    {"id": "C04", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:649", "status": "PASS"},
+    {"id": "C05", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:649", "status": "PASS"},
+    {"id": "C06", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:649", "status": "PASS"},
+    {"id": "C07", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity/P1a2-C07_Status200To204AndImplicitHeadRealHTTP", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:649", "status": "PASS"},
     {"id": "C08", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
     {"id": "C09", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
     {"id": "C10", "test": "TestP1a2_C01_to_C12_DirectionalAndRealWireParity", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:635", "status": "PASS"},
@@ -43,8 +43,8 @@
     {"id": "D03", "test": "TestP1a2_D01_to_D10_CLIDiffOpenAPI/P1a2-D03_D09_SyncedSnapshotsCheckPassAndReadOnly", "source": "tools/internal/cli/diff_openapi_e2e_test.go:27", "status": "PASS"},
     {"id": "D04", "test": "TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:793", "status": "PASS"},
     {"id": "D05", "test": "TestP1a2_D01_to_D10_CLIDiffOpenAPI/P1a2-D02_D05_D08_D10_ReportModeAndSnapshotCheck", "source": "tools/internal/cli/diff_openapi_e2e_test.go:27", "status": "PASS"},
-    {"id": "D06", "test": "TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:793", "status": "PASS"},
-    {"id": "D07", "test": "TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:793", "status": "PASS"},
+    {"id": "D06", "test": "TestP1a2_D01_to_D10_CLIDiffOpenAPI/P1a2-D06_CheckRejectsNarrowedPackagesAndCatchesOtherAppRemoval", "source": "tools/internal/cli/diff_openapi_e2e_test.go:44", "status": "PASS"},
+    {"id": "D07", "test": "TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp", "source": "tools/internal/openapicompat/p1a2_acceptance_test.go:971", "status": "PASS"},
     {"id": "D08", "test": "TestP1a2_D01_to_D10_CLIDiffOpenAPI/P1a2-D08_ArgErrorsExit2", "source": "tools/internal/cli/diff_openapi_e2e_test.go:27", "status": "PASS"},
     {"id": "D09", "test": "TestP1a2_D01_to_D10_CLIDiffOpenAPI/P1a2-D03_D09_SyncedSnapshotsCheckPassAndReadOnly", "source": "tools/internal/cli/diff_openapi_e2e_test.go:27", "status": "PASS"},
     {"id": "D10", "test": "TestP1a2_D01_to_D10_CLIDiffOpenAPI/P1a2-D02_D05_D08_D10_ReportModeAndSnapshotCheck", "source": "tools/internal/cli/diff_openapi_e2e_test.go:27", "status": "PASS"},
@@ -52,6 +52,6 @@
     {"id": "E02", "test": "verify_p1a2.sh (fail-closed verify_selected_tests.py + negative self-tests)", "source": "scripts/verify_p1a2.sh:75", "status": "PASS"},
     {"id": "E03", "test": "BenchmarkOpenAPICompat_{Small,Medium,Large}", "source": "tools/internal/openapicompat/bench_test.go:85", "status": "PASS"},
     {"id": "E04", "test": "BenchmarkOpenAPICompat_{Small,Medium,Large}", "source": "tools/internal/openapicompat/bench_test.go:85", "status": "PASS"},
-    {"id": "E05", "test": "evidence-manifest.json & clean implementationCommit 67b467241e8694f97cb3883f89b542913857bc57", "source": "docs/evidence/p1a2/evidence-manifest.json:1", "status": "PASS"}
+    {"id": "E05", "test": "evidence-manifest.json & clean implementationCommit ba7b8020a87ee977e76cdbe128f9e01023d910fb", "source": "docs/evidence/p1a2/evidence-manifest.json:1", "status": "PASS"}
   ]
 }

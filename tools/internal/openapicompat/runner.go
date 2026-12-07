@@ -14,9 +14,13 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 )
 
-const maxToolOutputBytes = 16 << 20 // 16 MiB hard cap
+const (
+	maxToolOutputBytes = 16 << 20 // 16 MiB hard cap
+	DefaultCmdTimeout  = 30 * time.Second
+)
 
 // DirectionRunResult is the raw parsed output from running oasdiff breaking in one direction.
 type DirectionRunResult struct {
@@ -33,9 +37,10 @@ type Runner interface {
 
 // ExecRunner executes the pinned oasdiff binary safely without shell interpolation.
 type ExecRunner struct {
-	BinaryPath     string
-	ExpectedSHA256 string
-	VersionPrefix  string // defaults to "oasdiff version " + PinnedOASDiffVersion
+	BinaryPath      string
+	ExpectedSHA256  string
+	RequireSHA256   bool
+	ExpectedVersion string // defaults to "oasdiff version " + PinnedOASDiffVersion
 }
 
 type limitedBuffer struct {
@@ -80,6 +85,9 @@ func (r ExecRunner) validateBinaryPath() (string, string, error) {
 	if _, err := io.Copy(h, f); err != nil {
 		return "", "", fmt.Errorf("hash oasdiff binary: %w", err)
 	}
+	if r.RequireSHA256 && strings.TrimSpace(r.ExpectedSHA256) == "" {
+		return "", "", errors.New("expected oasdiff SHA-256 is required in --check mode (set --oasdiff-sha256 or GOORT_OASDIFF_SHA256)")
+	}
 	sum := hex.EncodeToString(h.Sum(nil))
 	if r.ExpectedSHA256 != "" && !strings.EqualFold(sum, r.ExpectedSHA256) {
 		return "", "", fmt.Errorf("oasdiff binary sha256 mismatch: got %s want %s", sum, r.ExpectedSHA256)
@@ -110,6 +118,11 @@ func sanitizedEnv(tmpDir string) []string {
 }
 
 func runToolCmd(ctx context.Context, binPath, tmpDir string, args ...string) (int, []byte, []byte, error) {
+	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, DefaultCmdTimeout)
+		defer cancel()
+	}
 	cmd := exec.CommandContext(ctx, binPath, args...)
 	cmd.Dir = tmpDir
 	cmd.Env = sanitizedEnv(tmpDir)
@@ -152,19 +165,20 @@ func (r ExecRunner) Probe(ctx context.Context) (ToolMeta, error) {
 		return ToolMeta{}, fmt.Errorf("oasdiff --version exited %d: %s", code, strings.TrimSpace(string(stderr)))
 	}
 	verOut := strings.TrimSpace(string(stdout))
-	wantPrefix := r.VersionPrefix
-	if wantPrefix == "" {
-		wantPrefix = "oasdiff version " + PinnedOASDiffVersion
+	wantVersion := r.ExpectedVersion
+	if wantVersion == "" {
+		wantVersion = "oasdiff version " + PinnedOASDiffVersion
 	}
-	if !strings.HasPrefix(verOut, wantPrefix) {
-		return ToolMeta{}, fmt.Errorf("unexpected oasdiff version %q (expected prefix %q)", verOut, wantPrefix)
+	if verOut != wantVersion {
+		return ToolMeta{}, fmt.Errorf("unexpected oasdiff version %q (expected exact %q)", verOut, wantVersion)
 	}
 	ver := strings.TrimPrefix(verOut, "oasdiff version ")
 	return ToolMeta{
-		Name:         "oasdiff",
-		Version:      ver,
-		BinarySHA256: sum,
-		RuleConfigID: DefaultRuleConfigID,
+		Name:           "oasdiff",
+		Version:        ver,
+		BinarySHA256:   sum,
+		SHA256Verified: strings.TrimSpace(r.ExpectedSHA256) != "",
+		RuleConfigID:   DefaultRuleConfigID,
 	}, nil
 }
 

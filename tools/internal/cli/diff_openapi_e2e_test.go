@@ -2,7 +2,10 @@ package cli_test
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	jsonv2 "encoding/json/v2"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,6 +13,20 @@ import (
 
 	"github.com/ShumaKitayama/goort/tools/internal/cli"
 )
+
+func fileSHA256(t *testing.T, p string) string {
+	t.Helper()
+	f, err := os.Open(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		t.Fatal(err)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
 
 func pinnedOASDiffForCLI(t *testing.T) string {
 	t.Helper()
@@ -26,6 +43,7 @@ func pinnedOASDiffForCLI(t *testing.T) string {
 
 func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 	oasBin := pinnedOASDiffForCLI(t)
+	oasSHA := fileSHA256(t, oasBin)
 	baseDir := setupCLIFixture(t, validCLIFixture)
 	candDir := setupCLIFixture(t, validCLIFixture)
 
@@ -77,6 +95,22 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 			t.Fatalf("D10: expected Tier 0 trust scope, got %q", env.Data.Report.Verification.TrustTier)
 		}
 
+		// D05: --check without --oasdiff-sha256 (when env is empty) must exit 2.
+		t.Setenv("GOORT_OASDIFF_SHA256", "")
+		stdout.Reset()
+		stderr.Reset()
+		code = cli.Run(t.Context(), []string{
+			"diff", "openapi",
+			"--base-dir", baseDir,
+			"--dir", candDir,
+			"--oasdiff-bin", oasBin,
+			"--check",
+			"--format=json",
+		}, &stdout, &stderr)
+		if code != 2 {
+			t.Fatalf("--check without --oasdiff-sha256 must exit 2, got %d; stdout=%s", code, stdout.String())
+		}
+
 		// D05: --check without snapshots -> exit 1 (INVALID) and does NOT write snapshots.
 		stdout.Reset()
 		stderr.Reset()
@@ -85,6 +119,7 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 			"--base-dir", baseDir,
 			"--dir", candDir,
 			"--oasdiff-bin", oasBin,
+			"--oasdiff-sha256", oasSHA,
 			"--check",
 			"--format=json",
 		}, &stdout, &stderr)
@@ -110,6 +145,7 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 			"--base-dir", baseDir,
 			"--dir", candDir,
 			"--oasdiff-bin", oasBin,
+			"--oasdiff-sha256", oasSHA,
 			"--check",
 			"--format=json",
 		}, &stdout, &stderr)
@@ -127,6 +163,108 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 		stderr.Reset()
 		if code := cli.Run(t.Context(), []string{"diff", "openapi", "--base-dir", baseDir, "--dir", baseDir, "--oasdiff-bin", oasBin}, &stdout, &stderr); code != 2 {
 			t.Fatalf("expected exit 2 when --base-dir == --dir, got %d", code)
+		}
+	})
+
+	t.Run("P1a2-D06_CheckRejectsNarrowedPackagesAndCatchesOtherAppRemoval", func(t *testing.T) {
+		stablePkg := `package stable
+
+import (
+	"context"
+	"github.com/ShumaKitayama/goort"
+)
+
+type Out struct {
+	OK bool ` + "`json:\"ok\" goort:\"non_sensitive\"`" + `
+}
+
+func ping(_ context.Context, _ goort.NoInput) (Out, error) { return Out{OK: true}, nil }
+
+func NewApp() (*goort.App, error) {
+	return goort.New(goort.Options{AppID: "stable"}, goort.PublicGet(goort.PublicSpec{ID: "stable.ping", Path: "/ping"}, ping))
+}
+`
+		billingBasePkg := `package billing
+
+import (
+	"context"
+	"github.com/ShumaKitayama/goort"
+)
+
+type Out struct {
+	OK bool ` + "`json:\"ok\" goort:\"non_sensitive\"`" + `
+}
+
+func status(_ context.Context, _ goort.NoInput) (Out, error) { return Out{OK: true}, nil }
+func invoice(_ context.Context, _ goort.NoInput) (Out, error) { return Out{OK: true}, nil }
+
+func NewApp() (*goort.App, error) {
+	return goort.New(
+		goort.Options{AppID: "billing"},
+		goort.PublicGet(goort.PublicSpec{ID: "billing.status", Path: "/status"}, status),
+		goort.PublicGet(goort.PublicSpec{ID: "billing.invoice", Path: "/invoice"}, invoice),
+	)
+}
+`
+		billingCandPkg := strings.Replace(billingBasePkg,
+			"goort.PublicGet(goort.PublicSpec{ID: \"billing.invoice\", Path: \"/invoice\"}, invoice),\n\t", "", 1)
+
+		makeTwoAppDir := func(bSrc string) string {
+			d := setupCLIFixture(t, "package main\nfunc main() {}\n")
+			for rel, content := range map[string]string{
+				"pkg/stable/app.go":  stablePkg,
+				"pkg/billing/app.go": bSrc,
+			} {
+				full := filepath.Join(d, rel)
+				if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var out, errBuf bytes.Buffer
+			if code := cli.Run(t.Context(), []string{"snapshot", "--write", "--dir", d}, &out, &errBuf); code != 0 {
+				t.Fatalf("snapshot --write failed (%d): %s", code, errBuf.String())
+			}
+			return d
+		}
+
+		bDir := makeTwoAppDir(billingBasePkg)
+		cDir := makeTwoAppDir(billingCandPkg)
+
+		// 1. Passing narrowed package pattern `./pkg/stable` with --check MUST be rejected (exit 2).
+		var stdout, stderr bytes.Buffer
+		code := cli.Run(t.Context(), []string{
+			"diff", "openapi",
+			"--base-dir", bDir,
+			"--dir", cDir,
+			"--entrypoint", "stable",
+			"--oasdiff-bin", oasBin,
+			"--oasdiff-sha256", oasSHA,
+			"--check",
+			"--format=json",
+			"./pkg/stable",
+		}, &stdout, &stderr)
+		if code != 2 {
+			t.Fatalf("expected exit 2 for narrowed package pattern in --check mode, got %d; stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+		}
+
+		// 2. Full-module --check --entrypoint=stable MUST still catch billing's /invoice removal -> BLOCK (exit 1).
+		stdout.Reset()
+		stderr.Reset()
+		code = cli.Run(t.Context(), []string{
+			"diff", "openapi",
+			"--base-dir", bDir,
+			"--dir", cDir,
+			"--entrypoint", "stable",
+			"--oasdiff-bin", oasBin,
+			"--oasdiff-sha256", oasSHA,
+			"--check",
+			"--format=json",
+		}, &stdout, &stderr)
+		if code != 1 || !strings.Contains(stdout.String(), `"localDecision":"BLOCK"`) {
+			t.Fatalf("expected exit 1 and localDecision=BLOCK when billing /invoice is removed, got %d; stdout=%s", code, stdout.String())
 		}
 	})
 }

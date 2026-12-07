@@ -69,7 +69,13 @@ func Compare(ctx context.Context, req Request) (CompareResult, error) {
 		runner = ExecRunner{
 			BinaryPath:     req.OASDiffBin,
 			ExpectedSHA256: req.ExpectedOASDiffSHA256,
+			RequireSHA256:  req.Check,
 		}
+	}
+
+	patterns := req.Patterns
+	if req.Check {
+		patterns = []string{"./..."}
 	}
 
 	svc := agc.NewService()
@@ -77,7 +83,7 @@ func Compare(ctx context.Context, req Request) (CompareResult, error) {
 	tBase := time.Now()
 	baseChk := svc.Check(ctx, agc.CommonRequest{
 		Dir:        baseAbs,
-		Patterns:   req.Patterns,
+		Patterns:   patterns,
 		BuildFlags: req.BuildFlags,
 		NoCache:    true,
 	})
@@ -89,7 +95,7 @@ func Compare(ctx context.Context, req Request) (CompareResult, error) {
 	tCand := time.Now()
 	candChk := svc.Check(ctx, agc.CommonRequest{
 		Dir:        candAbs,
-		Patterns:   req.Patterns,
+		Patterns:   patterns,
 		BuildFlags: req.BuildFlags,
 		NoCache:    true,
 	})
@@ -297,6 +303,9 @@ func validateRequest(req *Request) error {
 	}
 	if req.CompatMode != CompatModeBackward && req.CompatMode != CompatModeRolling {
 		return fmt.Errorf("invalid --compat-mode %q (expected backward or rolling)", req.CompatMode)
+	}
+	if req.Check && len(req.Patterns) > 0 && !(len(req.Patterns) == 1 && req.Patterns[0] == "./...") {
+		return errors.New("--check requires full-module evaluation (./...) so Contract Ratchet evaluates all Apps; narrowed package patterns are not allowed")
 	}
 	return nil
 }

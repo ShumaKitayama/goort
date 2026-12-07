@@ -7,15 +7,18 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"time"
 
 	"github.com/ShumaKitayama/goort/tools/internal/agc"
 	"github.com/ShumaKitayama/goort/tools/internal/openapicompat"
 	"github.com/ShumaKitayama/goort/tools/internal/protocol"
 )
 
+const defaultDiffOpenAPITimeout = 2 * time.Minute
+
 func runDiffOpenAPI(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var cf commonFlags
-	var baseDir, policyPath, oasdiffBin string
+	var baseDir, policyPath, oasdiffBin, oasdiffSHA256 string
 	var authScheme, authCookieName string
 	var baseAuthScheme, baseAuthCookieName string
 	var baseContracts, candContracts string
@@ -27,6 +30,7 @@ func runDiffOpenAPI(ctx context.Context, args []string, stdout, stderr io.Writer
 	fs.StringVar(&baseDir, "base-dir", "", "baseline Go module directory (required)")
 	fs.StringVar(&policyPath, "policy", "builtin", "policy source ('builtin' or path to .goort/policy.json)")
 	fs.StringVar(&oasdiffBin, "oasdiff-bin", "", "explicit path to pinned oasdiff binary (or GOORT_OASDIFF_BIN)")
+	fs.StringVar(&oasdiffSHA256, "oasdiff-sha256", "", "expected SHA-256 of pinned oasdiff binary (required with --check, or GOORT_OASDIFF_SHA256)")
 	fs.StringVar(&authScheme, "auth-scheme", "", "candidate auth scheme assumption (bearer|cookie)")
 	fs.StringVar(&authCookieName, "auth-cookie-name", "", "candidate cookie name when --auth-scheme=cookie")
 	fs.StringVar(&baseAuthScheme, "base-auth-scheme", "", "baseline auth scheme override (defaults to --auth-scheme)")
@@ -69,6 +73,19 @@ func runDiffOpenAPI(ctx context.Context, args []string, stdout, stderr io.Writer
 	if oasdiffBin == "" {
 		return failArgs("diff openapi", format, errors.New("--oasdiff-bin is required (or set GOORT_OASDIFF_BIN)"), stdout, stderr)
 	}
+	if oasdiffSHA256 == "" {
+		oasdiffSHA256 = os.Getenv("GOORT_OASDIFF_SHA256")
+	}
+	if checkFlag && oasdiffSHA256 == "" {
+		return failArgs("diff openapi", format, errors.New("--oasdiff-sha256 (or GOORT_OASDIFF_SHA256) is required in --check mode"), stdout, stderr)
+	}
+	patterns := fs.Args()
+	if checkFlag && len(patterns) > 0 && !(len(patterns) == 1 && patterns[0] == "./...") {
+		return failArgs("diff openapi", format, errors.New("--check requires full-module evaluation (./...) so Contract Ratchet evaluates all Apps; narrowed package patterns are not allowed"), stdout, stderr)
+	}
+	if cf.timeout == 0 {
+		cf.timeout = defaultDiffOpenAPITimeout
+	}
 
 	runCtx, cancel := cf.withTimeout(ctx)
 	defer cancel()
@@ -77,11 +94,11 @@ func runDiffOpenAPI(ctx context.Context, args []string, stdout, stderr io.Writer
 		BaseDir:               baseDir,
 		CandidateDir:          cf.dir,
 		Entrypoint:            cf.entrypoint,
-		Patterns:              fs.Args(),
+		Patterns:              patterns,
 		BuildFlags:            cf.buildFlags(),
 		PolicyPath:            policyPath,
 		OASDiffBin:            oasdiffBin,
-		ExpectedOASDiffSHA256: os.Getenv("GOORT_OASDIFF_SHA256"),
+		ExpectedOASDiffSHA256: oasdiffSHA256,
 		AuthScheme:            authScheme,
 		AuthCookieName:        authCookieName,
 		BaseAuthScheme:        baseAuthScheme,
@@ -157,6 +174,7 @@ Flags:
   --entrypoint string              Entrypoint ID (required when multiple exist)
   --policy string                  Policy source: 'builtin' or path to policy.json (default "builtin")
   --oasdiff-bin string             Explicit path to pinned oasdiff binary (or GOORT_OASDIFF_BIN)
+  --oasdiff-sha256 string          Expected SHA-256 of pinned oasdiff binary (required with --check, or GOORT_OASDIFF_SHA256)
   --compat-mode string             Compatibility mode: backward or rolling (default "backward")
   --check                          Enforce snapshot sync and return exit 1 on BLOCK/REVIEW/INVALID
   --auth-scheme string             Candidate auth scheme assumption (bearer|cookie)
