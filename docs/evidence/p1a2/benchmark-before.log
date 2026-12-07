@@ -1,0 +1,52 @@
+=== HTTP Benchmarks (5 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  254329	      5417 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  305920	      4043 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  286033	      3766 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  280732	      4411 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  302534	      3896 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	  133045	      9287 ns/op	    9734 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  130920	      9272 ns/op	    9734 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  109830	     13144 ns/op	    9737 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  134053	      9269 ns/op	    9734 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  130242	     10066 ns/op	    9735 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	12.924s
+=== Projector Benchmarks (5 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/openapi
+cpu: Apple M1
+BenchmarkProjector_Small-8    	    1592	    701943 ns/op	  334626 B/op	    1644 allocs/op
+BenchmarkProjector_Small-8    	    1714	    713226 ns/op	  332589 B/op	    1643 allocs/op
+BenchmarkProjector_Small-8    	    1656	    708498 ns/op	  330974 B/op	    1643 allocs/op
+BenchmarkProjector_Small-8    	    1701	    698566 ns/op	  336078 B/op	    1643 allocs/op
+BenchmarkProjector_Small-8    	    1716	    736233 ns/op	  336194 B/op	    1643 allocs/op
+BenchmarkProjector_Medium-8   	     217	   6498033 ns/op	 3189716 B/op	    8777 allocs/op
+BenchmarkProjector_Medium-8   	     172	   6723126 ns/op	 3057745 B/op	    8773 allocs/op
+BenchmarkProjector_Medium-8   	     218	   5060482 ns/op	 3169870 B/op	    8776 allocs/op
+BenchmarkProjector_Medium-8   	     202	   5959029 ns/op	 3259784 B/op	    8780 allocs/op
+BenchmarkProjector_Medium-8   	     234	   5555082 ns/op	 3186140 B/op	    8778 allocs/op
+BenchmarkProjector_Large-8    	      52	  21814378 ns/op	17489991 B/op	   37181 allocs/op
+BenchmarkProjector_Large-8    	      52	  21064983 ns/op	17351437 B/op	   37182 allocs/op
+BenchmarkProjector_Large-8    	      52	  25798612 ns/op	16770179 B/op	   37173 allocs/op
+BenchmarkProjector_Large-8    	      52	  26114846 ns/op	16986821 B/op	   37179 allocs/op
+BenchmarkProjector_Large-8    	      40	  28850449 ns/op	16320366 B/op	   37169 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	18.650s
+=== AGC Benchmarks (3 runs) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/agc
+cpu: Apple M1
+BenchmarkAGC_SmallFresh-8    	       2	1143348417 ns/op	618730164 B/op	 6562473 allocs/op
+BenchmarkAGC_SmallFresh-8    	       1	1294888125 ns/op	618754392 B/op	 6562079 allocs/op
+BenchmarkAGC_SmallFresh-8    	       1	1248096709 ns/op	618092792 B/op	 6562044 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1276435416 ns/op	619176344 B/op	 6570805 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1213886958 ns/op	619980600 B/op	 6570954 allocs/op
+BenchmarkAGC_MediumFresh-8   	       1	1655350458 ns/op	619203440 B/op	 6570856 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	9.429s
