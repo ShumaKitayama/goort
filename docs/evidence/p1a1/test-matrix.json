@@ -1,6 +1,6 @@
 {
   "phase": "P1a-1",
-  "implementationCommit": "bdffc4c55c86bb8279ad89e7ffa5d3e02783b193",
+  "implementationCommit": "45eace803e7344ff5307d0f9b228a934ef333cb1",
   "summary": {
     "PASS": 50,
     "FAIL": 0,
@@ -39,7 +39,7 @@
     {"id": "P1a1-E02", "test": "TestP1a1_E01_to_E06_ResponsesErrorsAndMasking", "source": "tools/internal/openapi/p1a1_acceptance_test.go:465", "status": "PASS"},
     {"id": "P1a1-E03", "test": "TestP1a1_E01_to_E06_ResponsesErrorsAndMasking", "source": "tools/internal/openapi/p1a1_acceptance_test.go:465", "status": "PASS"},
     {"id": "P1a1-E04", "test": "TestP1a1_E01_to_E06_ResponsesErrorsAndMasking", "source": "tools/internal/openapi/p1a1_acceptance_test.go:465", "status": "PASS"},
-    {"id": "P1a1-E05", "test": "TestP1a1_H01_RealWireParityLoopback", "source": "tools/internal/openapi/p1a1_acceptance_test.go:666", "status": "PASS"},
+    {"id": "P1a1-E05", "test": "TestP1a1_H01_RealWireParityLoopback", "source": "tools/internal/openapi/p1a1_acceptance_test.go:697", "status": "PASS"},
     {"id": "P1a1-E06", "test": "TestP1a1_E01_to_E06_ResponsesErrorsAndMasking/E06_ContradictionsAndNon2xxRejected", "source": "tools/internal/openapi/p1a1_acceptance_test.go:465", "status": "PASS"},
     {"id": "P1a1-F01", "test": "TestP1a1_F01_to_F05_SecurityAuthAndDynamicContracts/F01_F03_F04_BearerCookieAndDynamicUnknown", "source": "tools/internal/openapi/p1a1_acceptance_test.go:550", "status": "PASS"},
     {"id": "P1a1-F02", "test": "TestP1a1_F01_to_F05_SecurityAuthAndDynamicContracts/F02_MissingOrInvalidAuthSchemeRejected", "source": "tools/internal/openapi/p1a1_acceptance_test.go:550", "status": "PASS"},
@@ -52,8 +52,8 @@
     {"id": "P1a1-G04", "test": "TestP1a1_G04_G05_CLICheckAndAtomicWrite/P1a1-G04_CheckMode", "source": "tools/internal/cli/gen_e2e_test.go:155", "status": "PASS"},
     {"id": "P1a1-G05", "test": "TestP1a1_G04_G05_CLICheckAndAtomicWrite/P1a1-G05_RejectSymlinkAndDirectory", "source": "tools/internal/cli/gen_e2e_test.go:155", "status": "PASS"},
     {"id": "P1a1-G06", "test": "TestP1a1_G01_to_G03_G06_DeterminismIsolationRefsAndOAS311", "source": "tools/internal/openapi/p1a1_acceptance_test.go:600", "status": "PASS"},
-    {"id": "P1a1-H01", "test": "TestP1a1_H01_RealWireParityLoopback", "source": "tools/internal/openapi/p1a1_acceptance_test.go:666", "status": "PASS"},
-    {"id": "P1a1-H02", "test": "TestP1a1_H02_NegativeSchemaValidation", "source": "tools/internal/openapi/p1a1_acceptance_test.go:1066", "status": "PASS"},
+    {"id": "P1a1-H01", "test": "TestP1a1_H01_RealWireParityLoopback", "source": "tools/internal/openapi/p1a1_acceptance_test.go:697", "status": "PASS"},
+    {"id": "P1a1-H02", "test": "TestP1a1_H02_NegativeSchemaValidation", "source": "tools/internal/openapi/p1a1_acceptance_test.go:1104", "status": "PASS"},
     {"id": "P1a1-H03", "test": "verify_p1a1.sh (P1a-0 regressions)", "source": "scripts/verify_p1a1.sh:55", "status": "PASS"},
     {"id": "P1a1-H04", "test": "verify_p1a1.sh (3-module build/vet/test/race + 10 fuzz targets)", "source": "scripts/verify_p1a1.sh:25", "status": "PASS"},
     {"id": "P1a1-H05", "test": "verify_p1a1.sh (gofmt + zero root external deps)", "source": "scripts/verify_p1a1.sh:7", "status": "PASS"},

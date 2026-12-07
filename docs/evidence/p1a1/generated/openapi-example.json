@@ -1239,6 +1239,43 @@
               }
             }
           },
+          "499": {
+            "description": "Client Closed Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "CLIENT_CLOSED"
+                        },
+                        "status": {
+                          "const": 499
+                        },
+                        "title": {
+                          "const": "Client Closed Request"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/CLIENT_CLOSED"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "content": {
@@ -1422,7 +1459,7 @@
   },
   "x-goort-projection-version": "goort.openapi/v1",
   "x-goort-entrypoint-id": "wirefixture",
-  "x-goort-entrypoint-digest": "110e89e645e0563435ff3a1022814198274525b861949527ac7ff5dbc6c5b295",
+  "x-goort-entrypoint-digest": "585ef4fd410f1e7fbde3b47fb941784eb9798d91b9c7f972ad657f3d7107a94c",
   "x-goort-entrypoint": {
     "globalConcurrency": "48",
     "csrf": {
