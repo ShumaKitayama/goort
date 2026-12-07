@@ -4,8 +4,8 @@
 - **Date:** 2026-12-06
 - **Phase:** P1a-1 (Deterministic OpenAPI 3.1 Projection)
 - **Baseline Commit:** `6983ce5f9b535ebd07abbfd8b46d293652bb0c54` (Tree: `60bbf0b2f2a3a1537995da31b3006794b7353a71`)
-- **Prior PR #4 Merge Base:** `73311256764cd43cd777113f998b6664d625969b`
-- **Implementation Commit (Rev 2):** `bdffc4c55c86bb8279ad89e7ffa5d3e02783b193` (Tree: `a07aea7e8d188b70ba682575316b815a992ca4b1`)
+- **Prior PR #5 Merge Base:** `bb5de1765863a69ce6c6d22bfeb10d196e78343b`
+- **Implementation Commit (Rev 3):** `45eace803e7344ff5307d0f9b228a934ef333cb1` (Tree: `6aee01d59d4d5d5d5db5e0057daabe227f071a0b`)
 - **Verification Environment:** `go version go1.27.4 darwin/arm64`, Apple M1 (8 CPUs), `Darwin 27.2.0 arm64`
 - **Repository:** `https://github.com/ShumaKitayama/goort`
 
@@ -61,6 +61,8 @@ P1a-1 adds deterministic, fail-closed **OpenAPI 3.1.1** specification projection
 - Only `2xx` success statuses (`200..299`, excluding `205` and `204` with non-empty output) are accepted, matching `app.go:159`; any collision between `SuccessStatus` and an error status is rejected fail-closed.
 - `204 No Content` emits no `content` block; `200` with `Body struct{}` emits `{}` schema; `204` with non-empty body and unsupported/non-2xx statuses (e.g. `205`, `302`, `400`, `500`) are rejected.
 - `tools/internal/agc/extractor.go` matches runtime `route.go` default `Status` semantics (`PublicPost`/`AuthPost` default to `200`, `TenantPost` defaults to `201`).
+- Declared `ErrorSpec` validation mirrors runtime `error.go` `validateErrorSpecs`: empty `Code`, reserved framework error codes, and statuses outside `400..599` (or `500`) are rejected fail-closed.
+- Standard-less 4xx/5xx error statuses (e.g. `499`) fall back cleanly to the single variant's `Title` (or `"HTTP <status> Error"`) for `Response.Description`.
 - Multiple declared domain errors sharing the same HTTP status (e.g. `409` `DUPLICATE` + `CONFLICT`) are preserved as `oneOf` branches without overwriting.
 - Framework errors (`400`, `401`, `403`, `413`, `415`, `500`, `503`, `504`) match exact runtime `ProblemDetails` `type` URIs: binding errors (`INVALID_JSON`, `INVALID_TYPE`, `VALIDATION_FAILED`, `AMBIGUOUS_INPUT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`) use `https://goort.dev/problems/<CODE>` (with `tenant` routes also permitting lowercase `validation-failed` per `pipeline.go:261`), while pipeline errors use lowercase slugs (`.../unauthenticated`, `.../forbidden`, `.../csrf-rejected`, `.../internal-error`, `.../overloaded`, `.../timeout`). Undeclared errors and panics are masked as `500` without leaking internal strings or PII.
 
@@ -78,7 +80,7 @@ P1a-1 adds deterministic, fail-closed **OpenAPI 3.1.1** specification projection
 
 ## 3. Verification & Performance Summary
 
-All checks were executed on clean `implementationCommit` (`bdffc4c55c86bb8279ad89e7ffa5d3e02783b193`):
+All checks were executed on clean `implementationCommit` (`45eace803e7344ff5307d0f9b228a934ef333cb1`):
 - `./scripts/verify_p1a1.sh` -> **PASS (exit 0)**:
   - `gofmt -l .`: clean
   - Root `GOWORK=off go list -m all`: `github.com/ShumaKitayama/goort` (zero external deps)

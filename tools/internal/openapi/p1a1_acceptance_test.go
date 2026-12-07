@@ -544,6 +544,37 @@ func main() {
 		if _, err := openapi.Project(runFreshAGC(t, badDir), openapi.Options{}); err == nil {
 			t.Fatal("expected Fresh AGC route with Status=500 to be rejected by openapi.Project")
 		}
+
+		// Declared ErrorSpec validation parity with error.go validateErrorSpecs.
+		for _, badErrStatus := range []int{0, 200, 201, 204, 302, 399, 500, 600} {
+			badErrOp := op
+			badErrOp.ErrorSpecs = []agc.ErrorContract{{Code: "BAD_STATUS", Status: badErrStatus, Type: "https://goort.dev/problems/BAD_STATUS", Title: "Bad"}}
+			if _, err := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{badErrOp}), openapi.Options{AuthScheme: "bearer"}); err == nil {
+				t.Fatalf("expected ErrorSpec with status %d to be rejected", badErrStatus)
+			}
+		}
+		emptyCodeOp := op
+		emptyCodeOp.ErrorSpecs = []agc.ErrorContract{{Code: "", Status: 400, Type: "https://goort.dev/problems/empty", Title: "Bad"}}
+		if _, err := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{emptyCodeOp}), openapi.Options{AuthScheme: "bearer"}); err == nil {
+			t.Fatal("expected ErrorSpec with empty Code to be rejected")
+		}
+		reservedCodeOp := op
+		reservedCodeOp.ErrorSpecs = []agc.ErrorContract{{Code: "INVALID_JSON", Status: 400, Type: "https://goort.dev/problems/INVALID_JSON", Title: "Bad"}}
+		if _, err := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{reservedCodeOp}), openapi.Options{AuthScheme: "bearer"}); err == nil {
+			t.Fatal("expected ErrorSpec with reserved Code to be rejected")
+		}
+
+		// Standard-less 4xx/5xx status (499) with Title must succeed with non-empty Description.
+		op499 := op
+		op499.ErrorSpecs = []agc.ErrorContract{{Code: "CLIENT_CLOSED", Status: 499, Type: "https://goort.dev/problems/CLIENT_CLOSED", Title: "Client Closed Request"}}
+		res499, err := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{op499}), openapi.Options{AuthScheme: "bearer"})
+		if err != nil {
+			t.Fatalf("expected ErrorSpec with status 499 to succeed, got: %v", err)
+		}
+		assertValidOAS311(t, oasVal, res499.JSON)
+		if res499.Document.Paths["/items"].Post.Responses["499"].Description != "Client Closed Request" {
+			t.Fatalf("expected 499 Description fallback to Title, got %q", res499.Document.Paths["/items"].Post.Responses["499"].Description)
+		}
 	})
 }
 
@@ -734,6 +765,9 @@ func createItem(ctx goort.TenantContext, req CreateReq) (CreateResp, error) {
 	if act == "conflict" {
 		return CreateResp{}, goort.Fail("CONFLICT")
 	}
+	if act == "closed499" {
+		return CreateResp{}, goort.Fail("CLIENT_CLOSED")
+	}
 	if act == "panic" {
 		panic("secret-leak-should-be-masked")
 	}
@@ -778,6 +812,7 @@ func buildHandler() http.Handler {
 			Errors: []goort.ErrorSpec{
 				{Code: "DUPLICATE", Status: http.StatusConflict, Title: "duplicate item"},
 				{Code: "CONFLICT", Status: http.StatusConflict, Title: "conflict state"},
+				{Code: "CLIENT_CLOSED", Status: 499, Title: "Client Closed Request"},
 			},
 		}, createItem),
 		goort.PublicDelete(goort.PublicSpec{ID: "wire.delete_item", Path: "/items/{id}", Status: http.StatusNoContent}, deleteItem),
@@ -999,6 +1034,9 @@ func main() {
 	}
 	if st, b := doReq("create_409_conflict", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"conflict"}`); st != 409 || !strings.Contains(b, "CONFLICT") {
 		t.Fatalf("expected 409 CONFLICT, got %d %q", st, b)
+	}
+	if st, b := doReq("create_499_client_closed", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"closed499"}`); st != 499 || !strings.Contains(b, "CLIENT_CLOSED") {
+		t.Fatalf("expected 499 CLIENT_CLOSED, got %d %q", st, b)
 	}
 	if st, _ := doReq("create_413", http.MethodPost, "/tenants/t1/items", "/tenants/{tenant}/items", "application/problem+json", "application/json", "Bearer ok", `{"count":"1","action":"`+strings.Repeat("a", 700)+`"}`); st != 413 {
 		t.Fatalf("expected 413, got %d", st)

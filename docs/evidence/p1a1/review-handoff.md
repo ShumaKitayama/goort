@@ -2,11 +2,11 @@
 
 ## 1. Commit & Tree Identity
 - **Repository:** `https://github.com/ShumaKitayama/goort`
-- **Branch:** `p1a-1/fix-review-findings`
+- **Branch:** `p1a-1/fix-errorspec-parity`
 - **Baseline Commit:** `6983ce5f9b535ebd07abbfd8b46d293652bb0c54` (Tree: `60bbf0b2f2a3a1537995da31b3006794b7353a71`)
-- **Prior PR #4 Merge Base:** `73311256764cd43cd777113f998b6664d625969b`
-- **Implementation Commit (Rev 2, verified clean code/tests):** `bdffc4c55c86bb8279ad89e7ffa5d3e02783b193` (Tree: `a07aea7e8d188b70ba682575316b815a992ca4b1`)
-- **Submission Commit (docs/evidence only):** recorded on `HEAD` after this commit (diff vs `bdffc4c55c86bb8279ad89e7ffa5d3e02783b193` is docs/evidence-only).
+- **Prior PR #5 Merge Base:** `bb5de1765863a69ce6c6d22bfeb10d196e78343b`
+- **Implementation Commit (Rev 3, verified clean code/tests):** `45eace803e7344ff5307d0f9b228a934ef333cb1` (Tree: `6aee01d59d4d5d5d5db5e0057daabe227f071a0b`)
+- **Submission Commit (docs/evidence only):** recorded on `HEAD` after this commit (diff vs `45eace803e7344ff5307d0f9b228a934ef333cb1` is docs/evidence-only).
 
 ## 2. Key Implementation Files
 - `tools/internal/openapi/document.go` — OAS 3.1.1 types, `x-goort-*` extensions, `MarshalCanonicalJSON`
@@ -23,7 +23,7 @@
 
 ## 3. Reproduction Commands
 ```bash
-git checkout bdffc4c55c86bb8279ad89e7ffa5d3e02783b193
+git checkout 45eace803e7344ff5307d0f9b228a934ef333cb1
 ./scripts/verify_p1a1.sh
 ```
 
