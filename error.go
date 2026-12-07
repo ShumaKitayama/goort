@@ -2,8 +2,9 @@ package goort
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
+
+	"github.com/ShumaKitayama/goort/internal/schema"
 )
 
 // ErrorCode is a stable, constant identifier for a declared domain error.
@@ -11,36 +12,21 @@ type ErrorCode string
 
 // Reserved framework error codes (RFC 9457 Problem Details).
 const (
-	CodeInvalidJSON          = "INVALID_JSON"
-	CodeInvalidType          = "INVALID_TYPE"
-	CodeValidationFailed     = "VALIDATION_FAILED"
-	CodeAmbiguousInput       = "AMBIGUOUS_INPUT"
-	CodeUnauthenticated      = "UNAUTHENTICATED"
-	CodeForbidden            = "FORBIDDEN"
-	CodeNotFound             = "NOT_FOUND"
-	CodeMethodNotAllowed     = "METHOD_NOT_ALLOWED"
-	CodePayloadTooLarge      = "PAYLOAD_TOO_LARGE"
-	CodeUnsupportedMediaType = "UNSUPPORTED_MEDIA_TYPE"
-	CodeInternalError        = "INTERNAL_ERROR"
-	CodeOverloaded           = "OVERLOADED"
-	CodeRequestTimeout       = "REQUEST_TIMEOUT"
+	CodeInvalidJSON          = schema.CodeInvalidJSON
+	CodeInvalidType          = schema.CodeInvalidType
+	CodeValidationFailed     = schema.CodeValidationFailed
+	CodeAmbiguousInput       = schema.CodeAmbiguousInput
+	CodeUnauthenticated      = schema.CodeUnauthenticated
+	CodeForbidden            = schema.CodeForbidden
+	CodeCSRFRejected         = schema.CodeCSRFRejected
+	CodeNotFound             = schema.CodeNotFound
+	CodeMethodNotAllowed     = schema.CodeMethodNotAllowed
+	CodePayloadTooLarge      = schema.CodePayloadTooLarge
+	CodeUnsupportedMediaType = schema.CodeUnsupportedMediaType
+	CodeInternalError        = schema.CodeInternalError
+	CodeOverloaded           = schema.CodeOverloaded
+	CodeRequestTimeout       = schema.CodeRequestTimeout
 )
-
-var reservedErrorCodes = map[string]struct{}{
-	CodeInvalidJSON:          {},
-	CodeInvalidType:          {},
-	CodeValidationFailed:     {},
-	CodeAmbiguousInput:       {},
-	CodeUnauthenticated:      {},
-	CodeForbidden:            {},
-	CodeNotFound:             {},
-	CodeMethodNotAllowed:     {},
-	CodePayloadTooLarge:      {},
-	CodeUnsupportedMediaType: {},
-	CodeInternalError:        {},
-	CodeOverloaded:           {},
-	CodeRequestTimeout:       {},
-}
 
 // ErrorSpec declares a domain error that a route may return to clients.
 type ErrorSpec struct {
@@ -87,22 +73,15 @@ func validateErrorSpecs(specs []ErrorSpec) ([]ErrorSpec, error) {
 	if len(specs) == 0 {
 		return nil, nil
 	}
-	seen := make(map[ErrorCode]struct{}, len(specs))
+	rules := make([]schema.ErrorSpecRule, len(specs))
+	for i, es := range specs {
+		rules[i] = schema.ErrorSpecRule{Code: string(es.Code), Status: es.Status}
+	}
+	if err := schema.ValidateErrorSpecs(rules); err != nil {
+		return nil, err
+	}
 	out := make([]ErrorSpec, len(specs))
 	for i, es := range specs {
-		if es.Code == "" {
-			return nil, errors.New("ErrorSpec.Code must not be empty")
-		}
-		if _, reserved := reservedErrorCodes[string(es.Code)]; reserved {
-			return nil, fmt.Errorf("ErrorSpec.Code %q conflicts with reserved framework error code", es.Code)
-		}
-		if _, dup := seen[es.Code]; dup {
-			return nil, fmt.Errorf("duplicate ErrorSpec.Code %q", es.Code)
-		}
-		if es.Status < 400 || es.Status > 599 || es.Status == http.StatusInternalServerError {
-			return nil, fmt.Errorf("ErrorSpec %q has invalid HTTP status %d", es.Code, es.Status)
-		}
-		seen[es.Code] = struct{}{}
 		if es.Title == "" {
 			es.Title = http.StatusText(es.Status)
 		}

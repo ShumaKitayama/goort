@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ShumaKitayama/goort"
 	"github.com/ShumaKitayama/goort/internal/schema"
 	"github.com/ShumaKitayama/goort/tools/internal/agc"
 	"github.com/ShumaKitayama/goort/tools/internal/openapi"
@@ -574,6 +575,120 @@ func main() {
 		assertValidOAS311(t, oasVal, res499.JSON)
 		if res499.Document.Paths["/items"].Post.Responses["499"].Description != "Client Closed Request" {
 			t.Fatalf("expected 499 Description fallback to Title, got %q", res499.Document.Paths["/items"].Post.Responses["499"].Description)
+		}
+	})
+
+	t.Run("E06_ErrorSpecRuntimeAndOpenAPIParity", func(t *testing.T) {
+		type parityCase struct {
+			name     string
+			specs    []goort.ErrorSpec
+			wantPass bool
+		}
+		cases := []parityCase{
+			{
+				name:     "valid_409",
+				specs:    []goort.ErrorSpec{{Code: "DUPLICATE", Status: 409, Title: "Duplicate"}},
+				wantPass: true,
+			},
+			{
+				name:     "valid_499_with_title",
+				specs:    []goort.ErrorSpec{{Code: "CLIENT_CLOSED", Status: 499, Title: "Client Closed Request"}},
+				wantPass: true,
+			},
+			{
+				name: "duplicate_identical",
+				specs: []goort.ErrorSpec{
+					{Code: "DUP", Status: 409, Type: "https://goort.dev/problems/DUP", Title: "Dup"},
+					{Code: "DUP", Status: 409, Type: "https://goort.dev/problems/DUP", Title: "Dup"},
+				},
+				wantPass: false,
+			},
+			{
+				name: "duplicate_differing",
+				specs: []goort.ErrorSpec{
+					{Code: "DUP", Status: 409, Title: "Dup1"},
+					{Code: "DUP", Status: 422, Title: "Dup2"},
+				},
+				wantPass: false,
+			},
+			{
+				name:     "reserved_csrf_rejected",
+				specs:    []goort.ErrorSpec{{Code: "CSRF_REJECTED", Status: 403, Title: "Forbidden"}},
+				wantPass: false,
+			},
+			{
+				name:     "reserved_invalid_json",
+				specs:    []goort.ErrorSpec{{Code: "INVALID_JSON", Status: 400, Title: "Bad"}},
+				wantPass: false,
+			},
+			{
+				name:     "reserved_internal_error",
+				specs:    []goort.ErrorSpec{{Code: "INTERNAL_ERROR", Status: 502, Title: "Bad"}},
+				wantPass: false,
+			},
+			{
+				name:     "empty_code",
+				specs:    []goort.ErrorSpec{{Code: "", Status: 400, Title: "Bad"}},
+				wantPass: false,
+			},
+			{
+				name:     "invalid_status_201",
+				specs:    []goort.ErrorSpec{{Code: "CREATED", Status: 201, Title: "Created"}},
+				wantPass: false,
+			},
+			{
+				name:     "invalid_status_500",
+				specs:    []goort.ErrorSpec{{Code: "ERR500", Status: 500, Title: "Err"}},
+				wantPass: false,
+			},
+			{
+				name:     "invalid_status_399",
+				specs:    []goort.ErrorSpec{{Code: "ERR399", Status: 399, Title: "Err"}},
+				wantPass: false,
+			},
+			{
+				name:     "invalid_status_600",
+				specs:    []goort.ErrorSpec{{Code: "ERR600", Status: 600, Title: "Err"}},
+				wantPass: false,
+			},
+		}
+
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				_, rtErr := goort.New(
+					goort.Options{AppID: "parity"},
+					goort.PublicPost(goort.PublicSpec{ID: "parity.post", Path: "/parity", Errors: tc.specs}, func(context.Context, goort.NoInput) (struct{}, error) {
+						return struct{}{}, nil
+					}),
+				)
+				agcSpecs := make([]agc.ErrorContract, len(tc.specs))
+				for i, s := range tc.specs {
+					typ := s.Type
+					if typ == "" {
+						typ = "https://goort.dev/problems/" + string(s.Code)
+					}
+					agcSpecs[i] = agc.ErrorContract{Code: string(s.Code), Status: s.Status, Type: typ, Title: s.Title}
+				}
+				opCase := agc.ContractOperation{
+					EntrypointID:  ep.EntrypointID,
+					OperationID:   "parity.post",
+					Method:        "POST",
+					RoutePattern:  "/parity",
+					SuccessStatus: 200,
+					Access:        agc.AccessContract{Level: "public"},
+					ErrorSpecs:    agcSpecs,
+				}
+				_, oaErr := openapi.Project(minimalGraph([]agc.ContractEntrypoint{ep}, []agc.ContractOperation{opCase}), openapi.Options{})
+				if (rtErr == nil) != tc.wantPass {
+					t.Fatalf("runtime goort.New err=%v, wantPass=%v", rtErr, tc.wantPass)
+				}
+				if (oaErr == nil) != tc.wantPass {
+					t.Fatalf("openapi.Project err=%v, wantPass=%v", oaErr, tc.wantPass)
+				}
+				if (rtErr == nil) != (oaErr == nil) {
+					t.Fatalf("runtime vs OpenAPI parity mismatch: rtErr=%v oaErr=%v", rtErr, oaErr)
+				}
+			})
 		}
 	})
 }
