@@ -1,6 +1,6 @@
 # Architecture and roadmap
 
-## Harness-Native Architecture
+## Harness-native architecture
 
 [GOort RFC v1.1](rfc/goort-RFC-v1.1.md) describes three parts of the development harness.
 

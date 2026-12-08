@@ -23,7 +23,7 @@ Built-in conservative Default Policy (`--policy=builtin`) requires no file. An o
 }
 ```
 
-## Safety Floors & Strict Parsing
+## Safety floors and strict parsing
 - Rejects symlinks, duplicate JSON keys, unknown members, unknown `ruleId`s, and invalid UTF-8.
 - Built-in `BLOCK` / `INVALID` safety-floor rules (`safetyFloor: true`) cannot be downgraded to `REVIEW` or `INFO`.
-- **Trust Boundary:** A local `.goort/policy.json` in an untrusted workspace is not independently trusted (`trustTier: 0`) until P0d-3 Outer Harness enforcement.
+- Trust boundary: A local `.goort/policy.json` in an untrusted workspace is not independently trusted (`trustTier: 0`) until P0d-3 Outer Harness enforcement.

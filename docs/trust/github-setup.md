@@ -11,7 +11,7 @@
 | Restrict who can push / force-push / delete `main` | Required | Required (no admin bypass) |
 | Merge Queue (`merge_group`) | Optional | Recommended |
 
-## 2. General Adopter Onboarding & Bootstrap
+## 2. General adopter onboarding and bootstrap
 1. Copy `.github/workflows/goort-gate.yml` and `.github/CODEOWNERS.template` (as `.github/CODEOWNERS` with real `@OWNER_OR_TEAM`).
 2. Establish initial baseline on `main` via an explicitly reviewed bootstrap PR (`goort snapshot --write`, `goort check --ratchet --bootstrap`).
 3. Configure GitHub Rulesets on `main` requiring `goort-contract-gate` and disabling force-push/deletion.

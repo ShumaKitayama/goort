@@ -6,11 +6,11 @@ Build with AI. Ship with evidence.
 
 [日本語](README.ja.md)
 
-GOort is an early-stage Go framework for building web applications whose route contracts and changes can be checked by people and automation. The current implementation covers **v0.1-P0 (P0a–P0e)**: HTTP runtime, Application Graph Compiler (AGC), Contract Snapshots & Semantic Diff, Policy Ratchet, and Outer Harness Gate. Code generation (OpenAPI / TypeScript SDK, P1a+) and database integrations are planned work.
+GOort is an early-stage Go framework for building web applications whose route contracts and changes can be checked by people and automation. The current implementation covers v0.1-P0 (P0a-P0e): HTTP runtime, Application Graph Compiler (AGC), Contract Snapshots and Semantic Diff, Policy Ratchet, and Outer Harness Gate. Code generation (OpenAPI / TypeScript SDK, P1a+) and database integrations are planned work.
 
-- **AI-Native.** Typed declarations give developers and agents a common source of truth. The design calls for structured feedback and independent verification of changes.
-- **SRE-by-Design.** Runtime profiles apply request deadlines, size limits, and concurrency bounds. Verification commands and recorded results are part of the project.
-- **Go-Native.** The core uses `net/http` and `encoding/json/v2`, has zero third-party Go module dependencies, and exposes a standard `http.Handler`.
+- AI-Native: Typed declarations give developers and agents a common source of truth, with structured feedback and independent verification of changes.
+- SRE-by-Design: Runtime profiles apply request deadlines, size limits, and concurrency bounds, and verification commands and recorded results are part of the project.
+- Go-Native: The core uses `net/http` and `encoding/json/v2`, has zero third-party Go module dependencies, and exposes a standard `http.Handler`.
 
 ## Run a local example
 
@@ -65,14 +65,14 @@ func main() {
 
 Run `GOWORK=off go run .`. In another terminal, `curl -fsS http://127.0.0.1:8080/health` returns `{"status":"ok"}`.
 
-## Available in v0.1-P0 (P0a–P0e)
+## Available in v0.1-P0 (P0a-P0e)
 
-- **Typed routes.** `Public*`, `Auth*`, and `Tenant*` builders cover GET, POST, PUT, PATCH, and DELETE. `goort.New` validates the declarations and builds binding plans. Protected routes use application-provided authentication and authorization hooks.
-- **HTTP contracts.** Go input structs separate `Path`, `Query`, `Headers`, and `Body`. JSON bodies receive strict validation. Declared route errors use RFC 9457 Problem Details. The `tools` module contains schema parity tests that compare static extraction with the runtime schema.
-- **Runtime boundaries.** Request-scoped authorization contexts, cross-origin request checks using `http.CrossOriginProtection`, and `Sensitive[string]` for reducing accidental exposure at supported output boundaries. See the [security policy](SECURITY.md) for scope and reporting.
-- **Reliability controls.** App-wide and profile-level concurrency limits, deadlines, and request and response size limits. Cancellation is cooperative.
-- **Optional telemetry.** `goort.Observer` is the core observation interface. [`adapters/otel`](adapters/otel) is a separate module that connects it to OpenTelemetry tracing and metrics.
-- **Static analysis & Contract Ratchet (`tools/`).** Fresh and incremental AGC (`goort check`, `goort graph`, `goort impact`), operation-scoped Contract Snapshots & Semantic Diff (`goort snapshot`, `goort diff`), Policy Evaluation (`goort policy`), and Outer Harness Gate (`goort gate`) with isolated candidate analysis and signed verification evidence.
+- Typed routes: `Public*`, `Auth*`, and `Tenant*` builders cover GET, POST, PUT, PATCH, and DELETE. `goort.New` validates the declarations and builds binding plans. Protected routes use application-provided authentication and authorization hooks.
+- HTTP contracts: Go input structs separate `Path`, `Query`, `Headers`, and `Body`. JSON bodies receive strict validation. Declared route errors use RFC 9457 Problem Details. The `tools` module contains schema parity tests that compare static extraction with the runtime schema.
+- Runtime boundaries: Request-scoped authorization contexts, cross-origin request checks using `http.CrossOriginProtection`, and `Sensitive[string]` for reducing accidental exposure at supported output boundaries. See the [security policy](SECURITY.md) for scope and reporting.
+- Reliability controls: App-wide and profile-level concurrency limits, deadlines, and request and response size limits. Cancellation is cooperative.
+- Optional telemetry: `goort.Observer` is the core observation interface. [`adapters/otel`](adapters/otel) is a separate module that connects it to OpenTelemetry tracing and metrics.
+- Static analysis and Contract Ratchet (`tools/`): Fresh and incremental AGC (`goort check`, `goort graph`, `goort impact`), operation-scoped Contract Snapshots and Semantic Diff (`goort snapshot`, `goort diff`), Policy Evaluation (`goort policy`), and Outer Harness Gate (`goort gate`) with isolated candidate analysis and signed verification evidence.
 
 ## Architecture and roadmap
 

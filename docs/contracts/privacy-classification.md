@@ -1,11 +1,11 @@
 # GOort Privacy Classification Specification (v0.1-P0e-1)
 
-## 1. Three-State Privacy Semantics
+## 1. Three-state privacy semantics
 1. `sensitive`: Declared via `goort.Sensitive[T]`. Forbidden in Output DTOs and non-Body inputs (`INVALID`).
 2. `non_sensitive`: Explicitly declared via `goort:"non_sensitive"` on leaf fields (or structural `object`/`array` containers whose leaves carry their own classification).
 3. `unknown`: Default for all plain Go leaf fields lacking `goort:"non_sensitive"`. Never implicitly treated as `non_sensitive`.
 
-## 2. Ratchet Policy Rules
+## 2. Ratchet policy rules
 - `GOORT-RATCHET-PRIV-001` (`BLOCK`, SafetyFloor): Downgrading `sensitive` to `non_sensitive`, `unknown`, or legacy `none`.
 - `GOORT-RATCHET-PRIV-002` (`INFO`): Upgrading a field to `sensitive`.
 - `GOORT-RATCHET-PRIV-003` (`REVIEW`, SafetyFloor): Adding any new field (including inside a new Operation, new App, nested struct, or slice element) with `unknown`/`none` classification, or removing `non_sensitive`.
