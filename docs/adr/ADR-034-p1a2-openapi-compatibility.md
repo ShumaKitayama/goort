@@ -5,7 +5,8 @@
 - **Phase:** P1a-2 (Bidirectional OpenAPI Compatibility & Contract Ratchet Integration)
 - **Baseline Commit:** `62dd2a4cc4bf7b0df2068e5b48e8cdecc892b6b4` (Tree: `f7ae465ce780f8fa4e92e944fb6b6c1d87afc1a8`)
 - **Prior PR #8 Merge Base:** `e0c956ca0a311e8c944ca2d4bcb5aaea4bc1f234`
-- **Implementation Commit (Rev 2):** `ba7b8020a87ee977e76cdbe128f9e01023d910fb` (Tree: `ef2c616cafb4bb68fd70d5069b4def0de43275e2`)
+- **Prior PR #9 Merge Base:** `ecf08e2914ae46d3a15dc7f70d9412ac81460d17`
+- **Implementation Commit (Rev 3):** `fc4aef9ca3b3f104dff8563554a450830b4dad73` (Tree: `20a8417ab1a8710c5b6a0f1189cdcba92a9d33ce`)
 - **Verification Environment:** `go version go1.27.4 darwin/arm64`, Apple M1 (8 CPUs), `Darwin 27.2.0 arm64`
 - **Pinned External Tool:** `oasdiff v1.42.0` (`Apache-2.0`, SHA-256 `c76cdd3f75b2c3d87683538e113dc3a20018e83015efcfcff151d5330cd33a40`, installed to `/tmp/goort-p1a2-tools/oasdiff`)
 - **Repository:** `https://github.com/ShumaKitayama/goort`
@@ -35,7 +36,7 @@ P1a-2 integrates pinned external `oasdiff v1.42.0` with GOort's **Fresh AGC** (`
 - Source trees (`.go`, `go.mod`, `go.sum`) are fingerprinted before and after analysis; any concurrent modification during comparison forces `INVALID`.
 
 ### 2.2 Pinned `oasdiff v1.42.0` Security Boundary
-- `ExecRunner` requires an explicit binary path (`--oasdiff-bin` or `GOORT_OASDIFF_BIN`), rejects symlinks/directories, enforces mandatory SHA-256 verification in `--check` mode (`--oasdiff-sha256` / `GOORT_OASDIFF_SHA256`), verifies **exact** `--version` equality (`oasdiff version 1.42.0`), executes via `exec.CommandContext` with an argument slice (no shell), applies finite default timeouts (`DefaultCmdTimeout = 30s` per tool call, `2m` overall CLI default), isolates `0700` temp directories, uses a sanitized environment (`PATH=/usr/bin:/bin`, `HOME`, `TMPDIR`, `LC_ALL=C`, `NO_COLOR=1` — zero inherited secrets), enforces `--allow-external-refs=false`, caps stdout/stderr at `16 MiB`, and rejects empty stdout, corrupt JSON, or non-`{0,1}` exit codes (`102`, `123`, etc.) as `INVALID`.
+- `ExecRunner` requires an explicit binary path (`--oasdiff-bin` or `GOORT_OASDIFF_BIN`), rejects symlinks/directories, enforces mandatory SHA-256 verification in **all modes** (both report mode and `--check` mode via `--oasdiff-sha256` / `GOORT_OASDIFF_SHA256`) before running `oasdiff`, verifies **exact** `--version` equality (`oasdiff version 1.42.0`), executes via `exec.CommandContext` with an argument slice (no shell), applies finite default timeouts (`DefaultCmdTimeout = 30s` per tool call, `2m` overall CLI/Compare default) while rejecting non-positive `--timeout` values (e.g. `-1s`, `0s`) with exit `2`, isolates `0700` temp directories, uses a sanitized environment (`PATH=/usr/bin:/bin`, `HOME`, `TMPDIR`, `LC_ALL=C`, `NO_COLOR=1` — zero inherited secrets), enforces `--allow-external-refs=false`, caps stdout/stderr at `16 MiB`, and rejects empty stdout, corrupt JSON, or non-`{0,1}` exit codes (`102`, `123`, etc.) as `INVALID`.
 
 ### 2.3 Full-Repo Ratchet + Single-App OpenAPI Synthesis
 - `--check` mode **rejects narrowed package patterns** (requiring full-module `./...`), guaranteeing `contracts.SnapshotSet`, `contracts.DiffSnapshotSets`, and `policy.Evaluate` always run across **all** Apps in both repositories before selecting `--entrypoint` for OpenAPI projection. Unselected App `BLOCK`s (e.g., removing `/invoice` in `billing` while checking `--entrypoint=stable`) cannot be bypassed.
@@ -51,7 +52,7 @@ P1a-2 integrates pinned external `oasdiff v1.42.0` with GOort's **Fresh AGC** (`
 
 ## 3. Verification & Performance Summary
 
-All checks were executed on clean `implementationCommit` (`ba7b8020a87ee977e76cdbe128f9e01023d910fb`):
+All checks were executed on clean `implementationCommit` (`fc4aef9ca3b3f104dff8563554a450830b4dad73`):
 - `./scripts/verify_p1a2.sh` -> **PASS (exit 0)**:
   - `gofmt -l .`: clean
   - Root `GOWORK=off go list -m all`: `github.com/ShumaKitayama/goort`

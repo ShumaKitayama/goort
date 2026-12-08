@@ -3,11 +3,11 @@
   "phase": "P1a-2",
   "specRevision": "GOort-P1a-2-Implementation-Spec v1.0",
   "repositoryURL": "https://github.com/ShumaKitayama/goort",
-  "branch": "p1a-2/fix-review-findings",
+  "branch": "p1a-2/fix-sha256-and-timeout",
   "baselineCommit": "62dd2a4cc4bf7b0df2068e5b48e8cdecc892b6b4",
   "baselineTree": "f7ae465ce780f8fa4e92e944fb6b6c1d87afc1a8",
-  "implementationCommit": "ba7b8020a87ee977e76cdbe128f9e01023d910fb",
-  "implementationTree": "ef2c616cafb4bb68fd70d5069b4def0de43275e2",
+  "implementationCommit": "fc4aef9ca3b3f104dff8563554a450830b4dad73",
+  "implementationTree": "20a8417ab1a8710c5b6a0f1189cdcba92a9d33ce",
   "dirtyState": "clean_at_implementation_commit",
   "environment": {
     "os": "Darwin 27.2.0 arm64",
@@ -34,7 +34,7 @@
     },
     {
       "path": "docs/evidence/p1a2/verification-after.log",
-      "sha256": "f77217528791cf7a42ba25522fb965f23f9054af1954c947c590c8ff823c98ea"
+      "sha256": "2ff55614b84e13bf0c61809f1367a9ddbd7710478896e4fbb49364da48aa24b3"
     },
     {
       "path": "docs/evidence/p1a2/benchmark-before.log",
