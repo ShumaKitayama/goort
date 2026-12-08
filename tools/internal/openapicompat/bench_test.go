@@ -1,7 +1,10 @@
 package openapicompat_test
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -66,15 +69,31 @@ func main() {
 	return dir
 }
 
+func benchFileSHA256(b *testing.B, p string) string {
+	b.Helper()
+	f, err := os.Open(p)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		b.Fatal(err)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
 func runCompatBench(b *testing.B, numRoutes int) {
 	oasBin := benchOASDiffBin(b)
+	oasSHA := benchFileSHA256(b, oasBin)
 	baseDir := writeBenchFixture(b, numRoutes)
 	candDir := writeBenchFixture(b, numRoutes)
 	for b.Loop() {
 		res, err := openapicompat.Compare(b.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil || res.Report.Decisions.LocalDecision != openapicompat.DecisionPass {
 			b.Fatalf("Compare failed: err=%v decision=%s", err, res.Report.Decisions.LocalDecision)
