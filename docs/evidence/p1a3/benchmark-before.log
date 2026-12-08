@@ -1,0 +1,30 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  310329	      3686 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  324974	      3696 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  324360	      3692 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	  123210	      9377 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  124956	      9652 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  125764	      9389 ns/op	    9736 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	7.821s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/openapi
+cpu: Apple M1
+BenchmarkProjector_Small-8   	    1392	   1298633 ns/op	  325369 B/op	    1643 allocs/op
+BenchmarkProjector_Small-8   	    1416	    727059 ns/op	  336499 B/op	    1643 allocs/op
+BenchmarkProjector_Small-8   	    1671	    707981 ns/op	  337112 B/op	    1643 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	4.468s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/openapicompat
+cpu: Apple M1
+BenchmarkOpenAPICompat_Small-8   	       2	 847716729 ns/op	23488824 B/op	  113867 allocs/op
+BenchmarkOpenAPICompat_Small-8   	       2	 609506146 ns/op	21356656 B/op	   89090 allocs/op
+BenchmarkOpenAPICompat_Small-8   	       2	 617920625 ns/op	21355152 B/op	   89113 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapicompat	4.596s

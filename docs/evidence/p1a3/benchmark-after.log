@@ -1,0 +1,45 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  317715	      3725 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  283299	      5111 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  335082	      3627 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	  130540	      9153 ns/op	    9733 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  131185	      8960 ns/op	    9734 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  132487	      9066 ns/op	    9734 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	7.596s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/openapi
+cpu: Apple M1
+BenchmarkProjector_Small-8   	    1724	    700320 ns/op	  336178 B/op	    1644 allocs/op
+BenchmarkProjector_Small-8   	    1713	    698424 ns/op	  333697 B/op	    1643 allocs/op
+BenchmarkProjector_Small-8   	    1720	    689926 ns/op	  335600 B/op	    1643 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	3.801s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/openapicompat
+cpu: Apple M1
+BenchmarkOpenAPICompat_Small-8   	       2	 625245084 ns/op	24212084 B/op	  114467 allocs/op
+BenchmarkOpenAPICompat_Small-8   	       2	 621723146 ns/op	22071456 B/op	   89643 allocs/op
+BenchmarkOpenAPICompat_Small-8   	       2	 605105000 ns/op	22051324 B/op	   89581 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapicompat	3.997s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/sdkgen
+cpu: Apple M1
+BenchmarkSDKGen_Small-8    	       1	1296942333 ns/op	15448624 B/op	   94359 allocs/op
+BenchmarkSDKGen_Small-8    	       1	1481389083 ns/op	11263400 B/op	   45102 allocs/op
+BenchmarkSDKGen_Small-8    	       1	1252010791 ns/op	11282400 B/op	   45140 allocs/op
+BenchmarkSDKGen_Medium-8   	       1	1281974333 ns/op	12995744 B/op	   60800 allocs/op
+BenchmarkSDKGen_Medium-8   	       1	1263026167 ns/op	12992040 B/op	   60797 allocs/op
+BenchmarkSDKGen_Medium-8   	       1	1307759209 ns/op	13039688 B/op	   60829 allocs/op
+BenchmarkSDKGen_Large-8    	       1	1341160750 ns/op	18073032 B/op	  106384 allocs/op
+BenchmarkSDKGen_Large-8    	       1	1340072875 ns/op	17853384 B/op	  106294 allocs/op
+BenchmarkSDKGen_Large-8    	       1	1335287792 ns/op	17834656 B/op	  106285 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	12.127s
