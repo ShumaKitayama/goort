@@ -925,6 +925,348 @@ func main() {
 		wireResults = append(wireResults, wireResult{Case: "c03_output_min_relaxed_to_old_schema", Direction: "OldClient<-NewServer", Status: resp.StatusCode, Expected: 200})
 	})
 
+	// C04: Required nullable output added + omitzero optional output added; never confuse omitted vs null vs value.
+	t.Run("P1a2-C04_RequiredNullableAndOmitZeroOutputRealHTTP", func(t *testing.T) {
+		oldProfileSrc := `package main
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"github.com/ShumaKitayama/goort"
+)
+type ProfileOut struct {
+	ID string ` + "`json:\"id\" goort:\"non_sensitive\"`" + `
+}
+func getProfile(_ context.Context, _ goort.NoInput) (ProfileOut, error) {
+	return ProfileOut{ID: "p1"}, nil
+}
+func main() {
+	app, err := goort.New(goort.Options{AppID: "profilesvc"}, goort.PublicGet(goort.PublicSpec{ID: "profile.get", Path: "/profile"}, getProfile))
+	if err != nil { panic(err) }
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil { panic(err) }
+		fmt.Printf("ADDR=%s\n", ln.Addr().String())
+		srv := &http.Server{Handler: app}
+		go func() { _ = srv.Serve(ln) }()
+		ch := make(chan os.Signal, 1)
+		signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
+		<-ch
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+}
+`
+		newProfileSrc := `package main
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"github.com/ShumaKitayama/goort"
+)
+type ProfileIn struct {
+	Query struct {
+		Mode *string ` + "`query:\"mode\" goort:\"non_sensitive\"`" + `
+	}
+}
+type ProfileOut struct {
+	ID    string  ` + "`json:\"id\" goort:\"non_sensitive\"`" + `
+	Nick  *string ` + "`json:\"nick\" goort:\"non_sensitive\"`" + `
+	Extra *string ` + "`json:\"extra,omitzero\" goort:\"non_sensitive\"`" + `
+}
+func getProfile(_ context.Context, in ProfileIn) (ProfileOut, error) {
+	if in.Query.Mode != nil && *in.Query.Mode == "val" {
+		return ProfileOut{ID: "p1", Nick: new("alice"), Extra: new("v1")}, nil
+	}
+	return ProfileOut{ID: "p1", Nick: nil, Extra: nil}, nil
+}
+func main() {
+	app, err := goort.New(goort.Options{AppID: "profilesvc"}, goort.PublicGet(goort.PublicSpec{ID: "profile.get", Path: "/profile"}, getProfile))
+	if err != nil { panic(err) }
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil { panic(err) }
+		fmt.Printf("ADDR=%s\n", ln.Addr().String())
+		srv := &http.Server{Handler: app}
+		go func() { _ = srv.Serve(ln) }()
+		ch := make(chan os.Signal, 1)
+		signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
+		<-ch
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+}
+`
+		bDir := writeFixtureModule(t, map[string]string{"main.go": oldProfileSrc})
+		cDir := writeFixtureModule(t, map[string]string{"main.go": newProfileSrc})
+		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin, ExpectedOASDiffSHA256: oasSHA})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if comp.Report.Decisions.LocalDecision == openapicompat.DecisionInvalid {
+			t.Fatalf("C04: unexpected INVALID: %v (baseDiags=%+v candDiags=%+v)",
+				comp.Report.Decisions.Reasons, comp.BaseAGC.Diagnostics, comp.CandidateAGC.Diagnostics)
+		}
+
+		oldS := startFixtureServer(t, bDir)
+		newS := startFixtureServer(t, cDir)
+		client := &http.Client{Timeout: 3 * time.Second}
+
+		validateProfile200 := func(oasJSON, body []byte) error {
+			var doc map[string]any
+			_ = jsonv2.Unmarshal(oasJSON, &doc)
+			paths := doc["paths"].(map[string]any)
+			sch := paths["/profile"].(map[string]any)["get"].(map[string]any)["responses"].(map[string]any)["200"].(map[string]any)["content"].(map[string]any)["application/json"].(map[string]any)["schema"].(map[string]any)
+			sch["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+			sb, _ := jsonv2.Marshal(sch)
+			sdoc, _ := jsonschema.UnmarshalJSON(bytes.NewReader(sb))
+			c := jsonschema.NewCompiler()
+			_ = c.AddResource("https://goort.local/profile.json", sdoc)
+			compiled, err := c.Compile("https://goort.local/profile.json")
+			if err != nil {
+				return err
+			}
+			inst, _ := jsonschema.UnmarshalJSON(bytes.NewReader(body))
+			return compiled.Validate(inst)
+		}
+
+		// Old server omits both nick and extra: passes Old schema, fails New schema (nick is required even though nullable).
+		rOld, err := client.Get(oldS + "/profile")
+		if err != nil {
+			t.Fatal(err)
+		}
+		bOld, _ := io.ReadAll(rOld.Body)
+		_ = rOld.Body.Close()
+		if rOld.StatusCode != 200 || !strings.Contains(string(bOld), `"id":"p1"`) || strings.Contains(string(bOld), `"nick"`) || strings.Contains(string(bOld), `"extra"`) {
+			t.Fatalf("C04: old output unexpected: %d %q", rOld.StatusCode, string(bOld))
+		}
+		if err := validateProfile200(comp.BaseOpenAPI, bOld); err != nil {
+			t.Fatalf("C04: old output failed Old schema: %v", err)
+		}
+		if err := validateProfile200(comp.CandOpenAPI, bOld); err == nil {
+			t.Fatal("C04: old output missing required nullable 'nick' unexpectedly passed New schema")
+		}
+		wireResults = append(wireResults, wireResult{Case: "c04_old_missing_required_nullable", Direction: "OldServer->NewSchema", Status: rOld.StatusCode, Expected: 200})
+
+		// New server ?mode=null: emits "nick":null (explicit null) and omits "extra" (omitzero).
+		rNull, err := client.Get(newS + "/profile?mode=null")
+		if err != nil {
+			t.Fatal(err)
+		}
+		bNull, _ := io.ReadAll(rNull.Body)
+		_ = rNull.Body.Close()
+		if rNull.StatusCode != 200 || !strings.Contains(string(bNull), `"nick":null`) || strings.Contains(string(bNull), `"extra"`) {
+			t.Fatalf("C04: new null/omit output unexpected: %d %q", rNull.StatusCode, string(bNull))
+		}
+		if err := validateProfile200(comp.CandOpenAPI, bNull); err != nil {
+			t.Fatalf("C04: new null/omit output failed New schema: %v", err)
+		}
+		wireResults = append(wireResults, wireResult{Case: "c04_new_explicit_null_and_omitted", Direction: "NewServer->NewSchema", Status: rNull.StatusCode, Expected: 200})
+
+		// New server ?mode=val: emits "nick":"alice" and "extra":"v1".
+		rVal, err := client.Get(newS + "/profile?mode=val")
+		if err != nil {
+			t.Fatal(err)
+		}
+		bVal, _ := io.ReadAll(rVal.Body)
+		_ = rVal.Body.Close()
+		if rVal.StatusCode != 200 || !strings.Contains(string(bVal), `"nick":"alice"`) || !strings.Contains(string(bVal), `"extra":"v1"`) {
+			t.Fatalf("C04: new val output unexpected: %d %q", rVal.StatusCode, string(bVal))
+		}
+		if err := validateProfile200(comp.CandOpenAPI, bVal); err != nil {
+			t.Fatalf("C04: new val output failed New schema: %v", err)
+		}
+		wireResults = append(wireResults, wireResult{Case: "c04_new_concrete_values", Direction: "NewServer->NewSchema", Status: rVal.StatusCode, Expected: 200})
+	})
+
+	// C05: Nullable add/remove + required/non-null/optional combinations verified on Old & New real loopback HTTP.
+	t.Run("P1a2-C05_NullableRequiredOptionalInputRealHTTP", func(t *testing.T) {
+		mkTagApp := func(tagField string) string {
+			return fmt.Sprintf(`package main
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"github.com/ShumaKitayama/goort"
+)
+type TagIn struct {
+	Body struct {
+		%s
+	}
+}
+type TagOut struct {
+	OK bool `+"`json:\"ok\" goort:\"non_sensitive\"`"+`
+}
+func postTag(_ context.Context, _ TagIn) (TagOut, error) {
+	return TagOut{OK: true}, nil
+}
+func main() {
+	app, err := goort.New(goort.Options{AppID: "tagsvc"}, goort.PublicPost(goort.PublicSpec{ID: "tags.post", Path: "/tags"}, postTag))
+	if err != nil { panic(err) }
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil { panic(err) }
+		fmt.Printf("ADDR=%%s\n", ln.Addr().String())
+		srv := &http.Server{Handler: app}
+		go func() { _ = srv.Serve(ln) }()
+		ch := make(chan os.Signal, 1)
+		signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
+		<-ch
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+}
+`, tagField)
+		}
+		bDir := writeFixtureModule(t, map[string]string{"main.go": mkTagApp("Tag *string `json:\"tag\" goort:\"non_sensitive\"`")})
+		cDir := writeFixtureModule(t, map[string]string{"main.go": mkTagApp("Tag string `json:\"tag\" goort:\"required,non_sensitive\"`")})
+		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin, ExpectedOASDiffSHA256: oasSHA})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if comp.Report.Decisions.LocalDecision != openapicompat.DecisionBlock {
+			t.Fatalf("C05: expected BLOCK when optional+nullable input becomes required+non-null, got %s", comp.Report.Decisions.LocalDecision)
+		}
+
+		oldS := startFixtureServer(t, bDir)
+		newS := startFixtureServer(t, cDir)
+		cases := []struct {
+			name    string
+			payload string
+			wantOld int
+			wantNew int
+		}{
+			{"omitted", `{}`, 200, 400},
+			{"null", `{"tag":null}`, 200, 400},
+			{"value", `{"tag":"ok"}`, 200, 200},
+		}
+		for _, tc := range cases {
+			stOld, _ := httpPostJSON(t, oldS+"/tags", tc.payload)
+			if stOld != tc.wantOld {
+				t.Fatalf("C05 %s -> OldServer: expected %d, got %d", tc.name, tc.wantOld, stOld)
+			}
+			stNew, _ := httpPostJSON(t, newS+"/tags", tc.payload)
+			if stNew != tc.wantNew {
+				t.Fatalf("C05 %s -> NewServer: expected %d, got %d", tc.name, tc.wantNew, stNew)
+			}
+			wireResults = append(wireResults,
+				wireResult{Case: "c05_" + tc.name + "_to_old", Direction: "Client->OldServer", Status: stOld, Expected: tc.wantOld},
+				wireResult{Case: "c05_" + tc.name + "_to_new", Direction: "Client->NewServer", Status: stNew, Expected: tc.wantNew},
+			)
+		}
+	})
+
+	// C09 & C11: Route operationId rename vs compatible wire HTTP + GOort-specific MaxBodyBytes change undetected by standard OAS.
+	t.Run("P1a2-C09_C11_RouteIdentityAndGOortSpecificRatchet", func(t *testing.T) {
+		mkRouteApp := func(opID string, maxBody int64) string {
+			return fmt.Sprintf(`package main
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"github.com/ShumaKitayama/goort"
+)
+type GetIn struct {
+	Path struct {
+		ID string `+"`path:\"id\" goort:\"required,non_sensitive\"`"+`
+	}
+}
+type PostIn struct {
+	Body struct {
+		Name string `+"`json:\"name\" goort:\"required,non_sensitive\"`"+`
+	}
+}
+type Out struct {
+	ID string `+"`json:\"id\" goort:\"non_sensitive\"`"+`
+}
+func getItem(_ context.Context, in GetIn) (Out, error) { return Out{ID: in.Path.ID}, nil }
+func postItem(_ context.Context, in PostIn) (Out, error) { return Out{ID: in.Body.Name}, nil }
+func main() {
+	app, err := goort.New(
+		goort.Options{AppID: "itemsvc", MaxBodyBytes: %d},
+		goort.PublicGet(goort.PublicSpec{ID: %q, Path: "/items/{id}"}, getItem),
+		goort.PublicPost(goort.PublicSpec{ID: "items.create", Path: "/items"}, postItem),
+	)
+	if err != nil { panic(err) }
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil { panic(err) }
+		fmt.Printf("ADDR=%%s\n", ln.Addr().String())
+		srv := &http.Server{Handler: app}
+		go func() { _ = srv.Serve(ln) }()
+		ch := make(chan os.Signal, 1)
+		signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
+		<-ch
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+}
+`, maxBody, opID)
+		}
+		// C09: operationId rename with identical wire path/response.
+		bOpDir := writeFixtureModule(t, map[string]string{"main.go": mkRouteApp("items.get", 65536)})
+		cOpDir := writeFixtureModule(t, map[string]string{"main.go": mkRouteApp("items.fetch", 65536)})
+		compOp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bOpDir, CandidateDir: cOpDir, OASDiffBin: oasBin, ExpectedOASDiffSHA256: oasSHA})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if compOp.Report.Decisions.LocalDecision == openapicompat.DecisionPass || compOp.Report.Decisions.LocalDecision == openapicompat.DecisionInvalid || !compOp.Report.ContractDiff.HasChanges {
+			t.Fatalf("C09: expected non-PASS/non-INVALID and ContractDiff.HasChanges=true on operationId rename, got decision=%s hasChanges=%v reasons=%v baseDiags=%+v",
+				compOp.Report.Decisions.LocalDecision, compOp.Report.ContractDiff.HasChanges, compOp.Report.Decisions.Reasons, compOp.BaseAGC.Diagnostics)
+		}
+		oldOpS := startFixtureServer(t, bOpDir)
+		newOpS := startFixtureServer(t, cOpDir)
+		for _, baseURL := range []string{oldOpS, newOpS} {
+			r, err := (&http.Client{Timeout: 3 * time.Second}).Get(baseURL + "/items/42")
+			if err != nil {
+				t.Fatal(err)
+			}
+			_ = r.Body.Close()
+			if r.StatusCode != 200 {
+				t.Fatalf("C09: expected wire GET /items/42 -> 200 on %s, got %d", baseURL, r.StatusCode)
+			}
+		}
+		wireResults = append(wireResults, wireResult{Case: "c09_opid_rename_wire_ok", Direction: "OldClient->NewServer", Status: 200, Expected: 200})
+
+		// C11: MaxBodyBytes reduction is invisible to standard OAS diff, but captured by GOort ContractDiff/Ratchet.
+		cLimDir := writeFixtureModule(t, map[string]string{"main.go": mkRouteApp("items.get", 4096)})
+		compLim, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bOpDir, CandidateDir: cLimDir, OASDiffBin: oasBin, ExpectedOASDiffSHA256: oasSHA})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if compLim.Report.Decisions.OpenAPIDecision != "NO_BREAKING_CHANGE_DETECTED" {
+			t.Fatalf("C11: expected standard OpenAPI diff to report NO_BREAKING_CHANGE_DETECTED for MaxBodyBytes change, got %s", compLim.Report.Decisions.OpenAPIDecision)
+		}
+		if !compLim.Report.ContractDiff.HasChanges || compLim.Report.Decisions.RatchetDecision == policy.DecisionPass {
+			t.Fatalf("C11: expected ContractDiff/Ratchet to catch MaxBodyBytes change, got hasChanges=%v ratchet=%s",
+				compLim.Report.ContractDiff.HasChanges, compLim.Report.Decisions.RatchetDecision)
+		}
+	})
+
 	// C07: 200 <-> 204 change and implicit HEAD empty body verified with real loopback HTTP.
 	t.Run("P1a2-C07_Status200To204AndImplicitHeadRealHTTP", func(t *testing.T) {
 		mkStatusApp := func(noContent bool) string {
