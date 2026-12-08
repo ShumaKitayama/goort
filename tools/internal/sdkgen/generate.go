@@ -49,11 +49,12 @@ func Generate(ctx context.Context, req Request) (Result, error) {
 			},
 			Verification: VerificationSummary{
 				StaticAnalysis:            "FAIL",
-				RuntimeResponseValidation: RuntimeRespValidation,
+				RuntimeRequestValidation:  "NOT_RUN",
+				RuntimeResponseValidation: "NOT_RUN",
 				RuntimeRegistryParity:     "NOT_RUN",
 				BusinessAuthorization:     "UNKNOWN",
 				TrustTier:                 "Tier 0 (local_untrusted)",
-				Note:                      "Static TypeScript SDK generation only; does not validate runtime responses, registry parity, or business authorization.",
+				Note:                      "Generates TypeScript SDK with Valibot runtime request/response/problem validation; does not validate runtime registry parity or business authorization.",
 			},
 			NextAction: agc.ActionFix,
 		},
@@ -176,13 +177,14 @@ func Generate(ctx context.Context, req Request) (Result, error) {
 	defer os.RemoveAll(stageDir)
 
 	tGen := time.Now()
-	ops, err := runner.Generate(ctx, proj.JSON, stageDir)
+	genOut, err := runner.Generate(ctx, proj.JSON, stageDir)
 	res.Execution.GenerateMS = float64(time.Since(tGen).Microseconds()) / 1000.0
 	if err != nil {
 		res.Execution.FailedStage = "sdk_generate"
 		res.Execution.TotalMS = float64(time.Since(totalStart).Microseconds()) / 1000.0
 		return res, err
 	}
+	ops := genOut.Operations
 
 	fileBytes, managedFiles, aggDigest, err := collectGeneratedFiles(stageDir)
 	if err != nil {
@@ -197,6 +199,22 @@ func Generate(ctx context.Context, req Request) (Result, error) {
 	}
 	if ops == nil {
 		ops = []OperationMapping{}
+	}
+	coverage := genOut.ValidationCoverage
+	if coverage == nil {
+		coverage = []ValidationCoverageEntry{}
+	}
+	var validatorDigest string
+	for _, mf := range managedFiles {
+		if mf.Path == "goort-validators.gen.ts" {
+			validatorDigest = mf.SHA256
+			break
+		}
+	}
+	if validatorDigest == "" {
+		res.Execution.FailedStage = "sdk_collect"
+		res.Execution.TotalMS = float64(time.Since(totalStart).Microseconds()) / 1000.0
+		return res, errors.New("missing generated goort-validators.gen.ts")
 	}
 
 	manifest := SDKManifest{
@@ -216,10 +234,18 @@ func Generate(ctx context.Context, req Request) (Result, error) {
 			BuildFlags:     flags,
 		},
 		Generator:                 genMeta,
-		RuntimeResponseValidation: RuntimeRespValidation,
-		Operations:                ops,
-		Files:                     managedFiles,
-		AggregateDigest:           aggDigest,
+		RuntimeRequestValidation:  genOut.RuntimeRequestValidation,
+		RuntimeResponseValidation: genOut.RuntimeResponseValidation,
+		ValidatorBinding: ValidatorBindingSummary{
+			OperationCount:  len(ops),
+			ValidatorFile:   "goort-validators.gen.ts",
+			ValidatorDigest: validatorDigest,
+		},
+		ValidationCoverage: coverage,
+		DecoderPolicy:      genOut.DecoderPolicy,
+		Operations:         ops,
+		Files:              managedFiles,
+		AggregateDigest:    aggDigest,
 	}
 	manifestBytes, err := json.Marshal(manifest, json.Deterministic(true))
 	if err != nil {
@@ -251,6 +277,8 @@ func Generate(ctx context.Context, req Request) (Result, error) {
 		ManagedPaths:    managedPaths,
 	}
 	res.Report.Verification.StaticAnalysis = "PASS"
+	res.Report.Verification.RuntimeRequestValidation = genOut.RuntimeRequestValidation
+	res.Report.Verification.RuntimeResponseValidation = genOut.RuntimeResponseValidation
 
 	tPub := time.Now()
 	if req.Check {

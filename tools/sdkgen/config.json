@@ -1,9 +1,12 @@
 {
-  "profile": "goort-heyapi-ts-v1",
+  "profile": "goort-heyapi-ts-valibot-v1",
   "heyApiPackage": "@hey-api/openapi-ts",
   "heyApiVersion": "0.99.0",
   "typescriptVersion": "6.0.3",
+  "validatorPackage": "valibot",
+  "validatorVersion": "1.6.0",
   "plugins": [
-    "@hey-api/typescript"
+    "@hey-api/typescript",
+    "valibot"
   ]
 }
