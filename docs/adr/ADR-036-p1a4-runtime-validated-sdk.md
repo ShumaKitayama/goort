@@ -4,7 +4,7 @@
 - **Date:** 2026-12-08
 - **Phase:** P1a-4 (Runtime-Validated TypeScript SDK & Adversarial Wire Compatibility)
 - **Baseline Commit (`main`):** `b57e5c6c620047c387e8422ff5cd9b404e69a3fe` (shares identical code tree with ADR-035 verified implementation `a644ab744c778ed8ecbf57375b0e600370535068`)
-- **Implementation Commit:** `ea08eb5be10c58f617152296204e94980e742c43` (Tree: `721c83dde0c6d8bed0140ff8bd1cf66398458f38`)
+- **Implementation Commit:** `360e5000d0119f3133e329580b52223f58bb2bc1` (Tree: `27ba7334b06be666ed3943f1ec73673862db199c`)
 - **Verification Environment:** `go version go1.27.4 darwin/arm64`, `node v26.12.0`, `npm 11.20.0`, `Google Chrome 158.0.8127.108`, Apple M1 (8 CPUs)
 - **Pinned External Toolchain:** `@hey-api/openapi-ts@0.99.0` (MIT) + `typescript@6.0.3` (Apache-2.0) + `valibot@1.6.0` (MIT), lockfile SHA-256 computed in `evidence-manifest.json`
 - **Repository:** `https://github.com/ShumaKitayama/goort`
@@ -31,7 +31,7 @@ Probed `@hey-api/openapi-ts@0.99.0` with `valibot@1.6.0` vs `zod@4.6.7` against 
   - Smaller footprint (`1,893,212` bytes on disk; `valibot/dist/index.min.mjs`: `61,326` bytes raw / `14,009` bytes gzip) and tree-shakeable.
 - **GOort Thin Refinement Layer (`goort-validators.gen.ts`):**
   - Derived deterministically from the same canonical OpenAPI 3.1.1 JSON alongside `types.gen.ts` and `valibot.gen.ts`.
-  - Emits `v.looseObject` for output schemas, `v.strictObject` for input sections, exact `goortOneOf` / `goortAllOf` composition, significant-digit-bounded `BigInt` range checks for `x-goort-int64-range` (`int64_string`/`int64_text`, accepting arbitrary leading zeros to match Go `strconv.ParseInt`), finite `float64` / signed 32-bit `int32` checks, Unicode rune length (`Array.from(s).length`), and Go-parity `uuid`/`email`/`date-time` checks.
+  - Emits `v.looseObject` for output schemas, `v.strictObject` for input sections, exact `goortOneOf` / `goortAllOf` composition (including same-level sibling keywords alongside `allOf`/`oneOf`/`anyOf`), significant-digit-bounded `BigInt` range checks for `x-goort-int64-range` (`int64_string`/`int64_text`, accepting arbitrary leading zeros and rejecting `+` to match Go `isStrictInt64String`), finite `float64` / signed 32-bit `int32` checks, Unicode rune length (`Array.from(s).length`), and Go-parity `uuid`/`email`/`date-time` checks.
 
 ## 3. Wire Semantics, Bounded Decode & Anti-Bypass
 
@@ -44,7 +44,7 @@ Probed `@hey-api/openapi-ts@0.99.0` with `valibot@1.6.0` vs `zod@4.6.7` against 
 
 ## 4. Verification, Browser E2E & Benchmarks
 
-All checks ran on clean `implementationCommit` (`ea08eb5be10c58f617152296204e94980e742c43`):
+All checks ran on clean `implementationCommit` (`360e5000d0119f3133e329580b52223f58bb2bc1`):
 - `./scripts/verify_p1a4.sh` -> **PASS (exit 0)**: `gofmt`, zero root deps, 3-module `build`/`vet`/`test`/`-race`, all 10 fuzz targets (3s each), P1a-0/1/2/3/4 fail-closed selected tests (**45/45** P1a-4 IDs PASS), and `E07` negative self-tests.
 - **Real Headless Browser (`D06`, `Google Chrome 158.0.8127.108`):** Verified ESM SDK under strict CSP (`default-src 'self'; script-src 'self'; connect-src 'self'`) for valid Fetch, pre-fetch `validation_error`, invalid response `decode_error`, and `AbortSignal`.
 - **Benchmarks (`benchmark-before.log` vs `benchmark-after.log`, Apple M1, Go 1.27.4, 3 runs):**
@@ -53,8 +53,8 @@ All checks ran on clean `implementationCommit` (`ea08eb5be10c58f617152296204e949
   - `BenchmarkProjector_Small-8`: `726.7–772.3 µs/op`
   - `BenchmarkOpenAPICompat_Small-8`: `597.4–628.6 ms/op`
   - `BenchmarkSDKGen_Small-8`: `1.273–1.282 s/op`, `Medium-8`: `1.297–1.461 s/op`, `Large-8`: `1.354–1.371 s/op` (RFC `<= 1s` p95 target remains unmet due to Fresh AGC + Node startup).
-  - **F02 Per-Stage Breakdown (`gen` / `check`):** Small `gen` `1389.73 ms` (`freshAgcMs=257.59`, `projectionMs=0.43`, `generateMs=585.70`, `publishMs=1.41`), `check` `1255.06 ms`; Large `gen` `1410.75 ms`, `check` `1371.16 ms`.
-  - **F03 Runtime Overhead (30 warm samples × 1000 ops):** `JSON.parse` baseline `mean=0.398ms` (`p95=0.505ms`) vs `JSON.parse + Valibot` `mean=1.355ms` (`p95=1.848ms`), `valibot/dist/index.min.mjs` `85,542` bytes raw / `14,825` bytes gzip.
+  - **F02 Per-Stage Breakdown (`gen` / `check` & Node/Codegen split):** Small `gen` `1389.73 ms` (`freshAgcMs=257.59`, `projectionMs=0.43`, `generateMs=585.70`, `publishMs=1.41`), `check` `1255.06 ms`; Large `gen` `1410.75 ms`, `check` `1371.16 ms`. Node startup+probe `301.57 ms`, `@hey-api/openapi-ts` codegen `65.03 ms`, `goort-validators.gen.ts` + I/O delta `12.95 ms`.
+  - **F03 Runtime Overhead, Real-HTTP & Init/Memory:** `JSON.parse` baseline `mean=0.398ms` vs `JSON.parse + Valibot` `mean=1.355ms` (30×1000 ops); real-HTTP `rawRequest` `mean=0.251ms` vs validated `healthGet` `mean=0.243ms` / `ordersCreate` `mean=0.312ms`; ESM import/init `8.47 ms`, `deltaHeap=968,152` bytes; `valibot/dist/index.min.mjs` `85,542` bytes raw / `14,825` bytes gzip.
 
 ## 5. Open Tracks & Scope Boundaries
 

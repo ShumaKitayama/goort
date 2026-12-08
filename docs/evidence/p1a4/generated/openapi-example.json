@@ -1398,7 +1398,7 @@
             "explode": true,
             "schema": {
               "type": "string",
-              "pattern": "^[+-]?[0-9]+$",
+              "pattern": "^-?[0-9]+$",
               "x-goort-wire-format": "int64_text",
               "x-goort-int64-range": {
                 "minimum": "-9223372036854775808",

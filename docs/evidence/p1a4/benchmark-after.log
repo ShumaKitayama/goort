@@ -59,3 +59,17 @@ JSON.parse only (P1a-3 baseline): mean=0.398ms p95=0.505ms (per 1000 ops)
 JSON.parse + Valibot valid resp : mean=1.355ms p95=1.848ms (per 1000 ops)
 Valibot invalid resp rejection  : mean=0.524ms p95=0.821ms (per 1000 ops)
 Valibot known problem (409 DUP) : mean=0.296ms p95=0.421ms (per 1000 ops)
+
+=== F02 Node Startup vs Validator Codegen Breakdown ===
+Node startup + --probe (5 runs mean): 301.57 ms
+In-process @hey-api/openapi-ts (ts+valibot): 65.03 ms
+Full generate.mjs subprocess (incl. goort-validators.gen.ts): 379.54 ms (goort-validators+io delta=12.95 ms)
+
+=== F03 Real-HTTP SDK Comparison, Init & Memory (30 warm samples) ===
+ESM SDK+Valibot import/init: 8.47 ms
+Memory rss/heapUsed before import: rss=19417800 heapUsed=8060712
+Memory rss/heapUsed after import : rss=22793312 heapUsed=9028864 (deltaHeap=968152)
+Memory rss/heapUsed after 90 HTTP: rss=48665040 heapUsed=15561368
+Real-HTTP rawRequest GET /health (unvalidated): mean=0.251ms p95=0.341ms
+Real-HTTP healthGet (validated)               : mean=0.243ms p95=0.299ms
+Real-HTTP ordersCreate (req+resp validated)   : mean=0.312ms p95=0.442ms

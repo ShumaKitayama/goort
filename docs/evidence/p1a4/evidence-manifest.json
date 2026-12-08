@@ -5,8 +5,8 @@
   "repositoryURL": "https://github.com/ShumaKitayama/goort",
   "branch": "p1a-4/runtime-validated-sdk",
   "baselineCommit": "b57e5c6c620047c387e8422ff5cd9b404e69a3fe",
-  "implementationCommit": "ea08eb5be10c58f617152296204e94980e742c43",
-  "implementationTree": "721c83dde0c6d8bed0140ff8bd1cf66398458f38",
+  "implementationCommit": "360e5000d0119f3133e329580b52223f58bb2bc1",
+  "implementationTree": "27ba7334b06be666ed3943f1ec73673862db199c",
   "dirtyState": "clean_at_implementation_commit",
   "environment": {
     "os": "Darwin arm64",
@@ -42,7 +42,7 @@
     },
     {
       "path": "docs/evidence/p1a4/verification-after.log",
-      "sha256": "5d5ad4f0e869329d826be0bb9c43f7cf070c9e9cf6639c0bdb532264aa6eaf29"
+      "sha256": "64f046262bac16700e9fe6a87d3134d0b20e939d657c4e8dc233264d7e73b753"
     },
     {
       "path": "docs/evidence/p1a4/benchmark-before.log",
@@ -50,7 +50,7 @@
     },
     {
       "path": "docs/evidence/p1a4/benchmark-after.log",
-      "sha256": "de81b0542b002bf3844c946a30f10c7ca90c1925a338d742c71d7e5c2d856c08"
+      "sha256": "56ff5a17c710275cca9f9c091dfde858b2825ca61294aea89740c0ca1291391d"
     },
     {
       "path": "docs/evidence/p1a4/validator-probe.log",
@@ -68,15 +68,15 @@
   "generatedArtifacts": [
     {
       "path": "docs/evidence/p1a4/generated/openapi-example.json",
-      "sha256": "1f3955cdfa98d954371c8b37d8ef0b2fd2b4faf8e8c35bb1c18ff7c260f61bc2"
+      "sha256": "8ca2c7e1d2a5658cfeafb84e2095cc316173a00a26e18df4dee75043dc55eea9"
     },
     {
       "path": "docs/evidence/p1a4/generated/goort-sdk.manifest.json",
-      "sha256": "94cf572422e86a019a72a3b8eb845dae73a2a2e904b615e130b7fd8a256ad1b2"
+      "sha256": "ce22a86ce2ebd1c168d3c3edd5ed895e90fabead5cd88f85a25b8a4d61e83fa6"
     },
     {
       "path": "docs/evidence/p1a4/generated/sdk-file-digests.json",
-      "sha256": "330716592c799555b24b81cfe763cdb231b75c3a184bd90a1de9eecf4b011a0f"
+      "sha256": "205bd24cad6d351621252b71a82bbb66bc97a8cf6ea0fecb21f13e749066267e"
     },
     {
       "path": "docs/evidence/p1a4/generated/typecheck-results.json",
@@ -84,11 +84,11 @@
     },
     {
       "path": "docs/evidence/p1a4/generated/adversarial-wire-results.json",
-      "sha256": "aa3bc30e017bd0c8229f9e4b2e837f27397cedf79d4ebf5dd3144b6d4fb982cb"
+      "sha256": "b25645dde927dd58ac14982c0f3d8034f65c67da5c57f54df36b2a9fd1bd461f"
     },
     {
       "path": "docs/evidence/p1a4/generated/directional-compatibility-results.json",
-      "sha256": "68bc8abcb5649a7843f71c5ba6c5409874396a75edbe1e3a1bbc5b1eb4c70269"
+      "sha256": "1dbd9da887d2dd16119ecd2b01db0810976ac015b9d19871f553255d8d5b878b"
     },
     {
       "path": "docs/evidence/p1a4/generated/browser-results.json",
