@@ -1391,6 +1391,24 @@
             "x-goort-duplicate-policy": "reject_duplicate_values_at_runtime"
           },
           {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[+-]?[0-9]+$",
+              "x-goort-wire-format": "int64_text",
+              "x-goort-int64-range": {
+                "minimum": "-9223372036854775808",
+                "maximum": "9223372036854775807"
+              },
+              "x-goort-privacy": "non_sensitive"
+            },
+            "x-goort-duplicate-policy": "reject_duplicate_values_at_runtime"
+          },
+          {
             "name": "X-Trace",
             "in": "header",
             "required": true,
@@ -2624,7 +2642,7 @@
   },
   "x-goort-projection-version": "goort.openapi/v1",
   "x-goort-entrypoint-id": "p1a4app",
-  "x-goort-entrypoint-digest": "f5a5a4e0244e1066cb16b6363ae7d67be15a63f5119684a09e0895b3d280edee",
+  "x-goort-entrypoint-digest": "0be0ac8b54c11234263e4d03951db44d70505816ea0a63de7b5c3a7ed620dd6b",
   "x-goort-entrypoint": {
     "globalConcurrency": "48",
     "csrf": {

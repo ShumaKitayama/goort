@@ -45,3 +45,17 @@ PASS
 ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	288.611s
 === F03 Valibot Bundle Size ===
 valibot/dist/index.min.mjs raw=85542 bytes, gzip=14825 bytes
+
+=== F02 Per-Stage gen & check Breakdown (Small=3, Medium=15, Large=50) ===
+F02 Small  gen  : totalMs=1389.73 freshAgcMs=257.59 projectionMs=0.43 generateMs=585.70 publishMs=1.41
+F02 Small  check: totalMs=1255.06 freshAgcMs=182.97 projectionMs=0.36 generateMs=575.08 publishMs=0.58
+F02 Medium gen  : totalMs=1327.13 freshAgcMs=222.01 projectionMs=1.37 generateMs=605.07 publishMs=1.33
+F02 Medium check: totalMs=1308.88 freshAgcMs=197.83 projectionMs=1.80 generateMs=603.03 publishMs=0.67
+F02 Large  gen  : totalMs=1410.75 freshAgcMs=234.69 projectionMs=2.79 generateMs=672.28 publishMs=1.37
+F02 Large  check: totalMs=1371.16 freshAgcMs=188.00 projectionMs=2.75 generateMs=669.47 publishMs=0.93
+
+=== F03 Runtime Validation Overhead (30 warm samples x 1000 ops) ===
+JSON.parse only (P1a-3 baseline): mean=0.398ms p95=0.505ms (per 1000 ops)
+JSON.parse + Valibot valid resp : mean=1.355ms p95=1.848ms (per 1000 ops)
+Valibot invalid resp rejection  : mean=0.524ms p95=0.821ms (per 1000 ops)
+Valibot known problem (409 DUP) : mean=0.296ms p95=0.421ms (per 1000 ops)
