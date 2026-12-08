@@ -2,10 +2,10 @@
 
 ## 1. Commit & Tree Identity
 - **Repository:** `https://github.com/ShumaKitayama/goort`
-- **Branch:** `p1a-3/typescript-sdk-gen`
-- **Baseline Commit (`main`):** `df5e75087f2a44833b69922cf4974147c07871a0`
-- **Implementation Commit (verified clean code/tests):** `885ae99f701f449d72169503994477763a980574` (Tree: `e3341c8545277ed04a70b993efe7a53a60ad6049`)
-- **Submission Commit (docs/evidence only):** recorded on `HEAD` after `885ae99f701f449d72169503994477763a980574` (diff is strictly `docs/adr/ADR-035...` and `docs/evidence/p1a3/...`).
+- **Branch:** `p1a-3/fix-review-findings`
+- **Baseline Commit (`main`):** `b52d295ccb1813359675e87bb4fd93c8459953e5`
+- **Implementation Commit (verified clean code/tests):** `200702d76b58f3f3dee9665d74e4fb0c0d0c89d6` (Tree: `c3ae226681779928aaf08ca68cbe19336dd6dc89`)
+- **Submission Commit (docs/evidence only):** recorded on `HEAD` after `200702d76b58f3f3dee9665d74e4fb0c0d0c89d6` (diff is strictly `docs/adr/ADR-035...` and `docs/evidence/p1a3/...`).
 
 ## 2. Pinned External Toolchain Reproduction
 ```bash
@@ -27,7 +27,7 @@ cp tools/sdkgen/package.json tools/sdkgen/package-lock.json tools/sdkgen/config.
 
 ## 4. One-Command Verification
 ```bash
-git checkout 885ae99f701f449d72169503994477763a980574
+git checkout 200702d76b58f3f3dee9665d74e4fb0c0d0c89d6
 GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff GOORT_SDKGEN_DIR=/tmp/goort-p1a3-tools ./scripts/verify_p1a3.sh
 ```
 
