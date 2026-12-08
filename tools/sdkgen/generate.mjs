@@ -69,6 +69,14 @@ function extractDeclaredErrors(op) {
     const schema = resp?.content?.['application/problem+json']?.schema;
     if (!schema) continue;
     const variants = [];
+    const extractStringChoices = (prop) => {
+      if (!prop || typeof prop !== 'object') return [];
+      if (typeof prop.const === 'string') return [prop.const];
+      if (Array.isArray(prop.enum)) {
+        return prop.enum.filter((item) => typeof item === 'string');
+      }
+      return [];
+    };
     const collectVariant = (s) => {
       if (!s || typeof s !== 'object') return;
       if (Array.isArray(s.oneOf)) {
@@ -83,19 +91,19 @@ function extractDeclaredErrors(op) {
           }
         }
         const code = props.code?.const;
-        const type = props.type?.const;
+        const types = extractStringChoices(props.type);
         const title = props.title?.const;
-        if (typeof code === 'string' && typeof type === 'string' && typeof title === 'string') {
-          variants.push({ code, type, title });
+        if (typeof code === 'string' && types.length > 0 && typeof title === 'string') {
+          variants.push({ code, types, title });
         }
         return;
       }
       if (s.properties) {
         const code = s.properties.code?.const;
-        const type = s.properties.type?.const;
+        const types = extractStringChoices(s.properties.type);
         const title = s.properties.title?.const;
-        if (typeof code === 'string' && typeof type === 'string' && typeof title === 'string') {
-          variants.push({ code, type, title });
+        if (typeof code === 'string' && types.length > 0 && typeof title === 'string') {
+          variants.push({ code, types, title });
         }
       }
     };
@@ -238,7 +246,6 @@ export interface GoortKnownProblem<TProblem> {
   kind: 'known_problem';
   status: number;
   problem: TProblem;
-  headers: Headers;
 }
 
 export interface GoortUnknownProblem {
@@ -249,7 +256,6 @@ export interface GoortUnknownProblem {
   title?: string;
   problemType?: string;
   message: string;
-  headers: Headers;
 }
 
 export interface GoortDecodeError {
@@ -257,7 +263,6 @@ export interface GoortDecodeError {
   kind: 'decode_error';
   status: number;
   message: string;
-  headers: Headers;
 }
 
 export interface GoortTransportError {
@@ -282,7 +287,7 @@ export type GoortResult<TData, TKnownProblem> =
 
 export interface DeclaredErrorSpec {
   readonly code: string;
-  readonly type: string;
+  readonly types: readonly string[];
   readonly title: string;
 }
 
@@ -441,17 +446,26 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
         if (spec.authMode === 'none') {
           reqHeaders.delete('authorization');
         } else if (spec.authMode === 'bearer' && config.getBearerToken && !reqHeaders.has('authorization')) {
-          const tok = await config.getBearerToken();
+          let tok: string | undefined;
+          try {
+            tok = await config.getBearerToken();
+          } catch {
+            return {
+              ok: false,
+              kind: 'transport_error',
+              message: 'authentication token unavailable',
+            };
+          }
           if (typeof tok === 'string' && tok !== '') {
             assertSafeHeaderEntry('Authorization', \`Bearer \${tok}\`);
             reqHeaders.set('Authorization', \`Bearer \${tok}\`);
           }
         }
-      } catch (err) {
+      } catch {
         return {
           ok: false,
           kind: 'transport_error',
-          message: err instanceof Error ? err.message : 'invalid request',
+          message: 'invalid request',
         };
       }
 
@@ -499,7 +513,6 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
             kind: 'unknown_problem',
             status: response.status,
             message: 'unexpected content-type on success response',
-            headers: response.headers,
           };
         }
         let text: string;
@@ -509,10 +522,10 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
           if (options?.signal?.aborted || isAbortError(err)) {
             return { ok: false, kind: 'aborted', message: 'request aborted' };
           }
-          return { ok: false, kind: 'decode_error', status: response.status, message: 'failed reading response body', headers: response.headers };
+          return { ok: false, kind: 'decode_error', status: response.status, message: 'failed reading response body' };
         }
         if (text.trim() === '') {
-          return { ok: false, kind: 'decode_error', status: response.status, message: 'empty JSON response body', headers: response.headers };
+          return { ok: false, kind: 'decode_error', status: response.status, message: 'empty JSON response body' };
         }
         try {
           const parsed = JSON.parse(text) as TData;
@@ -524,7 +537,7 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
             headers: response.headers,
           };
         } catch {
-          return { ok: false, kind: 'decode_error', status: response.status, message: 'invalid JSON response body', headers: response.headers };
+          return { ok: false, kind: 'decode_error', status: response.status, message: 'invalid JSON response body' };
         }
       }
 
@@ -534,13 +547,13 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
         try {
           text = await response.text();
         } catch {
-          return { ok: false, kind: 'decode_error', status: response.status, message: 'failed reading error body', headers: response.headers };
+          return { ok: false, kind: 'decode_error', status: response.status, message: 'failed reading error body' };
         }
         let rawObj: unknown;
         try {
           rawObj = JSON.parse(text);
         } catch {
-          return { ok: false, kind: 'decode_error', status: response.status, message: 'invalid JSON problem body', headers: response.headers };
+          return { ok: false, kind: 'decode_error', status: response.status, message: 'invalid JSON problem body' };
         }
         if (rawObj && typeof rawObj === 'object' && !Array.isArray(rawObj)) {
           const rec = rawObj as Record<string, unknown>;
@@ -548,14 +561,15 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
             (d) =>
               rec.status === response.status &&
               rec.code === d.code &&
-              rec.type === d.type &&
+              typeof rec.type === 'string' &&
+              d.types.includes(rec.type) &&
               rec.title === d.title,
           );
           if (matched) {
             const problem: Record<string, unknown> = {
               status: response.status,
               code: matched.code,
-              type: matched.type,
+              type: rec.type as string,
               title: matched.title,
             };
             if (typeof rec.detail === 'string') problem.detail = rec.detail;
@@ -566,7 +580,6 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
               kind: 'known_problem',
               status: response.status,
               problem: problem as TKnownProblem,
-              headers: response.headers,
             };
           }
         }
@@ -577,7 +590,6 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
         kind: 'unknown_problem',
         status: response.status,
         message: \`unexpected HTTP \${response.status} response\`,
-        headers: response.headers,
       };
     },
   };

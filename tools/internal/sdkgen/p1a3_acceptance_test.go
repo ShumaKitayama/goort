@@ -134,6 +134,17 @@ type CreateOrderOut struct {
 	Active bool  ` + "`json:\"active\" goort:\"non_sensitive\"`" + `
 }
 
+type TenantOrderIn struct {
+	Path struct {
+		Tenant string ` + "`path:\"tenant\" goort:\"required,non_sensitive\"`" + `
+	}
+	Body struct {
+		Count  int64                   ` + "`json:\"count,string\" goort:\"required,min=1,max=9007199254740993,non_sensitive\"`" + `
+		Active bool                    ` + "`json:\"active\" goort:\"required,non_sensitive\"`" + `
+		Secret goort.Sensitive[string] ` + "`json:\"secret\"`" + `
+	}
+}
+
 type DeleteIn struct {
 	Path struct {
 		ID string ` + "`path:\"id\" goort:\"required,non_sensitive\"`" + `
@@ -219,6 +230,14 @@ func createOrder(_ goort.AuthContext, in CreateOrderIn) (CreateOrderOut, error) 
 	}, nil
 }
 
+func createTenantOrder(_ goort.TenantContext, in TenantOrderIn) (CreateOrderOut, error) {
+	return CreateOrderOut{
+		ID:     9007199254740993,
+		Count:  in.Body.Count,
+		Active: in.Body.Active,
+	}, nil
+}
+
 func deleteOrder(_ goort.AuthContext, _ DeleteIn) (goort.NoContent, error) {
 	return goort.NoContent{}, nil
 }
@@ -255,6 +274,11 @@ func buildApp() (*goort.App, error) {
 				{Code: "CONFLICT", Status: http.StatusConflict, Title: "Conflict"},
 			},
 		}, createOrder),
+		goort.TenantPost(goort.TenantSpec{
+			ID:         "tenant.orders.create",
+			Path:       "/tenants/{tenant}/orders",
+			Permission: "orders:write",
+		}, createTenantOrder),
 		goort.AuthDelete(goort.AuthSpec{
 			ID:         "orders.delete",
 			Path:       "/orders/{id}",
@@ -644,7 +668,7 @@ func main() {
 
 	// B09: Go DTO change (remove field 'Active') -> regenerate -> old consumer fails tsc!
 	changedSrc := strings.Replace(fullFeatureAppSrc, "Active bool  `json:\"active\" goort:\"non_sensitive\"`", "", 1)
-	changedSrc = strings.Replace(changedSrc, "Active: in.Body.Active,", "", 1)
+	changedSrc = strings.ReplaceAll(changedSrc, "Active: in.Body.Active,", "")
 	changedDir := writeFixtureModule(t, map[string]string{"main.go": changedSrc})
 	changedSDKDir := filepath.Join(consumerDir, "sdk")
 	if _, err := sdkgen.Generate(t.Context(), sdkgen.Request{Dir: changedDir, OutDir: changedSDKDir, AuthScheme: "bearer", ToolchainDir: tcDir}); err != nil {
@@ -812,16 +836,33 @@ results.push({ case: 'c04_unsafe_path_and_crlf_rejected', ok: true });
 const unauth = await pubApi.ordersCreate({ body: { count: '1', active: false, secret: 's' } });
 assertEq(unauth.ok, false);
 assertEq(unauth.kind, 'known_problem');
+assertEq('headers' in unauth, false);
 if (unauth.kind === 'known_problem') {
   assertEq(unauth.status, 401);
   assertEq(unauth.problem.code, 'UNAUTHENTICATED');
 }
 results.push({ case: 'c05_auth_401_missing_token', ok: true });
 
+// C04/C06: Tenant API 400 VALIDATION_FAILED (enum type in OpenAPI) classifies as known_problem and omits headers
+const tenantValErr = await api.tenantOrdersCreate({
+  path: { tenant: 'acme' },
+  body: { count: '0', active: true, secret: 's' },
+});
+assertEq(tenantValErr.ok, false);
+assertEq(tenantValErr.kind, 'known_problem');
+assertEq('headers' in tenantValErr, false);
+if (tenantValErr.kind === 'known_problem') {
+  assertEq(tenantValErr.status, 400);
+  assertEq(tenantValErr.problem.code, 'VALIDATION_FAILED');
+  assertEq(typeof tenantValErr.problem.type === 'string' && tenantValErr.problem.type.length > 0, true);
+}
+results.push({ case: 'c04_tenant_validation_known_problem', ok: true });
+
 // C06: Multiple 409 variants (DUP vs CONFLICT) and 500 panic/error masking
 const dup = await api.ordersCreate({ body: { count: '409', active: true, secret: 's' } });
 assertEq(dup.ok, false);
 assertEq(dup.kind, 'known_problem');
+assertEq('headers' in dup, false);
 if (dup.kind === 'known_problem') assertEq(dup.problem.code, 'DUP');
 
 const conf = await api.ordersCreate({ body: { count: '410', active: true, secret: 's' } });
@@ -832,25 +873,46 @@ if (conf.kind === 'known_problem') assertEq(conf.problem.code, 'CONFLICT');
 const err500 = await api.ordersCreate({ body: { count: '555', active: true, secret: 's' } });
 assertEq(err500.ok, false);
 assertEq(err500.kind, 'known_problem');
+assertEq('headers' in err500, false);
 if (err500.kind === 'known_problem') {
   assertEq(err500.problem.code, 'INTERNAL_ERROR');
   assertEq(JSON.stringify(err500).includes('secret-db-password-leak'), false);
 }
 results.push({ case: 'c06_409_variants_and_500_mask', ok: true });
 
+// C06: Token provider exception must be redacted (no secret/exception message leak) and error results omit headers
+const badTokenApi = createApiClient({
+  baseUrl,
+  getBearerToken: async () => {
+    throw new Error('SECRET_TOKEN_PROVIDER_LEAK_98765');
+  },
+});
+const tokenFailRes = await badTokenApi.ordersCreate({ body: { count: '1', active: true, secret: 's' } });
+assertEq(tokenFailRes.ok, false);
+assertEq(tokenFailRes.kind, 'transport_error');
+assertEq('headers' in tokenFailRes, false);
+if (tokenFailRes.kind === 'transport_error') {
+  assertEq(tokenFailRes.message.includes('SECRET_TOKEN_PROVIDER_LEAK_98765'), false);
+  assertEq(tokenFailRes.message, 'authentication token unavailable');
+}
+results.push({ case: 'c06_error_redaction_and_token_provider', ok: true });
+
 // C07 + C10 + C11: Adversarial server checks
 const advApi = createApiClient({ baseUrl: advUrl, getBearerToken: () => 'tok' });
 const htmlRes = await advApi.ordersCreate({ body: { count: '1', active: true, secret: 's' } }, { headers: { 'X-Mode': 'html' } });
 assertEq(htmlRes.ok, false);
 assertEq(htmlRes.kind, 'unknown_problem');
+assertEq('headers' in htmlRes, false);
 
 const mismatchRes = await advApi.ordersCreate({ body: { count: '1', active: true, secret: 's' } }, { headers: { 'X-Mode': 'mismatch-status' } });
 assertEq(mismatchRes.ok, false);
 assertEq(mismatchRes.kind, 'unknown_problem');
+assertEq('headers' in mismatchRes, false);
 
 const badJsonRes = await advApi.ordersCreate({ body: { count: '1', active: true, secret: 's' } }, { headers: { 'X-Mode': 'bad-json' } });
 assertEq(badJsonRes.ok, false);
 assertEq(badJsonRes.kind, 'decode_error');
+assertEq('headers' in badJsonRes, false);
 
 // C10: redirect not auto-followed (302 stays unknown_problem, not followed to evil.example)
 const redirRes = await advApi.ordersCreate({ body: { count: '1', active: true, secret: 's' } }, { headers: { 'X-Mode': 'redirect' } });

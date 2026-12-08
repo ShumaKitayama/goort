@@ -3,8 +3,8 @@
 - **Status:** Ready for Independent Review
 - **Date:** 2026-12-08
 - **Phase:** P1a-3 (Deterministic TypeScript SDK Generation & Typed Fetch Client)
-- **Baseline Commit:** `df5e75087f2a44833b69922cf4974147c07871a0`
-- **Implementation Commit:** `885ae99f701f449d72169503994477763a980574` (Tree: `e3341c8545277ed04a70b993efe7a53a60ad6049`)
+- **Baseline Commit:** `b52d295ccb1813359675e87bb4fd93c8459953e5`
+- **Implementation Commit:** `200702d76b58f3f3dee9665d74e4fb0c0d0c89d6` (Tree: `c3ae226681779928aaf08ca68cbe19336dd6dc89`)
 - **Verification Environment:** `go version go1.27.4 darwin/arm64`, `node v26.12.0`, `npm 11.20.0`, Apple M1 (8 CPUs)
 - **Pinned External Toolchain:** `@hey-api/openapi-ts@0.99.0` (MIT) + `typescript@6.0.3` (Apache-2.0), lockfile SHA-256 `aac4c625652073ea26217cddae1f1b41422b282d837d8e59f0df6ffdd4db98bc`
 - **Repository:** `https://github.com/ShumaKitayama/goort`
@@ -26,12 +26,12 @@ P1a-3 converts GOort's Go route declarations into a deterministic, strict TypeSc
 ## 3. CLI, Safety Boundaries & Error Classification
 
 - `goort gen sdk` supports `--dir`, `--entrypoint`, `--out` (mandatory, `--out=-` rejected), `--check` (read-only byte-for-byte drift check), `--auth-scheme`/`--auth-cookie-name`, `--timeout` (default `2m`, rejects `<= 0`), `--toolchain-dir`, and `--format=text|json`.
-- `goort-runtime.gen.ts` returns `GoortResult<TData, TKnownProblem>` distinguishing `success`, `known_problem`, `unknown_problem`, `decode_error`, `transport_error`, and `aborted` (`AbortSignal`), enforces `credentials: 'same-origin'`, `redirect: 'manual'`, path segment sanitization, CR/LF header rejection, and zero `Authorization` on public routes.
+- `goort-runtime.gen.ts` returns `GoortResult<TData, TKnownProblem>` distinguishing `success`, `known_problem` (supporting both `type.const` and `type.enum` Problem Details schemas, including tenant `400 VALIDATION_FAILED`), `unknown_problem`, `decode_error`, `transport_error`, and `aborted` (`AbortSignal`), enforces `credentials: 'same-origin'`, `redirect: 'manual'`, path segment sanitization, CR/LF header rejection, zero `Authorization` on public routes, and error redaction per §8.3 (omitting `headers` from all error results and redacting `getBearerToken` / request-setup exceptions).
 - `runtimeResponseValidation` is explicitly marked `"NOT_IMPLEMENTED"` in `goort-sdk.manifest.json` and CLI reports; full runtime schema validation is deferred to P1a-4.
 
 ## 4. Verification & Performance Summary
 
-All checks were executed on clean `implementationCommit` (`885ae99f701f449d72169503994477763a980574`):
+All checks were executed on clean `implementationCommit` (`200702d76b58f3f3dee9665d74e4fb0c0d0c89d6`):
 - `./scripts/verify_p1a3.sh` -> **PASS (exit 0)**: `gofmt`, zero root deps, 3-module `build`/`vet`/`test`/`-race`, all 10 fuzz targets (3s each), P1a-0/1/2/3 fail-closed selected tests (`44/44` P1a-3 IDs PASS), and `E02` negative self-tests.
 - **Benchmarks (`benchmark-after.log`, Apple M1, Go 1.27.4, 3 runs):**
   - `BenchmarkHealth-8`: `3627–5111 ns/op` (baseline `3686–3696 ns/op`)

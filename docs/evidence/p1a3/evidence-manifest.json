@@ -3,10 +3,10 @@
   "phase": "P1a-3",
   "specRevision": "GOort-P1a-3-Implementation-Spec v1.0",
   "repositoryURL": "https://github.com/ShumaKitayama/goort",
-  "branch": "p1a-3/typescript-sdk-gen",
-  "baselineCommit": "df5e75087f2a44833b69922cf4974147c07871a0",
-  "implementationCommit": "885ae99f701f449d72169503994477763a980574",
-  "implementationTree": "e3341c8545277ed04a70b993efe7a53a60ad6049",
+  "branch": "p1a-3/fix-review-findings",
+  "baselineCommit": "b52d295ccb1813359675e87bb4fd93c8459953e5",
+  "implementationCommit": "200702d76b58f3f3dee9665d74e4fb0c0d0c89d6",
+  "implementationTree": "c3ae226681779928aaf08ca68cbe19336dd6dc89",
   "dirtyState": "clean_at_implementation_commit",
   "environment": {
     "os": "Darwin arm64",
@@ -38,7 +38,7 @@
     },
     {
       "path": "docs/evidence/p1a3/verification-after.log",
-      "sha256": "e72fabdd13ef01fc454d97924a4fdbf3ec0264e2f6a7bb96facea537baf9cec8"
+      "sha256": "051c6d83bd7e30ac52b3475a5ef302c03f62e5a540ef2fb33b010204ccc5f46e"
     },
     {
       "path": "docs/evidence/p1a3/benchmark-before.log",
@@ -56,15 +56,15 @@
   "generatedArtifacts": [
     {
       "path": "docs/evidence/p1a3/generated/openapi-example.json",
-      "sha256": "3e0a3236030f538eb8fdd32d26a4d4867b59a2ca11e53d58a18fd97d4eee7d82"
+      "sha256": "e6163666d8448254e8258fbe521d69df81d7a4d997d7327b3b23fffed920b5de"
     },
     {
       "path": "docs/evidence/p1a3/generated/goort-sdk.manifest.json",
-      "sha256": "fb374fa63a90d094cb0a6c2c9dbf5dfa5af19dea5c1fa9192dbf24fcb485f6d7"
+      "sha256": "64249782c49d713dd2a1ce54ed816fd942b23cc43e4274428eaea1e08dbfd159"
     },
     {
       "path": "docs/evidence/p1a3/generated/sdk-file-digests.json",
-      "sha256": "508a860db563d77d9bb0a18283a8a9bb49bdd7ff0a79a7fd12f621f1419c6f59"
+      "sha256": "fafca46d40477b678c3fa1b2347ea1005c9141e77b72473e6e01cd5893aefe1c"
     },
     {
       "path": "docs/evidence/p1a3/generated/typecheck-results.json",
@@ -72,13 +72,13 @@
     },
     {
       "path": "docs/evidence/p1a3/generated/wire-parity-results.json",
-      "sha256": "46af5749c23b8417212861b27fc5f2ea8031ad91b50f7bcca557d174add"
+      "sha256": "c6db382f156aab10720b8be968a4637f08975f2b49d0f44cb2b02b63c4e10c1e"
     }
   ],
   "exclusions": [
     {
       "item": "Full runtime response schema validation (P1a-4)",
-      "reason": "Deferred to P1a-4 per spec §2; runtimeResponseValidation explicitly marked NOT_IMPLEMENTED"
+      "reason": "Deferred to P1a-4 per spec \u00a72; runtimeResponseValidation explicitly marked NOT_IMPLEMENTED"
     },
     {
       "item": "R05 / Live GitHub Trust Tier 1",
