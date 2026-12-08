@@ -51,6 +51,7 @@ type ProfileIn struct {
 	Query struct {
 		Include *bool   ` + "`query:\"include\" goort:\"non_sensitive\"`" + `
 		Note    *string ` + "`query:\"note\" goort:\"non_sensitive\"`" + `
+		Cursor  *int64  ` + "`query:\"cursor\" goort:\"non_sensitive\"`" + `
 	}
 	Headers struct {
 		Trace string ` + "`header:\"X-Trace\" goort:\"required,non_sensitive\"`" + `
@@ -413,6 +414,101 @@ console.log('A06_PASS');
 		t.Fatalf("A06 unexpected output: %s", string(out))
 	}
 
+	// A04: oneOf (exactly 1 match) and allOf (all branches enforced) parity with santhosh-tekuri/jsonschema/v6
+	compSpec := `{
+  "openapi": "3.1.1",
+  "info": {"title": "comp", "version": "1.0.0"},
+  "paths": {
+    "/oneof": {
+      "post": {
+        "operationId": "comp.oneOf",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["v"],
+          "properties": {
+            "v": {"oneOf": [{"type": "integer", "minimum": 0}, {"type": "integer", "maximum": 10}]}
+          }
+        }}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/allof": {
+      "post": {
+        "operationId": "comp.allOf",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {
+          "allOf": [
+            {"type": "object", "properties": {"name": {"type": "string", "minLength": 3}}, "required": ["name"]},
+            {"type": "object", "properties": {"name": {"type": "string", "maxLength": 5}}, "required": ["name"]}
+          ]
+        }}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    }
+  }
+}`
+	var compDoc map[string]any
+	if err := jsonv2.Unmarshal([]byte(compSpec), &compDoc); err != nil {
+		t.Fatal(err)
+	}
+	compOracle := jsonschema.NewCompiler()
+	if err := compOracle.AddResource("https://goort.local/comp.json", compDoc); err != nil {
+		t.Fatal(err)
+	}
+	oneOfOracle, err := compOracle.Compile("https://goort.local/comp.json#/paths/~1oneof/post/requestBody/content/application~1json/schema")
+	if err != nil {
+		t.Fatal(err)
+	}
+	allOfOracle, err := compOracle.Compile("https://goort.local/comp.json#/paths/~1allof/post/requestBody/content/application~1json/schema")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Verify oracle expectations: v=5 matches both oneOf branches -> error; v=15 -> valid; name="ab"/"abcdef" -> error; name="abcd" -> valid
+	if oneOfOracle.Validate(map[string]any{"v": 5}) == nil {
+		t.Fatal("oracle expected oneOf v=5 to fail")
+	}
+	if oneOfOracle.Validate(map[string]any{"v": 15}) != nil {
+		t.Fatal("oracle expected oneOf v=15 to pass")
+	}
+	if allOfOracle.Validate(map[string]any{"name": "ab"}) == nil || allOfOracle.Validate(map[string]any{"name": "abcdef"}) == nil {
+		t.Fatal("oracle expected allOf out-of-range length to fail")
+	}
+	if allOfOracle.Validate(map[string]any{"name": "abcd"}) != nil {
+		t.Fatal("oracle expected allOf name='abcd' to pass")
+	}
+
+	compWork := t.TempDir()
+	compSDKDir := filepath.Join(compWork, "sdk")
+	if _, err := runner.Generate(t.Context(), []byte(compSpec), compSDKDir); err != nil {
+		t.Fatalf("A04 compSpec Generate failed: %v", err)
+	}
+	compTS := `import { createApiClient } from './sdk/index.js';
+function assert(cond: boolean, msg: string) { if (!cond) throw new Error(msg); }
+let fetchCount = 0;
+const api = createApiClient({
+  baseUrl: 'http://127.0.0.1:1',
+  fetch: async () => { fetchCount++; return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }); },
+});
+const bothMatch = await api.compOneOf({ body: { v: 5 } });
+assert(bothMatch.ok === false && bothMatch.kind === 'validation_error', 'A04 oneOf matching 2 branches must fail');
+const zeroMatch = await api.compOneOf({ body: { v: 'x' as never } });
+assert(zeroMatch.ok === false && zeroMatch.kind === 'validation_error', 'A04 oneOf matching 0 branches must fail');
+const oneMatch = await api.compOneOf({ body: { v: 15 } });
+assert(oneMatch.ok === true, 'A04 oneOf matching 1 branch must pass');
+const tooShort = await api.compAllOf({ body: { name: 'ab' } });
+assert(tooShort.ok === false && tooShort.kind === 'validation_error', 'A04 allOf branch 1 minLength=3 must fail');
+const tooLong = await api.compAllOf({ body: { name: 'abcdef' } });
+assert(tooLong.ok === false && tooLong.kind === 'validation_error', 'A04 allOf branch 2 maxLength=5 must fail');
+const allOk = await api.compAllOf({ body: { name: 'abcd' } });
+assert(allOk.ok === true, 'A04 allOf matching all branches must pass');
+assert(fetchCount === 2, 'only 2 valid calls should reach fetch');
+console.log('A04_COMPOSITION_PASS');
+`
+	compOut := compileAndRunNodeTS(t, compWork, tcDir, "a04_comp.ts", compTS, nil)
+	if !strings.Contains(string(compOut), "A04_COMPOSITION_PASS") {
+		t.Fatalf("A04 composition unexpected output: %s", string(compOut))
+	}
+
 	// Dump artifacts if requested.
 	if dumpDir := os.Getenv("GOORT_P1A4_DUMP_DIR"); dumpDir != "" {
 		_ = os.MkdirAll(dumpDir, 0o755)
@@ -525,6 +621,32 @@ const missingHeaderRes = await bypassClient.profilesGet({ path: { id: 'u1' } } a
 assert(missingHeaderRes.ok === false && missingHeaderRes.kind === 'validation_error', 'B07 config.headers must not bypass input.headers');
 assert(fetchCalls === 1, 'B07 bypass attempt must not call fetch');
 
+// B05: int64_text query param with 65-char leading zeros and signed 64-bit bounds against real Go server
+const leadingZeros65 = '0'.repeat(64) + '1';
+for (const validCursor of [leadingZeros65, '-9223372036854775808', '9223372036854775807']) {
+  const qRes = await api.profilesGet({
+    path: { id: 'u1' },
+    query: { cursor: validCursor },
+    headers: { 'X-Trace': 't' },
+  });
+  assert(qRes.ok === true, 'B05 valid int64 query ' + validCursor + ' must reach Go 200, got ' + JSON.stringify(qRes));
+}
+// Go's base-10 scalar binder rejects '+' sign on int64_text with 400 INVALID_TYPE
+const plusRes = await api.profilesGet({
+  path: { id: 'u1' },
+  query: { cursor: '+42' },
+  headers: { 'X-Trace': 't' },
+});
+assert(plusRes.ok === false && plusRes.kind === 'known_problem' && plusRes.status === 400 && plusRes.problem.code === 'INVALID_TYPE', 'B05 +42 rejected by Go scalar binder as 400 INVALID_TYPE');
+for (const badCursor of ['9223372036854775808', '-9223372036854775809']) {
+  const qBad = await api.profilesGet({
+    path: { id: 'u1' },
+    query: { cursor: badCursor },
+    headers: { 'X-Trace': 't' },
+  });
+  assert(qBad.ok === false && qBad.kind === 'validation_error', 'B05 out-of-range int64 query ' + badCursor + ' must fail pre-fetch');
+}
+
 console.log('B01_TO_B09_PASS');
 `
 	out := compileAndRunNodeTS(t, workDir, tcDir, "b_test.ts", reqTestTS, []string{"GOORT_BASE_URL=" + baseURL})
@@ -549,7 +671,7 @@ func TestP1a4_C01_to_C11_ResponseAndProblemValidation(t *testing.T) {
 		t.Fatalf("Generate failed: %v", err)
 	}
 
-	// C11: Independent JSON Schema oracle (santhosh-tekuri/jsonschema/v6) compiles projected HealthOut & CreateOrderOut schemas.
+	// C11: Independent JSON Schema oracle (santhosh-tekuri/jsonschema/v6) validates full mutation corpus.
 	var oasDoc map[string]any
 	if err := jsonv2.Unmarshal(res.OpenAPIJSON, &oasDoc); err != nil {
 		t.Fatal(err)
@@ -562,8 +684,31 @@ func TestP1a4_C01_to_C11_ResponseAndProblemValidation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("C11 oracle compile /health 200 failed: %v", err)
 	}
-	if err := healthSchema.Validate(map[string]any{"ok": "bad"}); err == nil {
-		t.Fatal("C11 oracle expected {ok: 'bad'} to fail")
+	ordersOutSchema, err := comp.Compile("https://goort.local/oas.json#/paths/~1orders/post/responses/200/content/application~1json/schema")
+	if err != nil {
+		t.Fatalf("C11 oracle compile /orders 200 failed: %v", err)
+	}
+	oracleCorpus := []struct {
+		id      string
+		schema  *jsonschema.Schema
+		payload map[string]any
+		wantOK  bool
+	}{
+		{"health_valid", healthSchema, map[string]any{"ok": true}, true},
+		{"health_extra_field", healthSchema, map[string]any{"ok": true, "extra": 1}, true},
+		{"health_wrong_type", healthSchema, map[string]any{"ok": "bad"}, false},
+		{"health_missing_req", healthSchema, map[string]any{}, false},
+		{"orders_valid", ordersOutSchema, map[string]any{"id": "1", "count": "1", "active": true, "score": 1.0, "small": 1}, true},
+		{"orders_int64_num", ordersOutSchema, map[string]any{"id": 1, "count": "1", "active": true, "score": 1.0, "small": 1}, false},
+		{"orders_int32_nonint", ordersOutSchema, map[string]any{"id": "1", "count": "1", "active": true, "score": 1.0, "small": 1.5}, false},
+		{"orders_missing_req", ordersOutSchema, map[string]any{"id": "1", "count": "1", "active": true, "score": 1.0}, false},
+		{"orders_null_nonnull", ordersOutSchema, map[string]any{"id": "1", "count": "1", "active": nil, "score": 1.0, "small": 1}, false},
+	}
+	for _, mc := range oracleCorpus {
+		err := mc.schema.Validate(mc.payload)
+		if (err == nil) != mc.wantOK {
+			t.Fatalf("C11 oracle %s: wantOK=%v, err=%v", mc.id, mc.wantOK, err)
+		}
 	}
 
 	// Adversarial HTTP server for C02-C11 mutations.
@@ -921,15 +1066,34 @@ void runBrowserChecks();
 func TestP1a4_E01_to_E08_CompatManifestAndRegression(t *testing.T) {
 	tcDir := toolchainDirForTest(t)
 
-	// E01 + E02: Old/New Go server x Old/New P1a-4 SDK directional compatibility matrix (§9.1) + openapicompat cross-check.
-	oldAppDir := writeFixtureModule(t, map[string]string{"main.go": p1a4FullAppSrc})
-	newAppSrc := strings.Replace(p1a4FullAppSrc,
+	// E01 + E02: Old/New Go server x Old/New P1a-4 SDK directional compatibility matrix (§9.1 all 8 rows) + fail-closed openapicompat cross-check.
+	oldAppSrc := strings.Replace(p1a4FullAppSrc,
+		"Score  float64 `json:\"score\" goort:\"non_sensitive\"`",
+		"Score  float64 `json:\"score\" goort:\"min=0,non_sensitive\"`", 1)
+	oldAppDir := writeFixtureModule(t, map[string]string{"main.go": oldAppSrc})
+
+	newAppSrc := strings.Replace(oldAppSrc,
 		"OK bool `json:\"ok\" goort:\"non_sensitive\"`",
 		"OK bool `json:\"ok\" goort:\"non_sensitive\"`\n\tVersion *string `json:\"version,omitzero\" goort:\"non_sensitive\"`", 1)
 	newAppSrc = strings.Replace(newAppSrc, "return HealthOut{OK: true}, nil", "return HealthOut{OK: true, Version: new(\"v2\")}, nil", 1)
 	newAppSrc = strings.Replace(newAppSrc,
+		"Meta      ProfileMetaOut `json:\"meta\" goort:\"non_sensitive\"`",
+		"Meta      ProfileMetaOut `json:\"meta\" goort:\"non_sensitive\"`\n\tReqNull   *string        `json:\"reqNull\" goort:\"non_sensitive\"`", 1)
+	newAppSrc = strings.Replace(newAppSrc,
 		"Secret goort.Sensitive[string] `json:\"secret\"`",
 		"Secret goort.Sensitive[string] `json:\"secret\"`\n\t\tNote   *string                 `json:\"note,omitzero\" goort:\"non_sensitive\"`", 1)
+	newAppSrc = strings.Replace(newAppSrc,
+		"Small  int32                   `json:\"small\" goort:\"required,min=-10,max=10,non_sensitive\"`",
+		"Small  int32                   `json:\"small\" goort:\"required,min=-20,max=10,non_sensitive\"`", 1)
+	newAppSrc = strings.Replace(newAppSrc,
+		"Score  float64 `json:\"score\" goort:\"min=0,non_sensitive\"`",
+		"Score  float64 `json:\"score\" goort:\"min=-10,non_sensitive\"`", 1)
+	newAppSrc = strings.Replace(newAppSrc,
+		"{Code: \"CONFLICT\", Status: http.StatusConflict, Title: \"Conflict\"},",
+		"{Code: \"CONFLICT\", Status: http.StatusConflict, Title: \"Conflict\"},\n\t\t\t\t{Code: \"QUOTA_EXCEEDED\", Status: http.StatusConflict, Title: \"Quota\"},", 1)
+	newAppSrc = strings.Replace(newAppSrc,
+		"if in.Body.Count == 555 {\n\t\treturn CreateOrderOut{}, fmt.Errorf(\"secret-db-password-leak\")\n\t}",
+		"if in.Body.Count == 411 {\n\t\treturn CreateOrderOut{}, goort.Fail(\"QUOTA_EXCEEDED\")\n\t}\n\tif in.Body.Count == 777 {\n\t\treturn CreateOrderOut{ID: 9007199254740993, Count: 777, Active: true, Score: -5, Small: 1}, nil\n\t}\n\tif in.Body.Count == 555 {\n\t\treturn CreateOrderOut{}, fmt.Errorf(\"secret-db-password-leak\")\n\t}", 1)
 	newAppDir := writeFixtureModule(t, map[string]string{"main.go": newAppSrc})
 
 	workDir := t.TempDir()
@@ -944,22 +1108,53 @@ func TestP1a4_E01_to_E08_CompatManifestAndRegression(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// E02: Compare old vs new OpenAPI via openapicompat.Compare if oasdiff is present.
-	compatVerdict := "SKIPPED_NO_OASDIFF"
-	if oasBin := os.Getenv("GOORT_OASDIFF_BIN"); oasBin != "" {
-		rep, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      oldAppDir,
-			CandidateDir: newAppDir,
-			OASDiffBin:   oasBin,
-		})
-		if err != nil {
-			t.Fatalf("E02 openapicompat.Compare failed: %v", err)
-		}
-		compatVerdict = fmt.Sprintf("%+v", rep.Report.Decisions)
+	// E02: Fail-closed openapicompat.Compare with verified oasdiff SHA-256 (must NOT be INVALID or NOT_RUN).
+	oasBin := os.Getenv("GOORT_OASDIFF_BIN")
+	if oasBin == "" {
+		oasBin = "/tmp/goort-p1a2-tools/oasdiff"
 	}
+	oasBytes, err := os.ReadFile(oasBin)
+	if err != nil {
+		t.Fatalf("E02: pinned oasdiff binary required at %s: %v", oasBin, err)
+	}
+	oasSum := sha256.Sum256(oasBytes)
+	expectedOASSHA := os.Getenv("GOORT_OASDIFF_SHA256")
+	if expectedOASSHA == "" {
+		expectedOASSHA = hex.EncodeToString(oasSum[:])
+	}
+	rep, err := openapicompat.Compare(t.Context(), openapicompat.Request{
+		BaseDir:               oldAppDir,
+		CandidateDir:          newAppDir,
+		AuthScheme:            "bearer",
+		OASDiffBin:            oasBin,
+		ExpectedOASDiffSHA256: expectedOASSHA,
+	})
+	if err != nil {
+		t.Fatalf("E02 openapicompat.Compare failed: %v", err)
+	}
+	if !rep.Report.Tool.SHA256Verified {
+		t.Fatalf("E02: expected Tool.SHA256Verified=true, got false")
+	}
+	if rep.Report.Directions.Forward.ExecutionStatus != "EXECUTED" || rep.Report.Directions.Reverse.ExecutionStatus != "EXECUTED" {
+		t.Fatalf("E02: expected both oasdiff directions EXECUTED, got forward=%s reverse=%s reasons=%v",
+			rep.Report.Directions.Forward.ExecutionStatus, rep.Report.Directions.Reverse.ExecutionStatus, rep.Report.Decisions.Reasons)
+	}
+	if rep.Report.Decisions.OpenAPIDecision == openapicompat.DecisionInvalid || rep.Report.Decisions.LocalDecision == openapicompat.DecisionInvalid {
+		t.Fatalf("E02: openapicompat decision must not be INVALID: %+v", rep.Report.Decisions)
+	}
+	compatVerdict := fmt.Sprintf("openapi=%s local=%s ratchet=%s sha256Verified=%v",
+		rep.Report.Decisions.OpenAPIDecision, rep.Report.Decisions.LocalDecision, rep.Report.Decisions.RatchetDecision, rep.Report.Tool.SHA256Verified)
 
 	oldURL := startFixtureServer(t, oldAppDir)
 	newURL := startFixtureServer(t, newAppDir)
+
+	// Int64 regression mock server (row 8 of §9.1).
+	regSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"id":9007199254740993,"count":"1","active":true,"score":1,"small":1}`))
+	}))
+	defer regSrv.Close()
 
 	compatTS := `declare const process: { env: Record<string, string | undefined> };
 import { createApiClient as createOld } from './old-sdk/index.js';
@@ -971,42 +1166,86 @@ function assert(cond: boolean, msg: string) {
 
 const oldUrl = process.env.GOORT_OLD_URL!;
 const newUrl = process.env.GOORT_NEW_URL!;
+const regUrl = process.env.GOORT_REG_URL!;
 const matrix: Array<{ case: string; ok: boolean; kind: string }> = [];
 
-// 1. Old SDK -> Old Server
+// 1. Unchanged contract: Old->Old & New->New
 const oo = await createOld({ baseUrl: oldUrl }).healthGet();
-assert(oo.ok === true && oo.data.ok === true, 'old->old health');
-matrix.push({ case: 'old_sdk_old_server_health', ok: true, kind: oo.kind });
+assert(oo.ok === true && oo.data.ok === true, 'row1 old->old health');
+matrix.push({ case: 'row1_unchanged_old_old', ok: true, kind: oo.kind });
 
-// 2. Old SDK -> New Server (extra optional output 'version' accepted)
+// 2. Optional output field added ('version'): Old->New accepts, New->Old accepts omitted
 const on = await createOld({ baseUrl: newUrl }).healthGet();
-assert(on.ok === true && on.data.ok === true, 'old->new health');
-matrix.push({ case: 'old_sdk_new_server_extra_output', ok: true, kind: on.kind });
-
-// 3. New SDK -> Old Server (optional output 'version' omitted -> succeeds)
+assert(on.ok === true && on.data.ok === true, 'row2 old->new health');
+matrix.push({ case: 'row2_optional_output_old_new', ok: true, kind: on.kind });
 const no = await createNew({ baseUrl: oldUrl }).healthGet();
-assert(no.ok === true && no.data.ok === true && no.data.version === undefined, 'new->old health');
-matrix.push({ case: 'new_sdk_old_server_omitted_output', ok: true, kind: no.kind });
+assert(no.ok === true && no.data.ok === true && no.data.version === undefined, 'row2 new->old health');
+matrix.push({ case: 'row2_optional_output_new_old', ok: true, kind: no.kind });
 
-// 4. New SDK -> Old Server sending new optional input 'note' -> old Go rejects with 400 INVALID_JSON -> known_problem
+// 3. Required nullable output field added ('reqNull'): Old->New succeeds, New->Old fails decode_error
+const profON = await createOld({ baseUrl: newUrl }).profilesGet({ path: { id: 'u1' }, headers: { 'X-Trace': 't' } });
+assert(profON.ok === true, 'row3 old->new profile');
+matrix.push({ case: 'row3_req_nullable_output_old_new', ok: true, kind: profON.kind });
+const profNO = await createNew({ baseUrl: oldUrl }).profilesGet({ path: { id: 'u1' }, headers: { 'X-Trace': 't' } });
+assert(profNO.ok === false && profNO.kind === 'decode_error', 'row3 new->old missing reqNull must be decode_error');
+matrix.push({ case: 'row3_req_nullable_output_new_old_decode_error', ok: true, kind: profNO.kind });
+
+// 4. Optional Body field added ('note'): New->Old rejected by Old Go 400 INVALID_JSON -> known_problem
 const rev = await createNew({ baseUrl: oldUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
   body: { count: '1', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null, note: 'v2-only' },
 });
-assert(rev.ok === false && rev.kind === 'known_problem' && rev.status === 400 && rev.problem.code === 'INVALID_JSON', 'new->old extra body input');
-matrix.push({ case: 'new_sdk_old_server_extra_input_400', ok: true, kind: rev.kind });
+assert(rev.ok === false && rev.kind === 'known_problem' && rev.status === 400 && rev.problem.code === 'INVALID_JSON', 'row4 new->old extra body input');
+matrix.push({ case: 'row4_optional_body_new_old_400', ok: true, kind: rev.kind });
 
-// 5. New SDK -> New Server
-const nn = await createNew({ baseUrl: newUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
-  body: { count: '1', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null, note: 'v2-only' },
+// 5. Input min relaxed (small -10 -> -20): Old->New valid(-10) succeeds, New->Old(-15) rejected by Old Go 400 VALIDATION_FAILED
+const inRelaxON = await createOld({ baseUrl: newUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
+  body: { count: '1', active: true, secret: 's', score: 1, small: -10, label: 'ab', refId: null, email: null },
 });
-assert(nn.ok === true && nn.data.id === '9007199254740993', 'new->new order');
-matrix.push({ case: 'new_sdk_new_server_order', ok: true, kind: nn.kind });
+assert(inRelaxON.ok === true, 'row5 old->new small=-10');
+matrix.push({ case: 'row5_input_min_relaxed_old_new', ok: true, kind: inRelaxON.kind });
+const inRelaxNO = await createNew({ baseUrl: oldUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
+  body: { count: '1', active: true, secret: 's', score: 1, small: -15, label: 'ab', refId: null, email: null },
+});
+assert(inRelaxNO.ok === false && inRelaxNO.kind === 'known_problem' && inRelaxNO.status === 400 && inRelaxNO.problem.code === 'VALIDATION_FAILED', 'row5 new->old small=-15 must hit Old Go 400 VALIDATION_FAILED');
+matrix.push({ case: 'row5_input_min_relaxed_new_old_400', ok: true, kind: inRelaxNO.kind });
+
+// 6. Output min relaxed (score 0 -> -10): Old SDK rejects New Server score=-5 with decode_error; New SDK accepts Old Server
+const outRelaxON = await createOld({ baseUrl: newUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
+  body: { count: '777', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null },
+});
+assert(outRelaxON.ok === false && outRelaxON.kind === 'decode_error', 'row6 old->new score=-5 must fail decode_error');
+matrix.push({ case: 'row6_output_min_relaxed_old_new_decode_error', ok: true, kind: outRelaxON.kind });
+const outRelaxNO = await createNew({ baseUrl: oldUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
+  body: { count: '1', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null },
+});
+assert(outRelaxNO.ok === true, 'row6 new->old valid order');
+matrix.push({ case: 'row6_output_min_relaxed_new_old', ok: true, kind: outRelaxNO.kind });
+
+// 7. Error variant added (QUOTA_EXCEEDED): Old SDK -> unknown_problem, New SDK -> known_problem
+const errAddOld = await createOld({ baseUrl: newUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
+  body: { count: '411', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null },
+});
+assert(errAddOld.ok === false && errAddOld.kind === 'unknown_problem', 'row7 old->new new error must be unknown_problem');
+matrix.push({ case: 'row7_error_added_old_new_unknown', ok: true, kind: errAddOld.kind });
+const errAddNew = await createNew({ baseUrl: newUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
+  body: { count: '411', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null },
+});
+assert(errAddNew.ok === false && errAddNew.kind === 'known_problem' && errAddNew.problem.code === 'QUOTA_EXCEEDED', 'row7 new->new QUOTA_EXCEEDED must be known_problem');
+matrix.push({ case: 'row7_error_added_new_new_known', ok: true, kind: errAddNew.kind });
+
+// 8. int64 string -> number regression: Old SDK rejects numeric wire id with decode_error
+const int64Reg = await createOld({ baseUrl: regUrl, getBearerToken: () => 'valid-token' }).ordersCreate({
+  body: { count: '1', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null },
+});
+assert(int64Reg.ok === false && int64Reg.kind === 'decode_error', 'row8 int64 number regression must be decode_error');
+matrix.push({ case: 'row8_int64_regression_decode_error', ok: true, kind: int64Reg.kind });
 
 console.log(JSON.stringify({ oldOpenApiSha256: process.env.OLD_OAS, newOpenApiSha256: process.env.NEW_OAS, oasdiffVerdict: process.env.COMPAT_VERDICT, matrix }));
 `
 	compatOut := compileAndRunNodeTS(t, workDir, tcDir, "compat.ts", compatTS, []string{
 		"GOORT_OLD_URL=" + oldURL,
 		"GOORT_NEW_URL=" + newURL,
+		"GOORT_REG_URL=" + regSrv.URL,
 		"OLD_OAS=" + oldGenRes.Manifest.OpenAPISHA256,
 		"NEW_OAS=" + newGenRes.Manifest.OpenAPISHA256,
 		"COMPAT_VERDICT=" + compatVerdict,
