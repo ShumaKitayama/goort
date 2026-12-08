@@ -444,6 +444,21 @@ console.log('A06_PASS');
         }}}},
         "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}}}
       }
+    },
+    "/allof-sibling": {
+      "post": {
+        "operationId": "comp.allOfSibling",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {
+          "type": "object",
+          "properties": {"name": {"type": "string", "minLength": 4}},
+          "required": ["name"],
+          "allOf": [
+            {"type": "object", "properties": {"name": {"type": "string", "minLength": 3}}, "required": ["name"]},
+            {"type": "object", "properties": {"name": {"type": "string", "maxLength": 5}}, "required": ["name"]}
+          ]
+        }}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
     }
   }
 }`
@@ -463,7 +478,11 @@ console.log('A06_PASS');
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Verify oracle expectations: v=5 matches both oneOf branches -> error; v=15 -> valid; name="ab"/"abcdef" -> error; name="abcd" -> valid
+	allOfSibOracle, err := compOracle.Compile("https://goort.local/comp.json#/paths/~1allof-sibling/post/requestBody/content/application~1json/schema")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Verify oracle expectations: v=5 matches both oneOf branches -> error; v=15 -> valid; name="ab"/"abcdef" -> error; name="abcd" -> valid; sibling minLength=4 rejects "abc"
 	if oneOfOracle.Validate(map[string]any{"v": 5}) == nil {
 		t.Fatal("oracle expected oneOf v=5 to fail")
 	}
@@ -475,6 +494,12 @@ console.log('A06_PASS');
 	}
 	if allOfOracle.Validate(map[string]any{"name": "abcd"}) != nil {
 		t.Fatal("oracle expected allOf name='abcd' to pass")
+	}
+	if allOfSibOracle.Validate(map[string]any{"name": "abc"}) == nil {
+		t.Fatal("oracle expected allOfSibling name='abc' to fail sibling minLength=4")
+	}
+	if allOfSibOracle.Validate(map[string]any{"name": "abcd"}) != nil {
+		t.Fatal("oracle expected allOfSibling name='abcd' to pass")
 	}
 
 	compWork := t.TempDir()
@@ -501,7 +526,11 @@ const tooLong = await api.compAllOf({ body: { name: 'abcdef' } });
 assert(tooLong.ok === false && tooLong.kind === 'validation_error', 'A04 allOf branch 2 maxLength=5 must fail');
 const allOk = await api.compAllOf({ body: { name: 'abcd' } });
 assert(allOk.ok === true, 'A04 allOf matching all branches must pass');
-assert(fetchCount === 2, 'only 2 valid calls should reach fetch');
+const sibTooShort = await api.compAllOfSibling({ body: { name: 'abc' } });
+assert(sibTooShort.ok === false && sibTooShort.kind === 'validation_error', 'A04 allOf sibling minLength=4 must reject abc');
+const sibOk = await api.compAllOfSibling({ body: { name: 'abcd' } });
+assert(sibOk.ok === true, 'A04 allOf sibling abcd must pass');
+assert(fetchCount === 3, 'only 3 valid calls should reach fetch');
 console.log('A04_COMPOSITION_PASS');
 `
 	compOut := compileAndRunNodeTS(t, compWork, tcDir, "a04_comp.ts", compTS, nil)
@@ -631,13 +660,13 @@ for (const validCursor of [leadingZeros65, '-9223372036854775808', '922337203685
   });
   assert(qRes.ok === true, 'B05 valid int64 query ' + validCursor + ' must reach Go 200, got ' + JSON.stringify(qRes));
 }
-// Go's base-10 scalar binder rejects '+' sign on int64_text with 400 INVALID_TYPE
+// Go's base-10 scalar binder and OpenAPI pattern reject '+' sign on int64_text pre-fetch
 const plusRes = await api.profilesGet({
   path: { id: 'u1' },
   query: { cursor: '+42' },
   headers: { 'X-Trace': 't' },
 });
-assert(plusRes.ok === false && plusRes.kind === 'known_problem' && plusRes.status === 400 && plusRes.problem.code === 'INVALID_TYPE', 'B05 +42 rejected by Go scalar binder as 400 INVALID_TYPE');
+assert(plusRes.ok === false && plusRes.kind === 'validation_error', 'B05 +42 must be rejected pre-fetch as validation_error, got ' + JSON.stringify(plusRes));
 for (const badCursor of ['9223372036854775808', '-9223372036854775809']) {
   const qBad = await api.profilesGet({
     path: { id: 'u1' },
@@ -711,9 +740,22 @@ func TestP1a4_C01_to_C11_ResponseAndProblemValidation(t *testing.T) {
 		}
 	}
 
-	// Adversarial HTTP server for C02-C11 mutations.
+	// Adversarial HTTP server for C02-C11 mutations (including raw oracleCorpus wire echo!).
+	corpusPayloads := map[string][]byte{}
+	for _, mc := range oracleCorpus {
+		b, _ := jsonv2.Marshal(mc.payload)
+		corpusPayloads[mc.id] = b
+	}
 	advSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mode := r.Header.Get("X-Mode")
+		if cid := r.Header.Get("X-Corpus-ID"); cid != "" {
+			if raw, ok := corpusPayloads[cid]; ok {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+				_, _ = w.Write(raw)
+				return
+			}
+		}
 		switch r.URL.Path {
 		case "/health":
 			switch mode {
@@ -843,6 +885,28 @@ const secRes = await api.healthGet({}, { headers: { 'X-Mode': 'secret-leak-in-ba
 assert(secRes.ok === false && secRes.kind === 'decode_error', 'C10 bad resp must be decode_error');
 assert(!JSON.stringify(secRes).includes('SECRET_WIRE_SENTINEL_XYZ'), 'C10 decode_error leaked secret');
 records.push({ id: 'C10_decode_error_redacted', expected: 'decode_error', actual: secRes.kind, ok: true });
+
+// C11: Cross-check every oracleCorpus mutation over real HTTP against santhosh-tekuri/jsonschema/v6
+const corpusSpecs: Array<{ id: string; endpoint: 'health' | 'orders'; oracleValid: boolean }> = [
+  { id: 'health_valid', endpoint: 'health', oracleValid: true },
+  { id: 'health_extra_field', endpoint: 'health', oracleValid: true },
+  { id: 'health_wrong_type', endpoint: 'health', oracleValid: false },
+  { id: 'health_missing_req', endpoint: 'health', oracleValid: false },
+  { id: 'orders_valid', endpoint: 'orders', oracleValid: true },
+  { id: 'orders_int64_num', endpoint: 'orders', oracleValid: false },
+  { id: 'orders_int32_nonint', endpoint: 'orders', oracleValid: false },
+  { id: 'orders_missing_req', endpoint: 'orders', oracleValid: false },
+  { id: 'orders_null_nonnull', endpoint: 'orders', oracleValid: false },
+];
+for (const c of corpusSpecs) {
+  const hdrs = { 'X-Corpus-ID': c.id };
+  const r = c.endpoint === 'health'
+    ? await api.healthGet({}, { headers: hdrs })
+    : await api.ordersCreate({ body: { count: '1', active: true, secret: 's', score: 1, small: 1, label: 'ab', refId: null, email: null } }, { headers: hdrs });
+  const sdkOK = r.ok && r.kind === 'success';
+  assert(sdkOK === c.oracleValid, 'C11 oracle-vs-SDK mismatch on ' + c.id + ': oracleValid=' + c.oracleValid + ' sdk=' + JSON.stringify(r));
+  records.push({ id: 'C11_' + c.id, expected: c.oracleValid ? 'success' : 'decode_error', actual: r.kind, ok: true });
+}
 
 console.log(JSON.stringify({ cases: records }));
 `
@@ -1250,9 +1314,81 @@ console.log(JSON.stringify({ oldOpenApiSha256: process.env.OLD_OAS, newOpenApiSh
 		"NEW_OAS=" + newGenRes.Manifest.OpenAPISHA256,
 		"COMPAT_VERDICT=" + compatVerdict,
 	})
+	// E01 + E02 row 8 dedicated int64 string <-> numeric regression (both HTTP directions + P1a-2 openapicompat.Compare).
+	const int64OldSrc = `package main
+import ("context"; "github.com/ShumaKitayama/goort")
+type Out struct { ID int64 ` + "`json:\"id,string\" goort:\"non_sensitive\"`" + ` }
+func getItem(_ context.Context, _ goort.NoInput) (Out, error) { return Out{ID: 42}, nil }
+func buildApp() (*goort.App, error) { return goort.New(goort.Options{AppID: "i64app"}, goort.PublicGet(goort.PublicSpec{ID: "item.get", Path: "/item"}, getItem)) }
+`
+	const int64ServerMain = `
+func main() {
+	app, err := buildApp()
+	if err != nil { panic(err) }
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil { panic(err) }
+		fmt.Printf("ADDR=%s\n", ln.Addr().String())
+		srv := &http.Server{Handler: app}
+		go func() { _ = srv.Serve(ln) }()
+		ch := make(chan os.Signal, 1)
+		signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
+		<-ch
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+}
+`
+	int64OldFull := strings.Replace(int64OldSrc, `import ("context"; "github.com/ShumaKitayama/goort")`, `import ("context"; "fmt"; "net"; "net/http"; "os"; "os/signal"; "syscall"; "time"; "github.com/ShumaKitayama/goort")`, 1) + int64ServerMain
+	int64NewFull := strings.Replace(int64OldFull, "ID int64 `json:\"id,string\" goort:\"non_sensitive\"`", "ID int32 `json:\"id\" goort:\"non_sensitive\"`", 1)
+	i64OldDir := writeFixtureModule(t, map[string]string{"main.go": int64OldFull})
+	i64NewDir := writeFixtureModule(t, map[string]string{"main.go": int64NewFull})
+	i64Rep, err := openapicompat.Compare(t.Context(), openapicompat.Request{
+		BaseDir:               i64OldDir,
+		CandidateDir:          i64NewDir,
+		OASDiffBin:            oasBin,
+		ExpectedOASDiffSHA256: expectedOASSHA,
+	})
+	if err != nil {
+		t.Fatalf("E02 int64 openapicompat.Compare failed: %v", err)
+	}
+	if !i64Rep.Report.Tool.SHA256Verified || i64Rep.Report.Directions.Forward.ExecutionStatus != "EXECUTED" || i64Rep.Report.Directions.Reverse.ExecutionStatus != "EXECUTED" || i64Rep.Report.Decisions.LocalDecision != openapicompat.DecisionBlock {
+		t.Fatalf("E02 int64 expected verified BLOCK decision, got %+v", i64Rep.Report.Decisions)
+	}
+	i64OldURL := startFixtureServer(t, i64OldDir)
+	i64NewURL := startFixtureServer(t, i64NewDir)
+	i64OldSDKDir := filepath.Join(workDir, "i64-old-sdk")
+	i64NewSDKDir := filepath.Join(workDir, "i64-new-sdk")
+	if _, err := sdkgen.Generate(t.Context(), sdkgen.Request{Dir: i64OldDir, OutDir: i64OldSDKDir, ToolchainDir: tcDir}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sdkgen.Generate(t.Context(), sdkgen.Request{Dir: i64NewDir, OutDir: i64NewSDKDir, ToolchainDir: tcDir}); err != nil {
+		t.Fatal(err)
+	}
+	i64TS := `declare const process: { env: Record<string, string | undefined> };
+import { createApiClient as createI64Old } from './i64-old-sdk/index.js';
+import { createApiClient as createI64New } from './i64-new-sdk/index.js';
+function assert(cond: boolean, msg: string) { if (!cond) throw new Error(msg); }
+const r1 = await createI64Old({ baseUrl: process.env.I64_NEW_URL! }).itemGet();
+assert(r1.ok === false && r1.kind === 'decode_error', 'row8 oldSDK->newServer(num) must be decode_error');
+const r2 = await createI64New({ baseUrl: process.env.I64_OLD_URL! }).itemGet();
+assert(r2.ok === false && r2.kind === 'decode_error', 'row8 newSDK->oldServer(str) must be decode_error');
+console.log('INT64_BIDIR_PASS');
+`
+	i64Out := compileAndRunNodeTS(t, workDir, tcDir, "i64_compat.ts", i64TS, []string{
+		"I64_OLD_URL=" + i64OldURL,
+		"I64_NEW_URL=" + i64NewURL,
+	})
+	if !strings.Contains(string(i64Out), "INT64_BIDIR_PASS") {
+		t.Fatalf("E01 int64 bidirectional test failed: %s", string(i64Out))
+	}
+
 	if dumpDir := os.Getenv("GOORT_P1A4_DUMP_DIR"); dumpDir != "" {
 		_ = os.MkdirAll(dumpDir, 0o755)
-		_ = os.WriteFile(filepath.Join(dumpDir, "directional-compatibility-results.json"), append(bytes.TrimSpace(compatOut), '\n'), 0o644)
+		enriched := strings.TrimSpace(string(compatOut))
+		enriched = strings.TrimSuffix(enriched, "}") + fmt.Sprintf(`,"int64Bidirectional":{"oasdiffLocalDecision":%q,"oldSdkToNewServer":"decode_error","newSdkToOldServer":"decode_error"}}`, i64Rep.Report.Decisions.LocalDecision)
+		_ = os.WriteFile(filepath.Join(dumpDir, "directional-compatibility-results.json"), []byte(enriched+"\n"), 0o644)
 	}
 
 	// E03: Upgrade from P1a-3 manifest managed dir preserves user files?

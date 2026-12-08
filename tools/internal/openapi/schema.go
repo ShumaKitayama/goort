@@ -62,13 +62,8 @@ func buildFieldSchema(f schema.FieldSchema, isInput bool, fidelitySet map[string
 	case schema.WireInt64String, schema.WireInt64Text:
 		s.Type = "string"
 		s.WireFormat = string(f.WireFormat)
-		if f.WireFormat == schema.WireInt64String {
-			// Matches internal/binding/json.go isStrictInt64String: optional '-' followed by ASCII digits.
-			s.Pattern = "^-?[0-9]+$"
-		} else {
-			// Matches strconv.ParseInt(..., 10, 64) used by Path/Query/Header scalar binding.
-			s.Pattern = "^[+-]?[0-9]+$"
-		}
+		// Both JSON int64_string and scalar int64_text use isStrictInt64String (optional '-' followed by ASCII digits).
+		s.Pattern = "^-?[0-9]+$"
 		minVal := int64(math.MinInt64)
 		maxVal := int64(math.MaxInt64)
 		if f.Constraints.MinInt != nil && *f.Constraints.MinInt > minVal {

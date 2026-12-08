@@ -316,7 +316,15 @@ function compileSchemaToValibot(rawSchema, specObj, ctx) {
   }
   checkSupportedKeywords(schema, ctx.where);
 
-  if (Array.isArray(schema.anyOf) && schema.anyOf.length === 2) {
+  const hasSiblingBase =
+    Object.hasOwn(schema, 'const') ||
+    Array.isArray(schema.enum) ||
+    schema.type !== undefined ||
+    schema.properties !== undefined ||
+    Array.isArray(schema.required) ||
+    schema.items !== undefined;
+
+  if (Array.isArray(schema.anyOf) && schema.anyOf.length === 2 && !hasSiblingBase && !Array.isArray(schema.oneOf) && !Array.isArray(schema.allOf)) {
     const resolved = schema.anyOf.map((s) => resolveLocalSchema(s, specObj));
     const nullIdx = resolved.findIndex((s) => s?.type === 'null');
     if (nullIdx !== -1) {
@@ -326,123 +334,138 @@ function compileSchemaToValibot(rawSchema, specObj, ctx) {
     }
   }
 
+  const compositeChecks = [];
+
   if (Array.isArray(schema.anyOf)) {
     const members = schema.anyOf.map((s, idx) =>
-      compileSchemaToValibot(s, specObj, { ...ctx, where: `${ctx.where}.anyOf[${idx}]` }),
+      compileSchemaToValibot(s, specObj, { ...ctx, isInput: false, where: `${ctx.where}.anyOf[${idx}]` }),
     );
-    return `v.union([${members.join(', ')}])`;
+    compositeChecks.push(`v.union([${members.join(', ')}])`);
   }
 
   if (Array.isArray(schema.oneOf)) {
     const members = schema.oneOf.map((s, idx) =>
-      compileSchemaToValibot(s, specObj, { ...ctx, where: `${ctx.where}.oneOf[${idx}]` }),
+      compileSchemaToValibot(s, specObj, { ...ctx, isInput: false, where: `${ctx.where}.oneOf[${idx}]` }),
     );
-    return `goortOneOf([${members.join(', ')}])`;
+    compositeChecks.push(`goortOneOf([${members.join(', ')}])`);
   }
 
   if (Array.isArray(schema.allOf)) {
     const members = schema.allOf.map((s, idx) =>
       compileSchemaToValibot(s, specObj, { ...ctx, isInput: false, where: `${ctx.where}.allOf[${idx}]` }),
     );
-    return `goortAllOf([${members.join(', ')}])`;
+    compositeChecks.push(`goortAllOf([${members.join(', ')}])`);
   }
 
-  if (Object.hasOwn(schema, 'const')) {
-    return `v.literal(${JSON.stringify(schema.const)})`;
+  if (compositeChecks.length > 0 && !hasSiblingBase) {
+    return compositeChecks.length === 1 ? compositeChecks[0] : `goortAllOf([${compositeChecks.join(', ')}])`;
   }
 
-  if (Array.isArray(schema.enum)) {
-    const lits = schema.enum.map((item) => `v.literal(${JSON.stringify(item)})`);
-    return lits.length === 1 ? lits[0] : `v.union([${lits.join(', ')}])`;
+  const baseExpr = (() => {
+    if (Object.hasOwn(schema, 'const')) {
+      return `v.literal(${JSON.stringify(schema.const)})`;
+    }
+
+    if (Array.isArray(schema.enum)) {
+      const lits = schema.enum.map((item) => `v.literal(${JSON.stringify(item)})`);
+      return lits.length === 1 ? lits[0] : `v.union([${lits.join(', ')}])`;
+    }
+
+    const effectiveType = schema.type ?? (schema.properties !== undefined || Array.isArray(schema.required) ? 'object' : schema.items !== undefined ? 'array' : undefined);
+    switch (effectiveType) {
+      case 'null':
+        return 'v.null()';
+
+      case 'boolean':
+        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'boolean', 'ENFORCED', 'strict boolean');
+        return 'v.boolean()';
+
+      case 'integer': {
+        const min = typeof schema.minimum === 'number' ? schema.minimum : -2147483648;
+        const max = typeof schema.maximum === 'number' ? schema.maximum : 2147483647;
+        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'int32', 'ENFORCED', `int32 [${min}, ${max}]`);
+        return `v.pipe(v.number(), v.finite(), v.integer(), v.minValue(${min}), v.maxValue(${max}))`;
+      }
+
+      case 'number': {
+        const pipes = ['v.number()', 'v.finite()'];
+        if (typeof schema.minimum === 'number') {
+          pipes.push(`v.minValue(${schema.minimum})`);
+        }
+        if (typeof schema.maximum === 'number') {
+          pipes.push(`v.maxValue(${schema.maximum})`);
+        }
+        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'float64', 'ENFORCED', 'finite float64');
+        return `v.pipe(${pipes.join(', ')})`;
+      }
+
+      case 'string': {
+        const pipes = ['v.string()'];
+        const wireFmt = schema['x-goort-wire-format'];
+        const int64Range = schema['x-goort-int64-range'];
+        if (wireFmt === 'int64_string' || wireFmt === 'int64_text') {
+          const pat = typeof schema.pattern === 'string' ? schema.pattern : '^-?[0-9]+$';
+          const minStr = int64Range?.minimum ?? '-9223372036854775808';
+          const maxStr = int64Range?.maximum ?? '9223372036854775807';
+          pipes.push(`v.regex(${new RegExp(pat).toString()})`);
+          pipes.push(`v.check((s) => isInt64InRange(s, ${minStr}n, ${maxStr}n), 'int64 out of range')`);
+          recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, wireFmt, 'ENFORCED', `BigInt range [${minStr}, ${maxStr}]`);
+        } else if (typeof schema.pattern === 'string') {
+          pipes.push(`v.regex(${new RegExp(schema.pattern).toString()})`);
+        }
+
+        if (typeof schema.minLength === 'number') {
+          pipes.push(`v.check((s) => runeLength(s) >= ${schema.minLength}, 'minLength')`);
+          recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'minLength', 'ENFORCED', `runeLength >= ${schema.minLength}`);
+        }
+        if (typeof schema.maxLength === 'number') {
+          pipes.push(`v.check((s) => runeLength(s) <= ${schema.maxLength}, 'maxLength')`);
+          recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'maxLength', 'ENFORCED', `runeLength <= ${schema.maxLength}`);
+        }
+
+        const goVal = schema['x-goort-validation'];
+        if (goVal === 'goort_uuid_parse' || schema.format === 'uuid') {
+          pipes.push(`v.check(isGoUUID, 'invalid uuid')`);
+          recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'uuid', 'ENFORCED', 'matches Go uuid.Parse hyphenated 36-char format');
+        } else if (goVal === 'goort_mail_parse_address' || schema.format === 'email') {
+          pipes.push(`v.check(isGoEmail, 'invalid email')`);
+          recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'email', 'APPROXIMATE', 'matches Go validateEmailString ASCII/structure rules; rare quoted RFC5322 forms may differ');
+        } else if (goVal === 'go_time_rfc3339' || schema.format === 'date-time') {
+          pipes.push('v.isoTimestamp()');
+          pipes.push(`v.check(isGoRFC3339, 'invalid date-time')`);
+          recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'date-time', 'ENFORCED', 'RFC3339 / RFC3339Nano with timezone offset');
+        }
+        return pipes.length === 1 ? pipes[0] : `v.pipe(${pipes.join(', ')})`;
+      }
+
+      case 'array': {
+        if (!schema.items) {
+          throw new Error(`array schema missing items at ${ctx.where}`);
+        }
+        const itemExpr = compileSchemaToValibot(schema.items, specObj, {
+          ...ctx,
+          fieldPath: `${ctx.fieldPath}[]`,
+          where: `${ctx.where}.items`,
+        });
+        return `v.array(${itemExpr})`;
+      }
+
+      case 'object': {
+        const props = schema.properties ?? {};
+        const req = Array.isArray(schema.required) ? [...schema.required].sort() : [];
+        const baseCtx = compositeChecks.length > 0 ? { ...ctx, isInput: false } : ctx;
+        return compileObjectProps(props, req, schema.additionalProperties, specObj, baseCtx);
+      }
+
+      default:
+        throw new Error(`unsupported schema type ${JSON.stringify(schema.type)} at ${ctx.where}`);
+    }
+  })();
+
+  if (compositeChecks.length > 0) {
+    return `goortAllOf([${[...compositeChecks, baseExpr].join(', ')}])`;
   }
-
-  switch (schema.type) {
-    case 'null':
-      return 'v.null()';
-
-    case 'boolean':
-      recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'boolean', 'ENFORCED', 'strict boolean');
-      return 'v.boolean()';
-
-    case 'integer': {
-      const min = typeof schema.minimum === 'number' ? schema.minimum : -2147483648;
-      const max = typeof schema.maximum === 'number' ? schema.maximum : 2147483647;
-      recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'int32', 'ENFORCED', `int32 [${min}, ${max}]`);
-      return `v.pipe(v.number(), v.finite(), v.integer(), v.minValue(${min}), v.maxValue(${max}))`;
-    }
-
-    case 'number': {
-      const pipes = ['v.number()', 'v.finite()'];
-      if (typeof schema.minimum === 'number') {
-        pipes.push(`v.minValue(${schema.minimum})`);
-      }
-      if (typeof schema.maximum === 'number') {
-        pipes.push(`v.maxValue(${schema.maximum})`);
-      }
-      recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'float64', 'ENFORCED', 'finite float64');
-      return `v.pipe(${pipes.join(', ')})`;
-    }
-
-    case 'string': {
-      const pipes = ['v.string()'];
-      const wireFmt = schema['x-goort-wire-format'];
-      const int64Range = schema['x-goort-int64-range'];
-      if (wireFmt === 'int64_string' || wireFmt === 'int64_text') {
-        const pat = typeof schema.pattern === 'string' ? schema.pattern : (wireFmt === 'int64_text' ? '^[+-]?[0-9]+$' : '^-?[0-9]+$');
-        const minStr = int64Range?.minimum ?? '-9223372036854775808';
-        const maxStr = int64Range?.maximum ?? '9223372036854775807';
-        pipes.push(`v.regex(${new RegExp(pat).toString()})`);
-        pipes.push(`v.check((s) => isInt64InRange(s, ${minStr}n, ${maxStr}n), 'int64 out of range')`);
-        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, wireFmt, 'ENFORCED', `BigInt range [${minStr}, ${maxStr}]`);
-      } else if (typeof schema.pattern === 'string') {
-        pipes.push(`v.regex(${new RegExp(schema.pattern).toString()})`);
-      }
-
-      if (typeof schema.minLength === 'number') {
-        pipes.push(`v.check((s) => runeLength(s) >= ${schema.minLength}, 'minLength')`);
-        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'minLength', 'ENFORCED', `runeLength >= ${schema.minLength}`);
-      }
-      if (typeof schema.maxLength === 'number') {
-        pipes.push(`v.check((s) => runeLength(s) <= ${schema.maxLength}, 'maxLength')`);
-        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'maxLength', 'ENFORCED', `runeLength <= ${schema.maxLength}`);
-      }
-
-      const goVal = schema['x-goort-validation'];
-      if (goVal === 'goort_uuid_parse' || schema.format === 'uuid') {
-        pipes.push(`v.check(isGoUUID, 'invalid uuid')`);
-        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'uuid', 'ENFORCED', 'matches Go uuid.Parse hyphenated 36-char format');
-      } else if (goVal === 'goort_mail_parse_address' || schema.format === 'email') {
-        pipes.push(`v.check(isGoEmail, 'invalid email')`);
-        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'email', 'APPROXIMATE', 'matches Go validateEmailString ASCII/structure rules; rare quoted RFC5322 forms may differ');
-      } else if (goVal === 'go_time_rfc3339' || schema.format === 'date-time') {
-        pipes.push('v.isoTimestamp()');
-        pipes.push(`v.check(isGoRFC3339, 'invalid date-time')`);
-        recordCoverage(ctx.coverage, ctx.operationId, ctx.section, ctx.status, ctx.fieldPath, 'date-time', 'ENFORCED', 'RFC3339 / RFC3339Nano with timezone offset');
-      }
-      return pipes.length === 1 ? pipes[0] : `v.pipe(${pipes.join(', ')})`;
-    }
-
-    case 'array': {
-      if (!schema.items) {
-        throw new Error(`array schema missing items at ${ctx.where}`);
-      }
-      const itemExpr = compileSchemaToValibot(schema.items, specObj, {
-        ...ctx,
-        fieldPath: `${ctx.fieldPath}[]`,
-        where: `${ctx.where}.items`,
-      });
-      return `v.array(${itemExpr})`;
-    }
-
-    case 'object': {
-      const props = schema.properties ?? {};
-      const req = Array.isArray(schema.required) ? [...schema.required].sort() : [];
-      return compileObjectProps(props, req, schema.additionalProperties, specObj, ctx);
-    }
-
-    default:
-      throw new Error(`unsupported schema type ${JSON.stringify(schema.type)} at ${ctx.where}`);
-  }
+  return baseExpr;
 }
 
 function compileObjectProps(props, reqList, additionalProperties, specObj, ctx) {
@@ -517,8 +540,9 @@ function buildValidatorsSource(ops, specObj) {
     `function isInt64InRange(s: string, minVal: bigint, maxVal: bigint): boolean {`,
     `  let sign = '';`,
     `  let rest = s;`,
-    `  if (rest.startsWith('-') || rest.startsWith('+')) {`,
-    `    sign = rest[0] === '-' ? '-' : '';`,
+    `  if (rest.startsWith('+')) return false;`,
+    `  if (rest.startsWith('-')) {`,
+    `    sign = '-';`,
     `    rest = rest.slice(1);`,
     `  }`,
     `  const digits = rest.replace(/^0+/, '') || '0';`,
