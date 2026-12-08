@@ -1,0 +1,108 @@
+{
+  "formatVersion": "1.0",
+  "phase": "P1a-4",
+  "specRevision": "GOort-P1a-4-Implementation-Spec v1.0",
+  "repositoryURL": "https://github.com/ShumaKitayama/goort",
+  "branch": "p1a-4/runtime-validated-sdk",
+  "baselineCommit": "b57e5c6c620047c387e8422ff5cd9b404e69a3fe",
+  "implementationCommit": "3de89655a493577e85c3229cc0c9d4bfd37637e1",
+  "implementationTree": "e7e0d62244d4a7caa881a577445cf076fdc09dd6",
+  "dirtyState": "clean_at_implementation_commit",
+  "environment": {
+    "os": "Darwin arm64",
+    "cpu": "Apple M1",
+    "cpus": 8,
+    "goVersion": "go version go1.27.4 darwin/arm64",
+    "nodeVersion": "v26.12.0",
+    "npmVersion": "11.20.0",
+    "browser": "Google Chrome 158.0.8127.108"
+  },
+  "externalToolchain": {
+    "generatorPackage": "@hey-api/openapi-ts",
+    "generatorVersion": "0.99.0",
+    "generatorLicense": "MIT",
+    "typescriptVersion": "6.0.3",
+    "typescriptLicense": "Apache-2.0",
+    "validatorPackage": "valibot",
+    "validatorVersion": "1.6.0",
+    "validatorLicense": "MIT",
+    "profile": "goort-heyapi-ts-valibot-v1",
+    "lockfilePath": "tools/sdkgen/package-lock.json",
+    "lockfileSha256": "e95994e57232762894608abe121bb64adad1cd86aeb4a500167516b6549cd577"
+  },
+  "verificationCommand": {
+    "cwd": ".",
+    "command": "GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools ./scripts/verify_p1a4.sh",
+    "exitCode": 0
+  },
+  "logs": [
+    {
+      "path": "docs/evidence/p1a4/verification-before.log",
+      "sha256": "d8f116e54472da74ef18991b9a741bcb3a4fd9a048c47c548268a8b57b075a1d"
+    },
+    {
+      "path": "docs/evidence/p1a4/verification-after.log",
+      "sha256": "5229ff150e5acef47422c555e3ca5fe6da8e8b9145c38e14327d045cda5c61f7"
+    },
+    {
+      "path": "docs/evidence/p1a4/benchmark-before.log",
+      "sha256": "795e638850d44bb4660308c15be0f787d17829423a1036d86e435047376e8481"
+    },
+    {
+      "path": "docs/evidence/p1a4/benchmark-after.log",
+      "sha256": "200b4c731f2e2cdd5d492e3e9df0114e1aae9055e1c7af295dd6261d13202f4c"
+    },
+    {
+      "path": "docs/evidence/p1a4/validator-probe.log",
+      "sha256": "e3e55a78c3680a1c631462749b3270991acd5cc5ba72f79715f60d21c66828be"
+    },
+    {
+      "path": "docs/evidence/p1a4/validator-probe.md",
+      "sha256": "450de618d128a67f92e373d4eb1700b6da3a24ad30082699929de3aea94b7f90"
+    },
+    {
+      "path": "docs/evidence/p1a4/validation-coverage.json",
+      "sha256": "eeedaa76a5400b1ed786eb642dc86772a2389b6023ab95ce7291ed357fcdb530"
+    }
+  ],
+  "generatedArtifacts": [
+    {
+      "path": "docs/evidence/p1a4/generated/openapi-example.json",
+      "sha256": "7b9a3ecb318ea0eb6fa2f4b43df01c736b6b95934c50aa5baeb77303402afe19"
+    },
+    {
+      "path": "docs/evidence/p1a4/generated/goort-sdk.manifest.json",
+      "sha256": "0f4556fe508bc76b90d8af741afcca8c95a1edacef993f3af003daef5dc76d8d"
+    },
+    {
+      "path": "docs/evidence/p1a4/generated/sdk-file-digests.json",
+      "sha256": "8d75129e9740150ef8371c972b471f13e1a6abf0b1a0b9cf463777c0aaaafebc"
+    },
+    {
+      "path": "docs/evidence/p1a4/generated/typecheck-results.json",
+      "sha256": "dc053f9b659b7d41c05776a0c6127856a69a9291c8ccd7643457d206cfe5d08c"
+    },
+    {
+      "path": "docs/evidence/p1a4/generated/adversarial-wire-results.json",
+      "sha256": "aa3bc30e017bd0c8229f9e4b2e837f27397cedf79d4ebf5dd3144b6d4fb982cb"
+    },
+    {
+      "path": "docs/evidence/p1a4/generated/directional-compatibility-results.json",
+      "sha256": "62f68604fb9094b54c0f28b3491aedbbec62fb19681f0ab9b3b1f3d32d8f1838"
+    },
+    {
+      "path": "docs/evidence/p1a4/generated/browser-results.json",
+      "sha256": "e555dffd49ba6b544d16812f91c073436f43a6ab9a93929db664bb34e565fce0"
+    }
+  ],
+  "exclusions": [
+    {
+      "item": "R05 / Live GitHub Trust Tier 1",
+      "reason": "Out of scope for P1a-4; managed on separate tracks"
+    },
+    {
+      "item": "Duplicate JSON member detection on response",
+      "reason": "UNCHECKED_NATIVE_JSON_PARSE per spec \u00a76.4; documented in ADR-036 and decoderPolicy"
+    }
+  ]
+}

@@ -1,0 +1,2647 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "p1a4app",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/empty": {
+      "post": {
+        "operationId": "empty.post",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "CSRF_REJECTED"
+                        },
+                        "status": {
+                          "const": 403
+                        },
+                        "title": {
+                          "const": "Forbidden"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/csrf-rejected"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL_ERROR"
+                        },
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Internal Server Error"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/internal-error"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "OVERLOADED"
+                        },
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Service Unavailable"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/overloaded"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "REQUEST_TIMEOUT"
+                        },
+                        "status": {
+                          "const": 504
+                        },
+                        "title": {
+                          "const": "Gateway Timeout"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/timeout"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-goort-access": {
+          "level": "public"
+        },
+        "x-goort-reliability": {
+          "profile": "InteractiveWrite",
+          "deadlineNs": "10000000000",
+          "maxBodyBytes": "1048576",
+          "maxResponseBytes": "4194304",
+          "maxProfileConcurrency": "16",
+          "maxGlobalConcurrency": "48"
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health.get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "x-goort-privacy": "non_sensitive"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL_ERROR"
+                        },
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Internal Server Error"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/internal-error"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "OVERLOADED"
+                        },
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Service Unavailable"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/overloaded"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "REQUEST_TIMEOUT"
+                        },
+                        "status": {
+                          "const": 504
+                        },
+                        "title": {
+                          "const": "Gateway Timeout"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/timeout"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-goort-implicit-head": true,
+        "x-goort-access": {
+          "level": "public"
+        },
+        "x-goort-reliability": {
+          "profile": "InteractiveRead",
+          "deadlineNs": "5000000000",
+          "maxBodyBytes": "0",
+          "maxResponseBytes": "4194304",
+          "maxProfileConcurrency": "32",
+          "maxGlobalConcurrency": "48"
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "operationId": "orders.create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean",
+                    "x-goort-privacy": "non_sensitive"
+                  },
+                  "count": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "x-goort-wire-format": "int64_string",
+                    "x-goort-int64-range": {
+                      "minimum": "1",
+                      "maximum": "9007199254740993"
+                    },
+                    "x-goort-privacy": "non_sensitive"
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "email",
+                        "x-goort-privacy": "non_sensitive",
+                        "x-goort-validation": "goort_mail_parse_address"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "x-goort-privacy": "non_sensitive"
+                  },
+                  "meta": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "minLength": 1,
+                            "x-goort-privacy": "non_sensitive"
+                          }
+                        },
+                        "required": [
+                          "source"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "refId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "x-goort-privacy": "non_sensitive",
+                        "x-goort-validation": "goort_uuid_parse"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "score": {
+                    "type": "number",
+                    "format": "double",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "x-goort-privacy": "non_sensitive"
+                  },
+                  "secret": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-goort-privacy": "sensitive"
+                  },
+                  "small": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": -10,
+                    "maximum": 10,
+                    "x-goort-privacy": "non_sensitive"
+                  }
+                },
+                "required": [
+                  "active",
+                  "count",
+                  "label",
+                  "score",
+                  "small"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active": {
+                      "type": "boolean",
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "count": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "x-goort-wire-format": "int64_string",
+                      "x-goort-int64-range": {
+                        "minimum": "-9223372036854775808",
+                        "maximum": "9223372036854775807"
+                      },
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "x-goort-wire-format": "int64_string",
+                      "x-goort-int64-range": {
+                        "minimum": "-9223372036854775808",
+                        "maximum": "9223372036854775807"
+                      },
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "score": {
+                      "type": "number",
+                      "format": "double",
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "small": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647,
+                      "x-goort-privacy": "non_sensitive"
+                    }
+                  },
+                  "required": [
+                    "active",
+                    "count",
+                    "id",
+                    "score",
+                    "small"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_JSON"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_JSON"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_TYPE"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_TYPE"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "VALIDATION_FAILED"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/VALIDATION_FAILED"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHENTICATED"
+                        },
+                        "status": {
+                          "const": 401
+                        },
+                        "title": {
+                          "const": "Unauthorized"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/unauthenticated"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "CSRF_REJECTED"
+                            },
+                            "status": {
+                              "const": 403
+                            },
+                            "title": {
+                              "const": "Forbidden"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/csrf-rejected"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "FORBIDDEN"
+                            },
+                            "status": {
+                              "const": 403
+                            },
+                            "title": {
+                              "const": "Forbidden"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/forbidden"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "CONFLICT"
+                            },
+                            "status": {
+                              "const": 409
+                            },
+                            "title": {
+                              "const": "Conflict"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/CONFLICT"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "DUP"
+                            },
+                            "status": {
+                              "const": 409
+                            },
+                            "title": {
+                              "const": "Duplicate"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/DUP"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "PAYLOAD_TOO_LARGE"
+                        },
+                        "status": {
+                          "const": 413
+                        },
+                        "title": {
+                          "const": "Payload Too Large"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/PAYLOAD_TOO_LARGE"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "UNSUPPORTED_MEDIA_TYPE"
+                        },
+                        "status": {
+                          "const": 415
+                        },
+                        "title": {
+                          "const": "Unsupported Media Type"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/UNSUPPORTED_MEDIA_TYPE"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL_ERROR"
+                        },
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Internal Server Error"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/internal-error"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "OVERLOADED"
+                        },
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Service Unavailable"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/overloaded"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "REQUEST_TIMEOUT"
+                        },
+                        "status": {
+                          "const": 504
+                        },
+                        "title": {
+                          "const": "Gateway Timeout"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/timeout"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-goort-access": {
+          "level": "auth",
+          "permission": "orders:write"
+        },
+        "x-goort-reliability": {
+          "profile": "InteractiveWrite",
+          "deadlineNs": "10000000000",
+          "maxBodyBytes": "1048576",
+          "maxResponseBytes": "4194304",
+          "maxProfileConcurrency": "16",
+          "maxGlobalConcurrency": "48"
+        },
+        "x-goort-sensitive-inputs": [
+          "body.secret"
+        ],
+        "x-goort-schema-fidelity": [
+          "email_net_mail_semantics",
+          "float64_finite_only_at_runtime",
+          "int64_range_enforced_via_extension",
+          "uuid_goort_parser_semantics"
+        ]
+      }
+    },
+    "/orders/{id}": {
+      "delete": {
+        "operationId": "orders.delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string",
+              "x-goort-privacy": "non_sensitive"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_JSON"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_JSON"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_TYPE"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_TYPE"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "VALIDATION_FAILED"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/VALIDATION_FAILED"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHENTICATED"
+                        },
+                        "status": {
+                          "const": 401
+                        },
+                        "title": {
+                          "const": "Unauthorized"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/unauthenticated"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "CSRF_REJECTED"
+                            },
+                            "status": {
+                              "const": 403
+                            },
+                            "title": {
+                              "const": "Forbidden"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/csrf-rejected"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "FORBIDDEN"
+                            },
+                            "status": {
+                              "const": 403
+                            },
+                            "title": {
+                              "const": "Forbidden"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/forbidden"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL_ERROR"
+                        },
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Internal Server Error"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/internal-error"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "OVERLOADED"
+                        },
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Service Unavailable"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/overloaded"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "REQUEST_TIMEOUT"
+                        },
+                        "status": {
+                          "const": 504
+                        },
+                        "title": {
+                          "const": "Gateway Timeout"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/timeout"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-goort-access": {
+          "level": "auth",
+          "permission": "orders:write"
+        },
+        "x-goort-reliability": {
+          "profile": "InteractiveWrite",
+          "deadlineNs": "10000000000",
+          "maxBodyBytes": "1048576",
+          "maxResponseBytes": "4194304",
+          "maxProfileConcurrency": "16",
+          "maxGlobalConcurrency": "48"
+        }
+      }
+    },
+    "/profiles/{id}": {
+      "get": {
+        "operationId": "profiles.get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string",
+              "x-goort-privacy": "non_sensitive"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean",
+              "x-goort-privacy": "non_sensitive"
+            },
+            "x-goort-duplicate-policy": "reject_duplicate_values_at_runtime"
+          },
+          {
+            "name": "note",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "x-goort-privacy": "non_sensitive"
+            },
+            "x-goort-duplicate-policy": "reject_duplicate_values_at_runtime"
+          },
+          {
+            "name": "X-Trace",
+            "in": "header",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string",
+              "x-goort-privacy": "non_sensitive"
+            },
+            "x-goort-duplicate-policy": "reject_duplicate_values_at_runtime"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "x-goort-privacy": "non_sensitive",
+                      "x-goort-validation": "go_time_rfc3339"
+                    },
+                    "extra": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-goort-privacy": "non_sensitive",
+                          "x-goort-omission": "omitzero"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "x-goort-wire-format": "int64_string",
+                      "x-goort-int64-range": {
+                        "minimum": "-9223372036854775808",
+                        "maximum": "9223372036854775807"
+                      },
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "tier": {
+                          "type": "string",
+                          "x-goort-privacy": "non_sensitive"
+                        }
+                      },
+                      "required": [
+                        "tier"
+                      ]
+                    },
+                    "nick": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-goort-privacy": "non_sensitive"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "x-goort-privacy": "non_sensitive"
+                      }
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "id",
+                    "meta",
+                    "nick",
+                    "tags"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "AMBIGUOUS_INPUT"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/AMBIGUOUS_INPUT"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_JSON"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_JSON"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_TYPE"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_TYPE"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "VALIDATION_FAILED"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/VALIDATION_FAILED"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL_ERROR"
+                        },
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Internal Server Error"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/internal-error"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "OVERLOADED"
+                        },
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Service Unavailable"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/overloaded"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "REQUEST_TIMEOUT"
+                        },
+                        "status": {
+                          "const": 504
+                        },
+                        "title": {
+                          "const": "Gateway Timeout"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/timeout"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-goort-implicit-head": true,
+        "x-goort-access": {
+          "level": "public"
+        },
+        "x-goort-reliability": {
+          "profile": "InteractiveRead",
+          "deadlineNs": "5000000000",
+          "maxBodyBytes": "0",
+          "maxResponseBytes": "4194304",
+          "maxProfileConcurrency": "32",
+          "maxGlobalConcurrency": "48"
+        },
+        "x-goort-schema-fidelity": [
+          "header_duplicate_rejection_outside_json_schema",
+          "int64_range_enforced_via_extension",
+          "query_duplicate_rejection_outside_json_schema",
+          "rfc3339_go_time_semantics"
+        ]
+      }
+    },
+    "/slow": {
+      "get": {
+        "operationId": "slow.get",
+        "parameters": [
+          {
+            "name": "sleepMs",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "x-goort-privacy": "non_sensitive"
+            },
+            "x-goort-duplicate-policy": "reject_duplicate_values_at_runtime"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "x-goort-privacy": "non_sensitive"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "AMBIGUOUS_INPUT"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/AMBIGUOUS_INPUT"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_JSON"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_JSON"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_TYPE"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_TYPE"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "VALIDATION_FAILED"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/VALIDATION_FAILED"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL_ERROR"
+                        },
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Internal Server Error"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/internal-error"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "OVERLOADED"
+                        },
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Service Unavailable"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/overloaded"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "REQUEST_TIMEOUT"
+                        },
+                        "status": {
+                          "const": 504
+                        },
+                        "title": {
+                          "const": "Gateway Timeout"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/timeout"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-goort-implicit-head": true,
+        "x-goort-access": {
+          "level": "public"
+        },
+        "x-goort-reliability": {
+          "profile": "InteractiveRead",
+          "deadlineNs": "5000000000",
+          "maxBodyBytes": "0",
+          "maxResponseBytes": "4194304",
+          "maxProfileConcurrency": "32",
+          "maxGlobalConcurrency": "48"
+        },
+        "x-goort-schema-fidelity": [
+          "query_duplicate_rejection_outside_json_schema"
+        ]
+      }
+    },
+    "/tenants/{tenant}/orders": {
+      "post": {
+        "operationId": "tenant.orders.create",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string",
+              "x-goort-privacy": "non_sensitive"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean",
+                    "x-goort-privacy": "non_sensitive"
+                  },
+                  "count": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "x-goort-wire-format": "int64_string",
+                    "x-goort-int64-range": {
+                      "minimum": "1",
+                      "maximum": "9007199254740993"
+                    },
+                    "x-goort-privacy": "non_sensitive"
+                  },
+                  "secret": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-goort-privacy": "sensitive"
+                  }
+                },
+                "required": [
+                  "active",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active": {
+                      "type": "boolean",
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "count": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "x-goort-wire-format": "int64_string",
+                      "x-goort-int64-range": {
+                        "minimum": "-9223372036854775808",
+                        "maximum": "9223372036854775807"
+                      },
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "x-goort-wire-format": "int64_string",
+                      "x-goort-int64-range": {
+                        "minimum": "-9223372036854775808",
+                        "maximum": "9223372036854775807"
+                      },
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "score": {
+                      "type": "number",
+                      "format": "double",
+                      "x-goort-privacy": "non_sensitive"
+                    },
+                    "small": {
+                      "type": "integer",
+                      "format": "int32",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647,
+                      "x-goort-privacy": "non_sensitive"
+                    }
+                  },
+                  "required": [
+                    "active",
+                    "count",
+                    "id",
+                    "score",
+                    "small"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_JSON"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_JSON"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "INVALID_TYPE"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/INVALID_TYPE"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "VALIDATION_FAILED"
+                            },
+                            "status": {
+                              "const": 400
+                            },
+                            "title": {
+                              "const": "Bad Request"
+                            },
+                            "type": {
+                              "enum": [
+                                "https://goort.dev/problems/VALIDATION_FAILED",
+                                "https://goort.dev/problems/validation-failed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHENTICATED"
+                        },
+                        "status": {
+                          "const": 401
+                        },
+                        "title": {
+                          "const": "Unauthorized"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/unauthenticated"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "CSRF_REJECTED"
+                            },
+                            "status": {
+                              "const": 403
+                            },
+                            "title": {
+                              "const": "Forbidden"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/csrf-rejected"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProblemDetails"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "const": "FORBIDDEN"
+                            },
+                            "status": {
+                              "const": 403
+                            },
+                            "title": {
+                              "const": "Forbidden"
+                            },
+                            "type": {
+                              "const": "https://goort.dev/problems/forbidden"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "type",
+                            "title"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "PAYLOAD_TOO_LARGE"
+                        },
+                        "status": {
+                          "const": 413
+                        },
+                        "title": {
+                          "const": "Payload Too Large"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/PAYLOAD_TOO_LARGE"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "UNSUPPORTED_MEDIA_TYPE"
+                        },
+                        "status": {
+                          "const": 415
+                        },
+                        "title": {
+                          "const": "Unsupported Media Type"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/UNSUPPORTED_MEDIA_TYPE"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL_ERROR"
+                        },
+                        "status": {
+                          "const": 500
+                        },
+                        "title": {
+                          "const": "Internal Server Error"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/internal-error"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "OVERLOADED"
+                        },
+                        "status": {
+                          "const": 503
+                        },
+                        "title": {
+                          "const": "Service Unavailable"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/overloaded"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "REQUEST_TIMEOUT"
+                        },
+                        "status": {
+                          "const": 504
+                        },
+                        "title": {
+                          "const": "Gateway Timeout"
+                        },
+                        "type": {
+                          "const": "https://goort.dev/problems/timeout"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "type",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-goort-access": {
+          "level": "tenant",
+          "permission": "orders:write"
+        },
+        "x-goort-reliability": {
+          "profile": "InteractiveWrite",
+          "deadlineNs": "10000000000",
+          "maxBodyBytes": "1048576",
+          "maxResponseBytes": "4194304",
+          "maxProfileConcurrency": "16",
+          "maxGlobalConcurrency": "48"
+        },
+        "x-goort-sensitive-inputs": [
+          "body.secret"
+        ],
+        "x-goort-schema-fidelity": [
+          "float64_finite_only_at_runtime",
+          "int64_range_enforced_via_extension"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Declared bearer authentication assumption (unverified against runtime Authenticator)."
+      }
+    }
+  },
+  "x-goort-projection-version": "goort.openapi/v1",
+  "x-goort-entrypoint-id": "p1a4app",
+  "x-goort-entrypoint-digest": "f5a5a4e0244e1066cb16b6363ae7d67be15a63f5119684a09e0895b3d280edee",
+  "x-goort-entrypoint": {
+    "globalConcurrency": "48",
+    "csrf": {
+      "mechanism": "net_http_cross_origin_protection",
+      "trustedOriginsState": "STATIC_EMPTY",
+      "trustedOrigins": [],
+      "bypassPatterns": [],
+      "preconditions": [
+        "https_or_trusted_tls_termination",
+        "accurate_host_header_from_reverse_proxy",
+        "browser_sec_fetch_site_or_origin_header"
+      ],
+      "scope": "goort_app_boundary_only"
+    }
+  },
+  "x-goort-auth-assumption": {
+    "scheme": "bearer",
+    "status": "DECLARED_UNVERIFIED"
+  }
+}

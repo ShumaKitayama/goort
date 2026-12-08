@@ -1,0 +1,47 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  305942	      3961 ns/op	    7011 B/op	      33 allocs/op
+BenchmarkHealth-8        	  263162	      4248 ns/op	    7011 B/op	      33 allocs/op
+BenchmarkHealth-8        	  316821	      3787 ns/op	    7011 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	  127432	      9359 ns/op	    9741 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  126403	      9474 ns/op	    9742 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  127485	     10044 ns/op	    9743 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	7.871s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/openapi
+cpu: Apple M1
+BenchmarkProjector_Small-8   	    1659	    727157 ns/op	  348958 B/op	    1646 allocs/op
+BenchmarkProjector_Small-8   	    1660	    726727 ns/op	  346117 B/op	    1645 allocs/op
+BenchmarkProjector_Small-8   	    1633	    772261 ns/op	  347154 B/op	    1645 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	11.065s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/openapicompat
+cpu: Apple M1
+BenchmarkOpenAPICompat_Small-8   	       2	 597372208 ns/op	22137988 B/op	   89835 allocs/op
+BenchmarkOpenAPICompat_Small-8   	       2	 597751125 ns/op	22182560 B/op	   89883 allocs/op
+BenchmarkOpenAPICompat_Small-8   	       2	 628622104 ns/op	22118980 B/op	   89850 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapicompat	78.752s
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/sdkgen
+cpu: Apple M1
+BenchmarkSDKGen_Small-8    	       1	1281532208 ns/op	11372696 B/op	   45312 allocs/op
+BenchmarkSDKGen_Small-8    	       1	1273079959 ns/op	11340936 B/op	   45290 allocs/op
+BenchmarkSDKGen_Small-8    	       1	1281876333 ns/op	11418496 B/op	   45361 allocs/op
+BenchmarkSDKGen_Medium-8   	       1	1297459458 ns/op	13205872 B/op	   61097 allocs/op
+BenchmarkSDKGen_Medium-8   	       1	1325596458 ns/op	13242024 B/op	   61086 allocs/op
+BenchmarkSDKGen_Medium-8   	       1	1460564000 ns/op	13441304 B/op	   61091 allocs/op
+BenchmarkSDKGen_Large-8    	       1	1367175000 ns/op	18669064 B/op	  106809 allocs/op
+BenchmarkSDKGen_Large-8    	       1	1353612000 ns/op	18697032 B/op	  106909 allocs/op
+BenchmarkSDKGen_Large-8    	       1	1371155916 ns/op	18451464 B/op	  106770 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	288.611s
+=== F03 Valibot Bundle Size ===
+valibot/dist/index.min.mjs raw=85542 bytes, gzip=14825 bytes
