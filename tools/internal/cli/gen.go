@@ -23,11 +23,13 @@ func runGen(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	switch sub {
 	case "openapi":
 		return runGenOpenAPI(ctx, rest, stdout, stderr)
+	case "sdk":
+		return runGenSDK(ctx, rest, stdout, stderr)
 	case "-h", "--help", "help":
 		printGenHelp(stdout)
 		return 0
 	default:
-		return failArgs("gen", "text", fmt.Errorf("unknown gen subcommand %q (expected: openapi)", sub), stdout, stderr)
+		return failArgs("gen", "text", fmt.Errorf("unknown gen subcommand %q (expected: openapi, sdk)", sub), stdout, stderr)
 	}
 }
 
@@ -35,7 +37,8 @@ func printGenHelp(w io.Writer) {
 	fmt.Fprintln(w, `Usage: goort gen <subcommand> [flags] [packages...]
 
 Subcommands:
-  openapi    Generate deterministic OpenAPI 3.1.1 specification from Fresh AGC`)
+  openapi    Generate deterministic OpenAPI 3.1.1 specification from Fresh AGC
+  sdk        Generate deterministic TypeScript SDK from Fresh AGC and OpenAPI 3.1.1`)
 }
 
 func runGenOpenAPI(ctx context.Context, args []string, stdout, stderr io.Writer) int {

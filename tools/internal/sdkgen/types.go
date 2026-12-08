@@ -1,0 +1,154 @@
+package sdkgen
+
+import (
+	"time"
+
+	"github.com/ShumaKitayama/goort/tools/internal/agc"
+)
+
+const (
+	ManifestVersion        = "goort.sdk/v1"
+	ReportVersion          = "goort.sdk-generation/v1"
+	PinnedHeyAPIPackage    = "@hey-api/openapi-ts"
+	PinnedHeyAPIVersion    = "0.99.0"
+	PinnedTypeScriptVer    = "6.0.3"
+	DefaultProfile         = "goort-heyapi-ts-v1"
+	DefaultGenerateTimeout = 2 * time.Minute
+	DefaultCmdTimeout      = 60 * time.Second
+	RuntimeRespValidation  = "NOT_IMPLEMENTED"
+)
+
+// Request configures deterministic TypeScript SDK generation or drift checking.
+type Request struct {
+	Dir            string
+	Entrypoint     string
+	Patterns       []string
+	OutDir         string
+	Check          bool
+	Title          string
+	APIVersion     string
+	AuthScheme     string
+	AuthCookieName string
+	BuildFlags     []string
+	ToolchainDir   string
+	NodeBin        string
+	Runner         ToolchainRunner
+}
+
+// GeneratorMeta records the pinned external TS generator identity and digests.
+type GeneratorMeta struct {
+	Package           string `json:"package"`
+	Version           string `json:"version"`
+	TypeScriptVersion string `json:"typescriptVersion"`
+	NodeVersion       string `json:"nodeVersion"`
+	Profile           string `json:"profile"`
+	LockfileSHA256    string `json:"lockfileSha256"`
+	ConfigSHA256      string `json:"configSha256"`
+	ScriptSHA256      string `json:"scriptSha256"`
+	ToolchainDigest   string `json:"toolchainDigest"`
+}
+
+// ProjectionOptions records the OpenAPI projection options used for SDK generation.
+type ProjectionOptions struct {
+	Title          string   `json:"title,omitzero"`
+	APIVersion     string   `json:"apiVersion,omitzero"`
+	AuthScheme     string   `json:"authScheme,omitzero"`
+	AuthCookieName string   `json:"authCookieName,omitzero"`
+	BuildFlags     []string `json:"buildFlags"`
+}
+
+// OperationMapping maps a GOort operation to its deterministic TypeScript SDK export.
+type OperationMapping struct {
+	OperationID string `json:"operationId"`
+	Method      string `json:"method"`
+	Path        string `json:"path"`
+	ExportName  string `json:"exportName"`
+	AuthMode    string `json:"authMode"`
+}
+
+// ManagedFile records a deterministic generated file managed by goort-sdk.manifest.json.
+type ManagedFile struct {
+	Path   string `json:"path"`
+	Size   int64  `json:"size"`
+	SHA256 string `json:"sha256"`
+}
+
+// SDKManifest is written to <out>/goort-sdk.manifest.json and used for drift checks.
+type SDKManifest struct {
+	ManifestVersion           string             `json:"manifestVersion"`
+	EntrypointID              string             `json:"entrypointId"`
+	EntrypointDigest          string             `json:"entrypointDigest"`
+	GraphVersion              string             `json:"graphVersion"`
+	SchemaIRVersion           string             `json:"schemaIRVersion"`
+	ProjectionVersion         string             `json:"projectionVersion"`
+	OpenAPIVersion            string             `json:"openapiVersion"`
+	OpenAPISHA256             string             `json:"openapiSha256"`
+	ProjectionOptions         ProjectionOptions  `json:"projectionOptions"`
+	Generator                 GeneratorMeta      `json:"generator"`
+	RuntimeResponseValidation string             `json:"runtimeResponseValidation"`
+	Operations                []OperationMapping `json:"operations"`
+	Files                     []ManagedFile      `json:"files"`
+	AggregateDigest           string             `json:"aggregateDigest"`
+}
+
+// OutputSummary summarizes generated SDK files without host paths.
+type OutputSummary struct {
+	AggregateDigest string   `json:"aggregateDigest,omitzero"`
+	FileCount       int      `json:"fileCount"`
+	OperationCount  int      `json:"operationCount"`
+	ManagedPaths    []string `json:"managedPaths"`
+}
+
+// DriftSummary records added/removed/changed files during --check mode.
+type DriftSummary struct {
+	Detected bool     `json:"detected"`
+	Added    []string `json:"added"`
+	Removed  []string `json:"removed"`
+	Changed  []string `json:"changed"`
+	Reasons  []string `json:"reasons"`
+}
+
+// VerificationSummary explicitly bounds what SDK generation verifies vs leaves to P1a-4/CI.
+type VerificationSummary struct {
+	StaticAnalysis            string `json:"staticAnalysis"`
+	RuntimeResponseValidation string `json:"runtimeResponseValidation"`
+	RuntimeRegistryParity     string `json:"runtimeRegistryParity"`
+	BusinessAuthorization     string `json:"businessAuthorization"`
+	TrustTier                 string `json:"trustTier"`
+	Note                      string `json:"note"`
+}
+
+// ExecutionMeta holds non-deterministic timing and step diagnostics.
+type ExecutionMeta struct {
+	TotalMS      float64 `json:"totalMs"`
+	FreshAGCMS   float64 `json:"freshAgcMs"`
+	ProjectionMS float64 `json:"projectionMs"`
+	GenerateMS   float64 `json:"generateMs"`
+	PublishMS    float64 `json:"publishMs"`
+	FailedStage  string  `json:"failedStage,omitzero"`
+}
+
+// GenerationReport is the deterministic structured payload for `goort gen sdk`.
+type GenerationReport struct {
+	ReportVersion     string              `json:"reportVersion"`
+	Mode              string              `json:"mode"` // "generate" | "check"
+	Status            string              `json:"status"`
+	EntrypointID      string              `json:"entrypointId,omitzero"`
+	EntrypointDigest  string              `json:"entrypointDigest,omitzero"`
+	OpenAPISHA256     string              `json:"openapiSha256,omitzero"`
+	ProjectionVersion string              `json:"projectionVersion,omitzero"`
+	Generator         GeneratorMeta       `json:"generator"`
+	Output            OutputSummary       `json:"output"`
+	Drift             DriftSummary        `json:"drift"`
+	Verification      VerificationSummary `json:"verification"`
+	NextAction        agc.NextAction      `json:"nextAction"`
+}
+
+// Result wraps GenerationReport, ExecutionMeta, and intermediate artifacts.
+type Result struct {
+	Report      GenerationReport
+	Execution   ExecutionMeta
+	Manifest    SDKManifest
+	OpenAPIJSON []byte
+	AGCResult   agc.CheckResult
+}

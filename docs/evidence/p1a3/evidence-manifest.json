@@ -1,0 +1,88 @@
+{
+  "formatVersion": "1.0",
+  "phase": "P1a-3",
+  "specRevision": "GOort-P1a-3-Implementation-Spec v1.0",
+  "repositoryURL": "https://github.com/ShumaKitayama/goort",
+  "branch": "p1a-3/typescript-sdk-gen",
+  "baselineCommit": "df5e75087f2a44833b69922cf4974147c07871a0",
+  "implementationCommit": "885ae99f701f449d72169503994477763a980574",
+  "implementationTree": "e3341c8545277ed04a70b993efe7a53a60ad6049",
+  "dirtyState": "clean_at_implementation_commit",
+  "environment": {
+    "os": "Darwin arm64",
+    "cpu": "Apple M1",
+    "cpus": 8,
+    "goVersion": "go version go1.27.4 darwin/arm64",
+    "nodeVersion": "v26.12.0",
+    "npmVersion": "11.20.0"
+  },
+  "externalToolchain": {
+    "generatorPackage": "@hey-api/openapi-ts",
+    "generatorVersion": "0.99.0",
+    "generatorLicense": "MIT",
+    "typescriptVersion": "6.0.3",
+    "typescriptLicense": "Apache-2.0",
+    "profile": "goort-heyapi-ts-v1",
+    "lockfilePath": "tools/sdkgen/package-lock.json",
+    "lockfileSha256": "aac4c625652073ea26217cddae1f1b41422b282d837d8e59f0df6ffdd4db98bc"
+  },
+  "verificationCommand": {
+    "cwd": ".",
+    "command": "GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff GOORT_SDKGEN_DIR=/tmp/goort-p1a3-tools ./scripts/verify_p1a3.sh",
+    "exitCode": 0
+  },
+  "logs": [
+    {
+      "path": "docs/evidence/p1a3/verification-before.log",
+      "sha256": "f4f4fd53d34f51193e6537c75904ab6c7d34adb30db4d9a544d6c03207a24498"
+    },
+    {
+      "path": "docs/evidence/p1a3/verification-after.log",
+      "sha256": "e72fabdd13ef01fc454d97924a4fdbf3ec0264e2f6a7bb96facea537baf9cec8"
+    },
+    {
+      "path": "docs/evidence/p1a3/benchmark-before.log",
+      "sha256": "132ae5753466e32fe048c16654d6325d85f46973c302c75fa1f9f143d8c6adc8"
+    },
+    {
+      "path": "docs/evidence/p1a3/benchmark-after.log",
+      "sha256": "ce9b5dc665db980e4d5503432c2cbecf55477570514857c5e8375d9642822d55"
+    },
+    {
+      "path": "docs/evidence/p1a3/generator-probe.log",
+      "sha256": "c851ed9d414c04b197b6781db6591801d4ab5414b71ed953aab91a1981466029"
+    }
+  ],
+  "generatedArtifacts": [
+    {
+      "path": "docs/evidence/p1a3/generated/openapi-example.json",
+      "sha256": "3e0a3236030f538eb8fdd32d26a4d4867b59a2ca11e53d58a18fd97d4eee7d82"
+    },
+    {
+      "path": "docs/evidence/p1a3/generated/goort-sdk.manifest.json",
+      "sha256": "fb374fa63a90d094cb0a6c2c9dbf5dfa5af19dea5c1fa9192dbf24fcb485f6d7"
+    },
+    {
+      "path": "docs/evidence/p1a3/generated/sdk-file-digests.json",
+      "sha256": "508a860db563d77d9bb0a18283a8a9bb49bdd7ff0a79a7fd12f621f1419c6f59"
+    },
+    {
+      "path": "docs/evidence/p1a3/generated/typecheck-results.json",
+      "sha256": "842470f4c41ae249ae3e8e7dc5782eb94195f46e2ec5d725eddf12f09155a8ef"
+    },
+    {
+      "path": "docs/evidence/p1a3/generated/wire-parity-results.json",
+      "sha256": "46af5749c23b8417212861b27fc5f2ea8031ad91b50f7bcca557d174add"
+    }
+  ],
+  "exclusions": [
+    {
+      "item": "Full runtime response schema validation (P1a-4)",
+      "reason": "Deferred to P1a-4 per spec §2; runtimeResponseValidation explicitly marked NOT_IMPLEMENTED"
+    },
+    {
+      "item": "R05 / Live GitHub Trust Tier 1",
+      "reason": "Out of scope for P1a-3"
+    }
+  ]
+}

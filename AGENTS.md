@@ -21,3 +21,4 @@
   - `docs/rfc/v0.1-p1a0-contract-projection-preflight-spec.md`
   - `docs/rfc/v0.1-p1a1-openapi-projection-spec.md`
   - `docs/rfc/v0.1-p1a2-openapi-compatibility-spec.md`
+  - `docs/rfc/v0.1-p1a3-typescript-sdk-spec.md`
