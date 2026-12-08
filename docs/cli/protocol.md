@@ -2,9 +2,7 @@
 
 All machine-readable commands (`--format=json` / `--json`) emit a single deterministic JSON object to `stdout` with zero ANSI escape codes or human log lines. Human diagnostics and errors go to `stderr`.
 
----
-
-## 1. Envelope Schema
+## 1. Envelope schema
 
 ```json
 {
@@ -47,16 +45,14 @@ All machine-readable commands (`--format=json` / `--json`) emit a single determi
 }
 ```
 
-### Status Values
+### Status values
 - `PASS`: Static checks succeeded with no `ERROR` diagnostics.
 - `VIOLATED`: One or more `ERROR` diagnostics detected (`exitCode: 1`).
 - `INCOMPLETE`: Target/operation missing or ambiguous (`exitCode: 1`).
 - `ERROR`: Argument, load, or timeout error (`exitCode: 2`).
 - `CANCELLED`: Interrupted by signal (`exitCode: 130`).
 
----
-
-## 2. Structured Diagnostics
+## 2. Structured diagnostics
 
 Each item in `diagnostics` includes:
 - `ruleId`, `severity` (`ERROR|WARN|INFO`), `axis` (`structure|security|privacy|reliability`)
@@ -66,9 +62,7 @@ Each item in `diagnostics` includes:
 - `sourceLocation` (`file` relative to workspace root with `/`, `line`, `column`)
 - `message`, `remediation`, `nextAction` (`FIX|ESCALATE_TO_HUMAN|RETRY_ENVIRONMENT|NONE`)
 
----
-
-## 3. Graph & Impact Payloads
+## 3. Graph and impact payloads
 
 - `goort graph --format=json` returns `data` as a `GraphPage` containing `projection`, `totalCount`, `returnedCount`, `omittedCount`, `truncated`, `nextHint`, and the requested `contract` / `structure` / `evidence` / `operation` view.
 - `goort impact --format=json` returns `data` as an `ImpactResult` containing `target`, `affectedOperations`, `affectedPackages`, `unknownBoundaries`, and `complete: false`.

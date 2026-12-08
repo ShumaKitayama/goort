@@ -30,10 +30,10 @@ GOORT-APPROVAL:
   reason: Approved contract migration for planned v1.2 release.
 ```
 
-- **Strict parsing:** Duplicate `GOORT-APPROVAL:` blocks, duplicate keys, unknown keys, malformed digests, and empty requirement lists are rejected. Bare digests in prose are ignored.
-- **REVIEW:** Requires `User` reviewer with `write`/`maintain`/`admin` permission, `reviewerId != pullRequestAuthorId`.
-- **BLOCK:** Additionally requires `reviewerId` in `policy.privilegedApprovers` and a non-empty, non-whitespace `reason`.
-- **INVALID:** Cannot be overridden by any approval.
+- Strict parsing: Duplicate `GOORT-APPROVAL:` blocks, duplicate keys, unknown keys, malformed digests, and empty requirement lists are rejected. Bare digests in prose are ignored.
+- `REVIEW`: Requires `User` reviewer with `write`/`maintain`/`admin` permission and `reviewerId != pullRequestAuthorId`.
+- `BLOCK`: Additionally requires `reviewerId` in `policy.privilegedApprovers` and a non-empty, non-whitespace `reason`.
+- `INVALID`: Cannot be overridden by any approval.
 
-## 3. Automatic Invalidation Rules
-Any change to ANY of the 17 bound fields—including **Base Commit** changes even when `baselineAggregateDigest` is unchanged—changes `ApprovalSubjectDigest` and immediately invalidates prior approvals. `DISMISSED` or `CHANGES_REQUESTED` reviews from the same reviewer revoke their prior `APPROVED` state, and loss of current collaborator permission invalidates approval.
+## 3. Automatic invalidation rules
+Any change to any of the 17 bound fields (including Base Commit changes, even when `baselineAggregateDigest` is unchanged) changes `ApprovalSubjectDigest` and immediately invalidates prior approvals. `DISMISSED` or `CHANGES_REQUESTED` reviews from the same reviewer revoke their prior `APPROVED` state, and loss of current collaborator permission invalidates approval.

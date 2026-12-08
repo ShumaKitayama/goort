@@ -16,8 +16,6 @@ mkdir -p bin
 > [!NOTE]
 > `tools/go.mod` uses a local `replace github.com/ShumaKitayama/goort => ..` directive. Do not assume `go install ...@latest` works against unpublished modules, and do not commit `bin/` binaries.
 
----
-
 ## 2. Commands
 
 | Command | Purpose |
@@ -33,9 +31,7 @@ mkdir -p bin
 | `goort help` | Show CLI usage and exit codes |
 | `go vet -vettool=bin/goort-vet ./...` | Run package-local GOort rules via standard `go vet` |
 
----
-
-## 3. Common Flags
+## 3. Common flags
 
 | Flag | Default | Description |
 |---|---|---|
@@ -47,14 +43,12 @@ mkdir -p bin
 | `--timeout=<duration>` | `0` | Analysis timeout (e.g. `30s`) |
 | `--max-bytes=<n>` | `268435456` | AGC cache capacity limit in bytes (default 256 MiB, or `GOORT_CACHE_MAX_BYTES`) |
 
-### Command-Specific Flags
+### Command-specific flags
 - `graph`: `--projection=all|contract|structure|evidence`, `--operation=<operationId>`, `--limit=<n>`
 - `impact`: `--target=operation:<id> | package:<pkgPath> | type:<pkgPath.TypeName>`
 - `explain`: `--all`
 
----
-
-## 4. Exit Codes & Static Scope
+## 4. Exit codes and static scope
 
 | Exit Code | Meaning |
 |---:|---|

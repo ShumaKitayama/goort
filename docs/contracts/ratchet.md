@@ -2,12 +2,12 @@
 
 `goort check --ratchet --base=<baseline-contracts-dir>` performs local **Trust Tier 0** three-way reconciliation:
 
-1. **Baseline Snapshot:** Strictly loaded and semantically validated from `--base` (or explicit `--bootstrap` mode, which always requires `REVIEW`).
-2. **Fresh AGC:** Regenerates candidate contracts directly from Go source (`NoCache: true`) over the full workspace scope (partial `--entrypoint` / package filters are rejected).
-3. **Candidate Snapshot:** Strictly loaded from `.goort/contracts` (or `--candidate`) and verified to match the Fresh AGC `AggregateDigest`. Mismatches fail with `INVALID`.
-4. **4-Axis Policy Evaluation:** Evaluates every `ChangeEvent` and `RenameCandidate` across **Security**, **Compatibility**, **Privacy**, and **Reliability**.
+1. Baseline snapshot: Strictly loaded and semantically validated from `--base` (or explicit `--bootstrap` mode, which always requires `REVIEW`).
+2. Fresh AGC: Regenerates candidate contracts directly from Go source (`NoCache: true`) over the full workspace scope (partial `--entrypoint` / package filters are rejected).
+3. Candidate snapshot: Strictly loaded from `.goort/contracts` (or `--candidate`) and verified to match the Fresh AGC `AggregateDigest`. Mismatches fail with `INVALID`.
+4. Four-axis policy evaluation: Evaluates every `ChangeEvent` and `RenameCandidate` across Security, Compatibility, Privacy, and Reliability.
 
-## Aggregation Priority & Exit Codes
+## Aggregation priority and exit codes
 
 ```text
 INVALID > BLOCK > REVIEW > PASS
