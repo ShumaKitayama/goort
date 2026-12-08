@@ -3,11 +3,11 @@
   "phase": "P1a-2",
   "specRevision": "GOort-P1a-2-Implementation-Spec v1.0",
   "repositoryURL": "https://github.com/ShumaKitayama/goort",
-  "branch": "p1a-2/fix-sha256-and-timeout",
+  "branch": "p1a-2/c04-c05-evidence-sync",
   "baselineCommit": "62dd2a4cc4bf7b0df2068e5b48e8cdecc892b6b4",
   "baselineTree": "f7ae465ce780f8fa4e92e944fb6b6c1d87afc1a8",
-  "implementationCommit": "fc4aef9ca3b3f104dff8563554a450830b4dad73",
-  "implementationTree": "20a8417ab1a8710c5b6a0f1189cdcba92a9d33ce",
+  "implementationCommit": "d3df6e1be2d99a3a9887897d0636818ea6a12d61",
+  "implementationTree": "3ca92c70e516eb0fb719641a9fc754008dc33d2b",
   "dirtyState": "clean_at_implementation_commit",
   "environment": {
     "os": "Darwin 27.2.0 arm64",
@@ -34,7 +34,7 @@
     },
     {
       "path": "docs/evidence/p1a2/verification-after.log",
-      "sha256": "2ff55614b84e13bf0c61809f1367a9ddbd7710478896e4fbb49364da48aa24b3"
+      "sha256": "f4f4fd53d34f51193e6537c75904ab6c7d34adb30db4d9a544d6c03207a24498"
     },
     {
       "path": "docs/evidence/p1a2/benchmark-before.log",
@@ -60,11 +60,11 @@
     },
     {
       "path": "docs/evidence/p1a2/generated/compatibility-report.json",
-      "sha256": "5f2b549c6ab3f14bedb47c72372f7b78b0a9163497cb63a81f19ba8f114e2eea"
+      "sha256": "0c0746b56a042e144a0f0d3420a683fd12c02d81bba2e9e86b97cfd45f4b81fd"
     },
     {
       "path": "docs/evidence/p1a2/generated/wire-parity-results.json",
-      "sha256": "7296554a79055466fdd3e04cb54586cd3aeebc680d09b8ca138ccac8cbe1e685"
+      "sha256": "474c973ef7e823f6e4eb160ee6df95d8d90b8325252a3804b314e88474a7fdce"
     }
   ],
   "exclusions": [
