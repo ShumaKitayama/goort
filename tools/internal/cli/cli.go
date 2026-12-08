@@ -100,6 +100,27 @@ func (cf *commonFlags) buildFlags() []string {
 	return []string{"-tags=" + strings.TrimSpace(cf.tags)}
 }
 
+func (cf *commonFlags) validateTimeout(fs *flag.FlagSet, defaultTimeout time.Duration) error {
+	var set bool
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "timeout" {
+			set = true
+		}
+	})
+	if cf.timeout < 0 {
+		return fmt.Errorf("invalid --timeout %s: must be positive", cf.timeout)
+	}
+	if defaultTimeout > 0 {
+		if set && cf.timeout <= 0 {
+			return fmt.Errorf("invalid --timeout %s: must be positive", cf.timeout)
+		}
+		if !set {
+			cf.timeout = defaultTimeout
+		}
+	}
+	return nil
+}
+
 func (cf *commonFlags) withTimeout(ctx context.Context) (context.Context, context.CancelFunc) {
 	if cf.timeout > 0 {
 		return context.WithTimeout(ctx, cf.timeout)
@@ -220,6 +241,9 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 	format, err := cf.resolveFormat()
 	if err != nil {
 		return failArgs("check", "text", err, stdout, stderr)
+	}
+	if err := cf.validateTimeout(fs, 0); err != nil {
+		return failArgs("check", format, err, stdout, stderr)
 	}
 	patterns := fs.Args()
 
@@ -345,6 +369,9 @@ func runGraph(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 	if err != nil {
 		return failArgs("graph", "text", err, stdout, stderr)
 	}
+	if err := cf.validateTimeout(fs, 0); err != nil {
+		return failArgs("graph", format, err, stdout, stderr)
+	}
 	patterns := fs.Args()
 
 	runCtx, cancel := cf.withTimeout(ctx)
@@ -420,6 +447,9 @@ func runImpact(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	format, err := cf.resolveFormat()
 	if err != nil {
 		return failArgs("impact", "text", err, stdout, stderr)
+	}
+	if err := cf.validateTimeout(fs, 0); err != nil {
+		return failArgs("impact", format, err, stdout, stderr)
 	}
 
 	kind, id, ok := strings.Cut(target, ":")

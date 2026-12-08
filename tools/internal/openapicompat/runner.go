@@ -39,7 +39,6 @@ type Runner interface {
 type ExecRunner struct {
 	BinaryPath      string
 	ExpectedSHA256  string
-	RequireSHA256   bool
 	ExpectedVersion string // defaults to "oasdiff version " + PinnedOASDiffVersion
 }
 
@@ -76,6 +75,10 @@ func (r ExecRunner) validateBinaryPath() (string, string, error) {
 	if info.Mode().Perm()&0o111 == 0 {
 		return "", "", fmt.Errorf("oasdiff binary %q is not executable", abs)
 	}
+	expectedSHA := strings.TrimSpace(r.ExpectedSHA256)
+	if expectedSHA == "" {
+		return "", "", errors.New("expected oasdiff SHA-256 is required (set --oasdiff-sha256 or GOORT_OASDIFF_SHA256)")
+	}
 	f, err := os.Open(abs)
 	if err != nil {
 		return "", "", fmt.Errorf("open oasdiff binary: %w", err)
@@ -85,12 +88,9 @@ func (r ExecRunner) validateBinaryPath() (string, string, error) {
 	if _, err := io.Copy(h, f); err != nil {
 		return "", "", fmt.Errorf("hash oasdiff binary: %w", err)
 	}
-	if r.RequireSHA256 && strings.TrimSpace(r.ExpectedSHA256) == "" {
-		return "", "", errors.New("expected oasdiff SHA-256 is required in --check mode (set --oasdiff-sha256 or GOORT_OASDIFF_SHA256)")
-	}
 	sum := hex.EncodeToString(h.Sum(nil))
-	if r.ExpectedSHA256 != "" && !strings.EqualFold(sum, r.ExpectedSHA256) {
-		return "", "", fmt.Errorf("oasdiff binary sha256 mismatch: got %s want %s", sum, r.ExpectedSHA256)
+	if !strings.EqualFold(sum, expectedSHA) {
+		return "", "", fmt.Errorf("oasdiff binary sha256 mismatch: got %s want %s", sum, expectedSHA)
 	}
 	return abs, sum, nil
 }
@@ -177,7 +177,7 @@ func (r ExecRunner) Probe(ctx context.Context) (ToolMeta, error) {
 		Name:           "oasdiff",
 		Version:        ver,
 		BinarySHA256:   sum,
-		SHA256Verified: strings.TrimSpace(r.ExpectedSHA256) != "",
+		SHA256Verified: true,
 		RuleConfigID:   DefaultRuleConfigID,
 	}, nil
 }

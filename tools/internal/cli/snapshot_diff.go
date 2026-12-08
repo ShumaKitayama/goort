@@ -64,6 +64,9 @@ func runSnapshot(ctx context.Context, args []string, stdout, stderr io.Writer) i
 			rep.AppCount, rep.OperationCount, rep.UnclassifiedFieldsMarkedAsUnknown, rep.V1AggregateDigest, rep.V2AggregateDigest, rep.ApprovalRequired)
 		return 0
 	}
+	if err := cf.validateTimeout(fs, 0); err != nil {
+		return failArgs("snapshot", format, err, stdout, stderr)
+	}
 	if checkFlag && writeFlag {
 		return failArgs("snapshot", format, errors.New("--check and --write cannot be used together"), stdout, stderr)
 	}

@@ -57,13 +57,29 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 	})
 
 	t.Run("P1a2-D02_D05_D08_D10_ReportModeAndSnapshotCheck", func(t *testing.T) {
-		// Report mode without snapshots -> exit 0, SOURCE_ONLY_UNVERIFIED, Tier 0.
+		// Report mode without --oasdiff-sha256 (when env is empty) must exit 2 before running oasdiff.
+		t.Setenv("GOORT_OASDIFF_SHA256", "")
 		var stdout, stderr bytes.Buffer
 		code := cli.Run(t.Context(), []string{
 			"diff", "openapi",
 			"--base-dir", baseDir,
 			"--dir", candDir,
 			"--oasdiff-bin", oasBin,
+			"--format=json",
+		}, &stdout, &stderr)
+		if code != 2 {
+			t.Fatalf("D02: report mode without --oasdiff-sha256 must exit 2, got %d; stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+		}
+
+		// Report mode with --oasdiff-sha256 and without snapshots -> exit 0, SOURCE_ONLY_UNVERIFIED, Tier 0, sha256Verified=true.
+		stdout.Reset()
+		stderr.Reset()
+		code = cli.Run(t.Context(), []string{
+			"diff", "openapi",
+			"--base-dir", baseDir,
+			"--dir", candDir,
+			"--oasdiff-bin", oasBin,
+			"--oasdiff-sha256", oasSHA,
 			"--format=json",
 		}, &stdout, &stderr)
 		if code != 0 {
@@ -76,7 +92,10 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 				Report struct {
 					ReportVersion        string `json:"reportVersion"`
 					BaselineVerification string `json:"baselineVerification"`
-					Decisions            struct {
+					Tool                 struct {
+						SHA256Verified bool `json:"sha256Verified"`
+					} `json:"tool"`
+					Decisions struct {
 						LocalDecision string `json:"localDecision"`
 					} `json:"decisions"`
 					Verification struct {
@@ -88,7 +107,7 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 		if err := jsonv2.Unmarshal(stdout.Bytes(), &env); err != nil {
 			t.Fatalf("D08: stdout must be single valid JSON: %v\n%s", err, stdout.String())
 		}
-		if env.Status != "PASS" || env.Data.Report.ReportVersion != "goort.openapi-compat/v1" || env.Data.Report.BaselineVerification != "SOURCE_ONLY_UNVERIFIED" {
+		if env.Status != "PASS" || env.Data.Report.ReportVersion != "goort.openapi-compat/v1" || env.Data.Report.BaselineVerification != "SOURCE_ONLY_UNVERIFIED" || !env.Data.Report.Tool.SHA256Verified {
 			t.Fatalf("D10: unexpected report envelope: %+v", env)
 		}
 		if !strings.Contains(env.Data.Report.Verification.TrustTier, "Tier 0") {
@@ -161,8 +180,35 @@ func TestP1a2_D01_to_D10_CLIDiffOpenAPI(t *testing.T) {
 		}
 		stdout.Reset()
 		stderr.Reset()
-		if code := cli.Run(t.Context(), []string{"diff", "openapi", "--base-dir", baseDir, "--dir", baseDir, "--oasdiff-bin", oasBin}, &stdout, &stderr); code != 2 {
+		if code := cli.Run(t.Context(), []string{"diff", "openapi", "--base-dir", baseDir, "--dir", baseDir, "--oasdiff-bin", oasBin, "--oasdiff-sha256", oasSHA}, &stdout, &stderr); code != 2 {
 			t.Fatalf("expected exit 2 when --base-dir == --dir, got %d", code)
+		}
+		for _, badTimeout := range []string{"-1s", "0s"} {
+			stdout.Reset()
+			stderr.Reset()
+			code := cli.Run(t.Context(), []string{
+				"diff", "openapi",
+				"--base-dir", baseDir,
+				"--dir", candDir,
+				"--oasdiff-bin", oasBin,
+				"--oasdiff-sha256", oasSHA,
+				"--timeout=" + badTimeout,
+				"--format=json",
+			}, &stdout, &stderr)
+			if code != 2 {
+				t.Fatalf("expected exit 2 for --timeout=%s, got %d; stdout=%s stderr=%s", badTimeout, code, stdout.String(), stderr.String())
+			}
+			var errEnv struct {
+				Status   string `json:"status"`
+				ExitCode int    `json:"exitCode"`
+				Error    string `json:"error"`
+			}
+			if err := jsonv2.Unmarshal(stdout.Bytes(), &errEnv); err != nil {
+				t.Fatalf("expected valid JSON error envelope for --timeout=%s: %v\n%s", badTimeout, err, stdout.String())
+			}
+			if errEnv.Status != "ERROR" || errEnv.ExitCode != 2 || !strings.Contains(errEnv.Error, "--timeout") {
+				t.Fatalf("unexpected error envelope for --timeout=%s: %+v", badTimeout, errEnv)
+			}
 		}
 	})
 

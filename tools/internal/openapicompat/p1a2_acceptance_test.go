@@ -54,6 +54,20 @@ func pinnedOASDiffBin(t *testing.T) string {
 	return ""
 }
 
+func fileSHA256(tb testing.TB, p string) string {
+	tb.Helper()
+	f, err := os.Open(p)
+	if err != nil {
+		tb.Fatalf("open %s: %v", p, err)
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		tb.Fatalf("hash %s: %v", p, err)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
 func writeFixtureModule(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -106,6 +120,7 @@ func main() {
 
 func TestP1a2_A01_to_A08_FreshInputProjectionAndDeterminism(t *testing.T) {
 	oasBin := pinnedOASDiffBin(t)
+	oasSHA := fileSHA256(t, oasBin)
 
 	t.Run("P1a2-A01_FreshNoCacheAndCachePreserved", func(t *testing.T) {
 		baseDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
@@ -122,9 +137,10 @@ func TestP1a2_A01_to_A08_FreshInputProjectionAndDeterminism(t *testing.T) {
 		}
 
 		res, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare failed: %v", err)
@@ -150,9 +166,10 @@ func TestP1a2_A01_to_A08_FreshInputProjectionAndDeterminism(t *testing.T) {
 			"openapi.json": `{"broken":true}`,
 		})
 		res, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare failed: %v", err)
@@ -171,17 +188,19 @@ func TestP1a2_A01_to_A08_FreshInputProjectionAndDeterminism(t *testing.T) {
 			"main.go": "// comment added\n\n" + simpleAppSrc + "\nfunc unusedHelper() {}\n",
 		})
 		r1, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare 1: %v", err)
 		}
 		r2, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare 2: %v", err)
@@ -212,9 +231,10 @@ func main() { appOne(); appTwo() }
 
 		// Missing --entrypoint must fail when multiple apps exist.
 		resMissing, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil || resMissing.Report.Decisions.LocalDecision != openapicompat.DecisionInvalid {
 			t.Fatalf("A04: expected INVALID without --entrypoint on multi-app, got err=%v decision=%s", err, resMissing.Report.Decisions.LocalDecision)
@@ -222,10 +242,11 @@ func main() { appOne(); appTwo() }
 
 		// Selecting app1: app1 OAS is unchanged, but full-repo Ratchet catches app2's removed route (/ping2)!
 		resSel, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			Entrypoint:   "app1",
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			Entrypoint:            "app1",
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare app1: %v", err)
@@ -242,10 +263,11 @@ func main() { appOne(); appTwo() }
 		oneAppDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
 		twoAppDir := writeFixtureModule(t, map[string]string{"main.go": multiSrc})
 		resAdd, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      oneAppDir,
-			CandidateDir: twoAppDir,
-			Entrypoint:   "app1",
-			OASDiffBin:   oasBin,
+			BaseDir:               oneAppDir,
+			CandidateDir:          twoAppDir,
+			Entrypoint:            "app1",
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare app add: %v", err)
@@ -260,9 +282,10 @@ func main() { appOne(); appTwo() }
 		baseDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
 		badDir := writeFixtureModule(t, map[string]string{"main.go": "package main\nfunc broken( {\n"})
 		res, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: badDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          badDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare returned err=%v instead of INVALID report", err)
@@ -274,10 +297,11 @@ func main() { appOne(); appTwo() }
 		// A07: Verify buildFlags and digests recorded on valid comparison.
 		candDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
 		okRes, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			BuildFlags:   []string{"-tags=custom"},
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			BuildFlags:            []string{"-tags=custom"},
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil || okRes.Report.Decisions.LocalDecision != openapicompat.DecisionPass {
 			t.Fatalf("A07: unexpected failure: err=%v decision=%s", err, okRes.Report.Decisions.LocalDecision)
@@ -291,9 +315,10 @@ func main() { appOne(); appTwo() }
 		baseDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
 		candDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
 		res, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -338,14 +363,15 @@ func (f *fakeRunner) Breaking(context.Context, []byte, []byte) (openapicompat.Di
 
 func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 	oasBin := pinnedOASDiffBin(t)
+	oasSHA := fileSHA256(t, oasBin)
 
 	t.Run("P1a2-B01_B02_RealBinaryAsymmetricDirection", func(t *testing.T) {
-		runner := openapicompat.ExecRunner{BinaryPath: oasBin}
+		runner := openapicompat.ExecRunner{BinaryPath: oasBin, ExpectedSHA256: oasSHA}
 		meta, err := runner.Probe(t.Context())
 		if err != nil {
 			t.Fatalf("Probe failed: %v", err)
 		}
-		if meta.Version != openapicompat.PinnedOASDiffVersion || meta.BinarySHA256 == "" {
+		if meta.Version != openapicompat.PinnedOASDiffVersion || meta.BinarySHA256 == "" || !meta.SHA256Verified {
 			t.Fatalf("unexpected ToolMeta: %+v", meta)
 		}
 
@@ -356,9 +382,10 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		candDir := writeFixtureModule(t, map[string]string{"main.go": candSrc})
 
 		res, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-			BaseDir:      baseDir,
-			CandidateDir: candDir,
-			OASDiffBin:   oasBin,
+			BaseDir:               baseDir,
+			CandidateDir:          candDir,
+			OASDiffBin:            oasBin,
+			ExpectedOASDiffSHA256: oasSHA,
 		})
 		if err != nil {
 			t.Fatalf("Compare failed: %v", err)
@@ -394,14 +421,20 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 	})
 
 	t.Run("P1a2-B04_B05_ToolFailuresEmptyStdoutCorruptJSONTimeout", func(t *testing.T) {
-		// Missing binary / wrong sha256 / RequireSHA256 without ExpectedSHA256 -> Probe fails.
+		// Missing binary / wrong sha256 / missing ExpectedSHA256 in any mode -> Probe/Validate/Breaking fail.
 		rBadHash := openapicompat.ExecRunner{BinaryPath: oasBin, ExpectedSHA256: "0000"}
 		if _, err := rBadHash.Probe(t.Context()); err == nil {
 			t.Fatal("B04: expected sha256 mismatch to fail")
 		}
-		rMissingHash := openapicompat.ExecRunner{BinaryPath: oasBin, RequireSHA256: true}
+		rMissingHash := openapicompat.ExecRunner{BinaryPath: oasBin}
 		if _, err := rMissingHash.Probe(t.Context()); err == nil {
-			t.Fatal("B04: expected RequireSHA256 without ExpectedSHA256 to fail")
+			t.Fatal("B04: expected empty ExpectedSHA256 to fail Probe before running binary")
+		}
+		if err := rMissingHash.Validate(t.Context(), []byte(`{}`)); err == nil {
+			t.Fatal("B04: expected empty ExpectedSHA256 to fail Validate before running binary")
+		}
+		if _, err := rMissingHash.Breaking(t.Context(), []byte(`{}`), []byte(`{}`)); err == nil {
+			t.Fatal("B04: expected empty ExpectedSHA256 to fail Breaking before running binary")
 		}
 
 		// Exact version match: suffix like "1.42.0-dev" must be rejected.
@@ -410,7 +443,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		if err := os.WriteFile(badVerScript, []byte("#!/bin/sh\necho 'oasdiff version 1.42.0-dev'\nexit 0\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := (openapicompat.ExecRunner{BinaryPath: badVerScript}).Probe(t.Context()); err == nil {
+		if _, err := (openapicompat.ExecRunner{BinaryPath: badVerScript, ExpectedSHA256: fileSHA256(t, badVerScript)}).Probe(t.Context()); err == nil {
 			t.Fatal("B04: expected version suffix mismatch to be rejected by exact version check")
 		}
 
@@ -419,7 +452,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		if err := os.WriteFile(emptyScript, []byte("#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo \"oasdiff version 1.42.0\"; exit 0; fi\nif [ \"$1\" = \"validate\" ]; then exit 0; fi\nexit 0\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		er := openapicompat.ExecRunner{BinaryPath: emptyScript}
+		er := openapicompat.ExecRunner{BinaryPath: emptyScript, ExpectedSHA256: fileSHA256(t, emptyScript)}
 		if _, err := er.Breaking(t.Context(), []byte(`{}`), []byte(`{}`)); err == nil {
 			t.Fatal("B04: empty stdout from breaking must fail")
 		}
@@ -428,7 +461,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		if err := os.WriteFile(corruptScript, []byte("#!/bin/sh\necho '[{broken'\nexit 0\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		cr := openapicompat.ExecRunner{BinaryPath: corruptScript}
+		cr := openapicompat.ExecRunner{BinaryPath: corruptScript, ExpectedSHA256: fileSHA256(t, corruptScript)}
 		if _, err := cr.Breaking(t.Context(), []byte(`{}`), []byte(`{}`)); err == nil {
 			t.Fatal("B04: corrupt JSON from breaking must fail")
 		}
@@ -436,14 +469,28 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		// B05: Cancelled context -> error and no leftover temp files.
 		cctx, cancel := context.WithCancel(t.Context())
 		cancel()
-		realRunner := openapicompat.ExecRunner{BinaryPath: oasBin}
+		realRunner := openapicompat.ExecRunner{BinaryPath: oasBin, ExpectedSHA256: oasSHA}
 		if _, err := realRunner.Breaking(cctx, []byte(`{}`), []byte(`{}`)); err == nil {
 			t.Fatal("B05: cancelled context must fail")
 		}
 
-		// B04 via Compare: one direction fails -> INVALID.
+		// B04 via Compare: report mode (Check: false) without ExpectedOASDiffSHA256 must fail-closed (INVALID).
 		baseDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
 		candDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
+		noHashRes, err := openapicompat.Compare(t.Context(), openapicompat.Request{
+			BaseDir:      baseDir,
+			CandidateDir: candDir,
+			OASDiffBin:   oasBin,
+			Check:        false,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if noHashRes.Report.Decisions.LocalDecision != openapicompat.DecisionInvalid {
+			t.Fatalf("B04: report mode without ExpectedOASDiffSHA256 must yield INVALID, got %s", noHashRes.Report.Decisions.LocalDecision)
+		}
+
+		// B04 via Compare: one direction fails -> INVALID.
 		fr := &fakeRunner{revErr: errors.New("simulated reverse crash")}
 		res, err := openapicompat.Compare(t.Context(), openapicompat.Request{
 			BaseDir:      baseDir,
@@ -470,7 +517,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		if err := openapi.ValidateNoExternalRefs([]byte(badOAS)); err == nil {
 			t.Fatal("B06: ValidateNoExternalRefs must reject HTTP $ref")
 		}
-		realRunner := openapicompat.ExecRunner{BinaryPath: oasBin}
+		realRunner := openapicompat.ExecRunner{BinaryPath: oasBin, ExpectedSHA256: oasSHA}
 		if err := realRunner.Validate(t.Context(), []byte(badOAS)); err == nil {
 			t.Fatal("B06: ExecRunner.Validate (--allow-external-refs=false) must reject HTTP $ref")
 		}
@@ -483,7 +530,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		tmpDir := t.TempDir()
 		sym := filepath.Join(tmpDir, "oasdiff-link")
 		if err := os.Symlink(oasBin, sym); err == nil {
-			if _, err := (openapicompat.ExecRunner{BinaryPath: sym}).Probe(t.Context()); err == nil {
+			if _, err := (openapicompat.ExecRunner{BinaryPath: sym, ExpectedSHA256: oasSHA}).Probe(t.Context()); err == nil {
 				t.Fatal("B07: symlink binary must be rejected")
 			}
 		}
@@ -494,7 +541,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		if err := os.WriteFile(envChecker, []byte("#!/bin/sh\nif [ -n \"$GOORT_TEST_SECRET_SENTINEL\" ]; then echo \"LEAKED:$GOORT_TEST_SECRET_SENTINEL\" >&2; exit 9; fi\nif [ \"$1\" = \"--version\" ]; then echo \"oasdiff version 1.42.0\"; exit 0; fi\necho '[]'\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		r := openapicompat.ExecRunner{BinaryPath: envChecker, ExpectedVersion: "oasdiff version 1.42.0"}
+		r := openapicompat.ExecRunner{BinaryPath: envChecker, ExpectedSHA256: fileSHA256(t, envChecker), ExpectedVersion: "oasdiff version 1.42.0"}
 		if _, err := r.Probe(t.Context()); err != nil {
 			t.Fatalf("B08: sentinel env leaked into subprocess: %v", err)
 		}
@@ -505,7 +552,7 @@ func TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter(t *testing.T) {
 		if err := openapi.ValidateOAS311Bytes(oas31); err != nil {
 			t.Fatalf("B09: OAS 3.1.1 validation failed: %v", err)
 		}
-		r := openapicompat.ExecRunner{BinaryPath: oasBin}
+		r := openapicompat.ExecRunner{BinaryPath: oasBin, ExpectedSHA256: oasSHA}
 		if err := r.Validate(t.Context(), oas31); err != nil {
 			t.Fatalf("B09: oasdiff validate failed on OAS 3.1.1 features: %v", err)
 		}
@@ -648,6 +695,7 @@ func main() {
 
 func TestP1a2_C01_to_C12_DirectionalAndRealWireParity(t *testing.T) {
 	oasBin := pinnedOASDiffBin(t)
+	oasSHA := fileSHA256(t, oasBin)
 
 	// Base: Count min=1, no optional field Note, single 409 DUP.
 	baseDir := writeFixtureModule(t, map[string]string{"main.go": wireFixtureSrc("", 1, false, false)})
@@ -655,19 +703,21 @@ func TestP1a2_C01_to_C12_DirectionalAndRealWireParity(t *testing.T) {
 	candDir := writeFixtureModule(t, map[string]string{"main.go": wireFixtureSrc("Note", 0, true, true)})
 
 	resBackward, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-		BaseDir:      baseDir,
-		CandidateDir: candDir,
-		CompatMode:   openapicompat.CompatModeBackward,
-		OASDiffBin:   oasBin,
+		BaseDir:               baseDir,
+		CandidateDir:          candDir,
+		CompatMode:            openapicompat.CompatModeBackward,
+		OASDiffBin:            oasBin,
+		ExpectedOASDiffSHA256: oasSHA,
 	})
 	if err != nil {
 		t.Fatalf("Compare backward: %v", err)
 	}
 	resRolling, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-		BaseDir:      baseDir,
-		CandidateDir: candDir,
-		CompatMode:   openapicompat.CompatModeRolling,
-		OASDiffBin:   oasBin,
+		BaseDir:               baseDir,
+		CandidateDir:          candDir,
+		CompatMode:            openapicompat.CompatModeRolling,
+		OASDiffBin:            oasBin,
+		ExpectedOASDiffSHA256: oasSHA,
 	})
 	if err != nil {
 		t.Fatalf("Compare rolling: %v", err)
@@ -773,10 +823,11 @@ func main() {
 	authDir := writeFixtureModule(t, map[string]string{"main.go": authSrc})
 	pubDir := writeFixtureModule(t, map[string]string{"main.go": pubSrc})
 	resSec, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-		BaseDir:        authDir,
-		CandidateDir:   pubDir,
-		BaseAuthScheme: "bearer",
-		OASDiffBin:     oasBin,
+		BaseDir:               authDir,
+		CandidateDir:          pubDir,
+		BaseAuthScheme:        "bearer",
+		OASDiffBin:            oasBin,
+		ExpectedOASDiffSHA256: oasSHA,
 	})
 	if err != nil {
 		t.Fatalf("C10 Compare: %v", err)
@@ -830,7 +881,7 @@ func main() {
 		}
 		bDir := writeFixtureModule(t, map[string]string{"main.go": mkScoreApp(1, 1)})
 		cDir := writeFixtureModule(t, map[string]string{"main.go": mkScoreApp(0, 0)})
-		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin})
+		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin, ExpectedOASDiffSHA256: oasSHA})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -923,7 +974,7 @@ func main() {
 		}
 		bDir := writeFixtureModule(t, map[string]string{"main.go": mkStatusApp(false)})
 		cDir := writeFixtureModule(t, map[string]string{"main.go": mkStatusApp(true)})
-		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin})
+		comp, err := openapicompat.Compare(t.Context(), openapicompat.Request{BaseDir: bDir, CandidateDir: cDir, OASDiffBin: oasBin, ExpectedOASDiffSHA256: oasSHA})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -970,6 +1021,7 @@ func main() {
 
 func TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp(t *testing.T) {
 	oasBin := pinnedOASDiffBin(t)
+	oasSHA := fileSHA256(t, oasBin)
 
 	// D04: backward vs rolling when reverse has ERR (e.g. candidate adds optional response/request that oasdiff flags in reverse, e.g. new operation in candidate).
 	baseDir := writeFixtureModule(t, map[string]string{"main.go": simpleAppSrc})
@@ -983,19 +1035,21 @@ func TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp(t *testing.T) {
 	candDir := writeFixtureModule(t, map[string]string{"main.go": candWithNewOp})
 
 	resBack, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-		BaseDir:      baseDir,
-		CandidateDir: candDir,
-		CompatMode:   openapicompat.CompatModeBackward,
-		OASDiffBin:   oasBin,
+		BaseDir:               baseDir,
+		CandidateDir:          candDir,
+		CompatMode:            openapicompat.CompatModeBackward,
+		OASDiffBin:            oasBin,
+		ExpectedOASDiffSHA256: oasSHA,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	resRoll, err := openapicompat.Compare(t.Context(), openapicompat.Request{
-		BaseDir:      baseDir,
-		CandidateDir: candDir,
-		CompatMode:   openapicompat.CompatModeRolling,
-		OASDiffBin:   oasBin,
+		BaseDir:               baseDir,
+		CandidateDir:          candDir,
+		CompatMode:            openapicompat.CompatModeRolling,
+		OASDiffBin:            oasBin,
+		ExpectedOASDiffSHA256: oasSHA,
 	})
 	if err != nil {
 		t.Fatal(err)

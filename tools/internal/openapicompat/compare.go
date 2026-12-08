@@ -21,10 +21,18 @@ import (
 	"github.com/ShumaKitayama/goort/tools/internal/policy"
 )
 
+// DefaultCompareTimeout is the fallback deadline applied when Compare is called without one.
+const DefaultCompareTimeout = 2 * time.Minute
+
 // Compare executes Fresh AGC on both BaseDir and CandidateDir, evaluates full-repo
 // Contract Ratchet, projects the selected App to OpenAPI 3.1.1, runs bidirectional
 // oasdiff checks, and synthesizes a deterministic compatibility report.
 func Compare(ctx context.Context, req Request) (CompareResult, error) {
+	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, DefaultCompareTimeout)
+		defer cancel()
+	}
 	totalStart := time.Now()
 	var execMeta ExecutionMeta
 
@@ -69,7 +77,6 @@ func Compare(ctx context.Context, req Request) (CompareResult, error) {
 		runner = ExecRunner{
 			BinaryPath:     req.OASDiffBin,
 			ExpectedSHA256: req.ExpectedOASDiffSHA256,
-			RequireSHA256:  req.Check,
 		}
 	}
 

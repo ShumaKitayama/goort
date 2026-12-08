@@ -70,6 +70,9 @@ func runGenOpenAPI(ctx context.Context, args []string, stdout, stderr io.Writer)
 	if err != nil {
 		return failArgs("gen openapi", "text", err, stdout, stderr)
 	}
+	if err := cf.validateTimeout(fs, 0); err != nil {
+		return failArgs("gen openapi", format, err, stdout, stderr)
+	}
 	if outPath == "" {
 		return failArgs("gen openapi", format, errors.New("--out is required (file path or '-')"), stdout, stderr)
 	}
