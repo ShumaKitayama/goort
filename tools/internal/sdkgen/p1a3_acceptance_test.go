@@ -749,6 +749,19 @@ func TestP1a3_C01_to_C11_RealHTTPE2E(t *testing.T) {
 				w.WriteHeader(http.StatusFound)
 				return
 			}
+			if r.Header.Get("X-Mode") == "slow-error-body" {
+				w.Header().Set("Content-Type", "application/problem+json")
+				w.WriteHeader(http.StatusConflict)
+				_, _ = w.Write([]byte(`{"status":409,"code":"DUP",`))
+				if f, ok := w.(http.Flusher); ok {
+					f.Flush()
+				}
+				select {
+				case <-r.Context().Done():
+				case <-time.After(2 * time.Second):
+				}
+				return
+			}
 		}
 		w.WriteHeader(http.StatusNotFound)
 	}))
@@ -759,14 +772,27 @@ func TestP1a3_C01_to_C11_RealHTTPE2E(t *testing.T) {
 		"OK bool `json:\"ok\" goort:\"non_sensitive\"`",
 		"OK bool `json:\"ok\" goort:\"non_sensitive\"`\n\tVersion *string `json:\"version,omitzero\" goort:\"non_sensitive\"`", 1)
 	newAppSrc = strings.Replace(newAppSrc, "return HealthOut{OK: true}, nil", "return HealthOut{OK: true, Version: new(\"v2\")}, nil", 1)
+	newAppSrc = strings.Replace(newAppSrc,
+		"Secret goort.Sensitive[string] `json:\"secret\"`",
+		"Secret goort.Sensitive[string] `json:\"secret\"`\n\t\tNote   *string                 `json:\"note,omitzero\" goort:\"non_sensitive\"`", 1)
 	newAppDir := writeFixtureModule(t, map[string]string{"main.go": newAppSrc})
 	newURL := startFixtureServer(t, newAppDir)
+	newSdkDir := filepath.Join(workDir, "new-sdk")
+	if _, err := sdkgen.Generate(t.Context(), sdkgen.Request{
+		Dir:          newAppDir,
+		OutDir:       newSdkDir,
+		AuthScheme:   "bearer",
+		ToolchainDir: tcDir,
+	}); err != nil {
+		t.Fatalf("Generate new-sdk failed: %v", err)
+	}
 
 	if err := os.WriteFile(filepath.Join(workDir, "package.json"), []byte(`{"type":"module"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	e2eScript := `declare const process: { env: Record<string, string | undefined> };
 import { createApiClient } from './sdk/index.js';
+import { createApiClient as createNewApiClient } from './new-sdk/index.js';
 
 function assertEq<T>(actual: T, expected: T, msg?: string): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -939,12 +965,37 @@ assertEq(midAbort.ok, false);
 assertEq(midAbort.kind, 'aborted');
 results.push({ case: 'c08_abortsignal', ok: true });
 
+// C08: AbortSignal while reading 409 application/problem+json error body
+const errBodyCtrl = new AbortController();
+setTimeout(() => errBodyCtrl.abort(), 30);
+const errBodyAbort = await advApi.ordersCreate(
+  { body: { count: '1', active: true, secret: 's' } },
+  { headers: { 'X-Mode': 'slow-error-body' }, signal: errBodyCtrl.signal },
+);
+assertEq(errBodyAbort.ok, false);
+assertEq(errBodyAbort.kind, 'aborted');
+results.push({ case: 'c08_abort_during_409_error_body', ok: true });
+
 // C09: Old SDK accepts compatible extra output field from new server
 const newApi = createApiClient({ baseUrl: newUrl });
 const compatHealth = await newApi.healthGet();
 assertEq(compatHealth.ok, true);
 if (compatHealth.ok) assertEq(compatHealth.data.ok, true);
 results.push({ case: 'c09_old_sdk_accepts_new_extra_field', ok: true });
+
+// C09: New SDK sending extra input body field is rejected by old server (strict unknown-field 400 INVALID_JSON)
+const oldViaNewSdk = createNewApiClient({ baseUrl, getBearerToken: () => 'valid-token' });
+const revCompat = await oldViaNewSdk.ordersCreate({
+  body: { count: '1', active: true, secret: 's', note: 'extra-field' },
+});
+assertEq(revCompat.ok, false);
+assertEq(revCompat.kind, 'known_problem');
+assertEq('headers' in revCompat, false);
+if (revCompat.kind === 'known_problem') {
+  assertEq(revCompat.status, 400);
+  assertEq(revCompat.problem.code, 'INVALID_JSON');
+}
+results.push({ case: 'c09_new_sdk_extra_input_rejected_by_old_server', ok: true });
 
 console.log(JSON.stringify({ checks: results }));
 `
@@ -980,9 +1031,9 @@ console.log(JSON.stringify({ checks: results }));
 	if err != nil {
 		t.Fatalf("node e2e.js failed: %v\n%s", err, string(nodeOut))
 	}
-	// C10: verify advSrv received exactly 5 POSTs (no auto-retry).
-	if postCount.Load() != 5 {
-		t.Fatalf("C10: expected 5 POSTs without auto-retry, got %d", postCount.Load())
+	// C10: verify advSrv received exactly 6 POSTs (no auto-retry).
+	if postCount.Load() != 6 {
+		t.Fatalf("C10: expected 6 POSTs without auto-retry, got %d", postCount.Load())
 	}
 
 	if dumpDir := os.Getenv("GOORT_P1A3_DUMP_DIR"); dumpDir != "" {

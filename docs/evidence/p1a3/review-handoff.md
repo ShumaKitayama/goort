@@ -2,10 +2,10 @@
 
 ## 1. Commit & Tree Identity
 - **Repository:** `https://github.com/ShumaKitayama/goort`
-- **Branch:** `p1a-3/fix-review-findings`
-- **Baseline Commit (`main`):** `b52d295ccb1813359675e87bb4fd93c8459953e5`
-- **Implementation Commit (verified clean code/tests):** `200702d76b58f3f3dee9665d74e4fb0c0d0c89d6` (Tree: `c3ae226681779928aaf08ca68cbe19336dd6dc89`)
-- **Submission Commit (docs/evidence only):** recorded on `HEAD` after `200702d76b58f3f3dee9665d74e4fb0c0d0c89d6` (diff is strictly `docs/adr/ADR-035...` and `docs/evidence/p1a3/...`).
+- **Branch:** `p1a-3/fix-c08-c09`
+- **Baseline Commit (`main`):** `9fa9830c46ca75be62a5c416c0ccba325a12cbd5`
+- **Implementation Commit (verified clean code/tests):** `a644ab744c778ed8ecbf57375b0e600370535068` (Tree: `e3b9312d3fa2ed180e73ade98046d6616f68bb58`)
+- **Submission Commit (docs/evidence only):** recorded on `HEAD` after `a644ab744c778ed8ecbf57375b0e600370535068` (diff is strictly `docs/adr/ADR-035...` and `docs/evidence/p1a3/...`).
 
 ## 2. Pinned External Toolchain Reproduction
 ```bash
@@ -27,7 +27,7 @@ cp tools/sdkgen/package.json tools/sdkgen/package-lock.json tools/sdkgen/config.
 
 ## 4. One-Command Verification
 ```bash
-git checkout 200702d76b58f3f3dee9665d74e4fb0c0d0c89d6
+git checkout a644ab744c778ed8ecbf57375b0e600370535068
 GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff GOORT_SDKGEN_DIR=/tmp/goort-p1a3-tools ./scripts/verify_p1a3.sh
 ```
 

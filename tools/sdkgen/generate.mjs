@@ -546,7 +546,10 @@ export function createGoortClient(config: GoortClientConfig): GoortClient {
         let text: string;
         try {
           text = await response.text();
-        } catch {
+        } catch (err) {
+          if (options?.signal?.aborted || isAbortError(err)) {
+            return { ok: false, kind: 'aborted', message: 'request aborted' };
+          }
           return { ok: false, kind: 'decode_error', status: response.status, message: 'failed reading error body' };
         }
         let rawObj: unknown;
