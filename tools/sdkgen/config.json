@@ -1,0 +1,9 @@
+{
+  "profile": "goort-heyapi-ts-v1",
+  "heyApiPackage": "@hey-api/openapi-ts",
+  "heyApiVersion": "0.99.0",
+  "typescriptVersion": "6.0.3",
+  "plugins": [
+    "@hey-api/typescript"
+  ]
+}
