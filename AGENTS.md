@@ -12,6 +12,11 @@
 - 編集前に `sh "/Users/kitayamashuuma/.gemini/config/plugins/migrated-settings/skills/use-modern-go/scripts/run-tool.sh" list --file-path <target.go>`（または `--go-version`）を実行し、出力を切り詰めずに全文確認して最新の Go イディオム（`go.mod` のバージョン基準、現在 Go 1.27.4+）に従う。
 - ガイドラインをスキップする判断が必要な場合は、事前に同スクリプトの `explain <guideline-id>` で詳細を確認する。
 
-## 3. 仕様・設計ドキュメント索引
+## 3. 仕様・設計ドキュメント索引と保存ルール
+- **タスク指示・仕様書の保存ルール:** ユーザーから渡された実装委託仕様書やタスク指示（ファイルまたはチャット指示）は、毎回必ず `docs/rfc/`（または適切な `docs/` 配下）へ保存して管理する。
 - 上位アーキテクチャ仕様: `docs/rfc/goort-RFC-v1.1.md`
 - Phase 0 HTTP 基盤選定 ADR: `docs/adr/ADR-020-http-foundation.md`（`net/http` + `encoding/json/v2` 採用）
+- P1a 実装委託仕様書:
+  - `docs/rfc/v0.1-p1a0-contract-projection-preflight-spec.md`
+  - `docs/rfc/v0.1-p1a1-openapi-projection-spec.md`
+  - `docs/rfc/v0.1-p1a2-openapi-compatibility-spec.md`
