@@ -19,6 +19,13 @@ const (
 	DefaultCmdTimeout      = 60 * time.Second
 	RuntimeReqValidation   = "ENFORCED"
 	RuntimeRespValidation  = "ENFORCED"
+
+	// Pinned SHA-256 digests for the approved sdkgen + TypeScript toolchain (Issue #21).
+	PinnedLockfileSHA256 = "e95994e57232762894608abe121bb64adad1cd86aeb4a500167516b6549cd577"
+	PinnedConfigSHA256   = "9fd60edf0529207d7d18630a3693f4e5939733cf54424ad4c6b67e1712aac7a8"
+	PinnedScriptSHA256   = "6f3a1eae976b7ce292ecdca55c359ab8eb13b23c63d6cbf0985578267c6e9da8"
+	PinnedTSCEntrySHA256 = "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0"
+	PinnedTSCLibSHA256   = "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
 )
 
 // Request configures deterministic TypeScript SDK generation or drift checking.

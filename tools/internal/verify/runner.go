@@ -1093,13 +1093,12 @@ func (st *runState) execTypeScriptTypecheck(ctx context.Context, res StageResult
 		res.Error = RedactSecrets(fmt.Sprintf("pinned sdkgen/tsc toolchain verification failed: %v", probeErr))
 		return res
 	}
-	tscJS := filepath.Join(tcDir, "node_modules", "typescript", "bin", "tsc")
-	if _, jsErr := ValidateApprovedTool(&ExternalCommandConfig{Bin: tscJS, Approved: true}); jsErr != nil {
+	tscBin, tscErr := sdkgen.VerifyPinnedTSC(tcDir)
+	if tscErr != nil {
 		res.Status = StatusERROR
-		res.Error = RedactSecrets(fmt.Sprintf("pinned tsc not available in %s: %v", tcDir, jsErr))
+		res.Error = RedactSecrets(fmt.Sprintf("pinned tsc verification failed: %v", tscErr))
 		return res
 	}
-	tscBin := tscJS
 
 	tmpDir, err := os.MkdirTemp("", "goort-verify-tsc-*")
 	if err != nil {

@@ -528,19 +528,121 @@ func TestP1b1_GroupD_SafetyAndTrust(t *testing.T) {
 		t.Fatalf("D07 expected ERROR for unapproved tool, got %s(%d)", repUnapproved.OverallStatus, code)
 	}
 
-	// D07 (tsc): Reject unpinned/tampered sdkgen toolchain directory
-	badTC := t.TempDir()
-	repBadTC, code := verify.Run(t.Context(), verify.Request{
+	// D07 (Issue #21): Pre-spawn SHA-256 verification for sdkgen (generate.mjs) and pinned tsc
+	pinnedDir := os.Getenv("GOORT_SDKGEN_DIR")
+	if pinnedDir == "" {
+		pinnedDir = "/tmp/goort-p1a4-tools"
+	}
+	if tscPath, err := sdkgen.VerifyPinnedTSC(pinnedDir); err != nil || tscPath == "" {
+		t.Fatalf("D07 expected approved pinned tsc to pass VerifyPinnedTSC: %v", err)
+	}
+
+	// 1) Tampered generate.mjs must be rejected BEFORE spawning node (stub writes marker if invoked)
+	tamperedSDKDir := t.TempDir()
+	for _, f := range []string{"package.json", "package-lock.json", "config.json"} {
+		b, err := os.ReadFile(filepath.Join(pinnedDir, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(tamperedSDKDir, f), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(tamperedSDKDir, "generate.mjs"), []byte("console.error('TAMPERED');\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(pinnedDir, "node_modules"), filepath.Join(tamperedSDKDir, "node_modules")); err != nil {
+		t.Fatal(err)
+	}
+	spawnMarker := filepath.Join(t.TempDir(), "node_spawned.txt")
+	stubNode := filepath.Join(t.TempDir(), "stub-node")
+	if err := os.WriteFile(stubNode, []byte("#!/bin/sh\necho spawned > "+spawnMarker+"\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (sdkgen.NodeRunner{ToolchainDir: tamperedSDKDir, NodeBin: stubNode}).Probe(t.Context()); err == nil || !strings.Contains(err.Error(), "sha256 mismatch") {
+		t.Fatalf("D07 expected sha256 mismatch from NodeRunner.Probe, got %v", err)
+	}
+	if _, err := os.Stat(spawnMarker); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("D07 stub node was spawned despite tampered generate.mjs")
+	}
+
+	// 2) Tampered tsc must be rejected BEFORE spawning tsc process
+	tamperedTSCDir := t.TempDir()
+	for _, f := range []string{"package.json", "package-lock.json", "config.json", "generate.mjs"} {
+		b, err := os.ReadFile(filepath.Join(pinnedDir, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(tamperedTSCDir, f), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	nmDir := filepath.Join(tamperedTSCDir, "node_modules")
+	if err := os.MkdirAll(filepath.Join(nmDir, "@hey-api"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(pinnedDir, "node_modules", "@hey-api", "openapi-ts"), filepath.Join(nmDir, "@hey-api", "openapi-ts")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(pinnedDir, "node_modules", "valibot"), filepath.Join(nmDir, "valibot")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(nmDir, "typescript", "bin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(nmDir, "typescript", "lib"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if tsPkg, err := os.ReadFile(filepath.Join(pinnedDir, "node_modules", "typescript", "package.json")); err != nil {
+		t.Fatal(err)
+	} else if err := os.WriteFile(filepath.Join(nmDir, "typescript", "package.json"), tsPkg, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nmDir, "typescript", "bin", "tsc"), []byte("console.error('TAMPERED_TSC');\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nmDir, "typescript", "lib", "tsc.js"), []byte("console.error('TAMPERED_TSC_LIB');\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sdkgen.VerifyPinnedTSC(tamperedTSCDir); err == nil || !strings.Contains(err.Error(), "sha256 mismatch") {
+		t.Fatalf("D07 expected sha256 mismatch from VerifyPinnedTSC, got %v", err)
+	}
+	// Verify verify.Run refuses to invoke tsc when VerifyPinnedTSC fails (0 tsc invocations)
+	realSDKOut := filepath.Join(t.TempDir(), "sdk")
+	if _, err := sdkgen.Generate(t.Context(), sdkgen.Request{
+		Dir:          ws,
+		Entrypoint:   "public-api",
+		APIVersion:   "0.1.0",
+		AuthScheme:   "bearer",
+		OutDir:       realSDKOut,
+		ToolchainDir: pinnedDir,
+	}); err != nil {
+		t.Fatalf("D07 generate real SDK: %v", err)
+	}
+	tscInvocations := 0
+	repTamperedTSC, code := verify.Run(t.Context(), verify.Request{
 		Dir:          ws,
 		Mode:         verify.ModeFull,
 		ContractsDir: snapDir,
 		Entrypoint:   "public-api",
 		AuthScheme:   "bearer",
-		SDKDir:       t.TempDir(),
-		ToolchainDir: badTC,
+		SDKDir:       realSDKOut,
+		ToolchainDir: tamperedTSCDir,
+		CmdRunner: fakeCmdRunner{fn: func(ctx context.Context, spec verify.CommandSpec) (verify.CommandResult, error) {
+			for _, a := range spec.Args {
+				if strings.Contains(a, "tsc") {
+					tscInvocations++
+				}
+			}
+			return verify.ExecCommandRunner{}.Run(ctx, spec)
+		}},
 	})
-	if code != 1 || findStage(t, repBadTC, verify.StageSDKDrift).Status != verify.StatusFAIL {
-		t.Fatalf("D07 expected sdk_drift FAIL on unpinned toolchain, got %s(%d)", repBadTC.OverallStatus, code)
+	if code != 1 || findStage(t, repTamperedTSC, verify.StageTypeScriptTypecheck).Status != verify.StatusERROR {
+		t.Fatalf("D07 expected typescript_typecheck ERROR for tampered tsc, got %s(%d) stage=%+v",
+			repTamperedTSC.OverallStatus, code, findStage(t, repTamperedTSC, verify.StageTypeScriptTypecheck))
+	}
+	if tscInvocations != 0 {
+		t.Fatalf("D07 expected 0 tsc invocations on tampered tsc, got %d", tscInvocations)
 	}
 
 	// D08: Untrusted candidate execution refused without verified OS isolation (blocks Go tests + SDK stages)

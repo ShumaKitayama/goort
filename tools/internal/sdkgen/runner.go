@@ -163,13 +163,22 @@ func (r NodeRunner) validateToolchain() (dir, nodeBin, lockSHA, cfgSHA, scriptSH
 	if err != nil {
 		return "", "", "", "", "", "", fmt.Errorf("missing or invalid package-lock.json: %w", err)
 	}
+	if !strings.EqualFold(lockSHA, PinnedLockfileSHA256) {
+		return "", "", "", "", "", "", fmt.Errorf("sdkgen package-lock.json sha256 mismatch: got %s want %s", lockSHA, PinnedLockfileSHA256)
+	}
 	cfgSHA, err = checkRegularNoSymlink(filepath.Join(dir, "config.json"))
 	if err != nil {
 		return "", "", "", "", "", "", fmt.Errorf("missing or invalid config.json: %w", err)
 	}
+	if !strings.EqualFold(cfgSHA, PinnedConfigSHA256) {
+		return "", "", "", "", "", "", fmt.Errorf("sdkgen config.json sha256 mismatch: got %s want %s", cfgSHA, PinnedConfigSHA256)
+	}
 	scriptSHA, err = checkRegularNoSymlink(filepath.Join(dir, "generate.mjs"))
 	if err != nil {
 		return "", "", "", "", "", "", fmt.Errorf("missing or invalid generate.mjs: %w", err)
+	}
+	if !strings.EqualFold(scriptSHA, PinnedScriptSHA256) {
+		return "", "", "", "", "", "", fmt.Errorf("sdkgen generate.mjs sha256 mismatch: got %s want %s", scriptSHA, PinnedScriptSHA256)
 	}
 
 	heyPkgPath := filepath.Join(dir, "node_modules", "@hey-api", "openapi-ts", "package.json")
@@ -190,6 +199,32 @@ func (r NodeRunner) validateToolchain() (dir, nodeBin, lockSHA, cfgSHA, scriptSH
 	_, _ = fmt.Fprintf(h, "%s\x00%s\x00%s\x00", lockSHA, cfgSHA, scriptSHA)
 	combinedDigest = hex.EncodeToString(h.Sum(nil))
 	return dir, nodeBin, lockSHA, cfgSHA, scriptSHA, combinedDigest, nil
+}
+
+// VerifyPinnedTSC verifies the pinned TypeScript compiler entrypoint and library
+// against their expected SHA-256 digests before any child process is spawned (Issue #21).
+func VerifyPinnedTSC(toolchainDir string) (string, error) {
+	dir, err := resolveToolchainDir(toolchainDir)
+	if err != nil {
+		return "", err
+	}
+	tscEntry := filepath.Join(dir, "node_modules", "typescript", "bin", "tsc")
+	entrySHA, err := checkRegularNoSymlink(tscEntry)
+	if err != nil {
+		return "", fmt.Errorf("invalid pinned tsc entrypoint %s: %w", tscEntry, err)
+	}
+	if !strings.EqualFold(entrySHA, PinnedTSCEntrySHA256) {
+		return "", fmt.Errorf("tsc entrypoint sha256 mismatch: got %s want %s", entrySHA, PinnedTSCEntrySHA256)
+	}
+	tscLib := filepath.Join(dir, "node_modules", "typescript", "lib", "tsc.js")
+	libSHA, err := checkRegularNoSymlink(tscLib)
+	if err != nil {
+		return "", fmt.Errorf("invalid pinned tsc library %s: %w", tscLib, err)
+	}
+	if !strings.EqualFold(libSHA, PinnedTSCLibSHA256) {
+		return "", fmt.Errorf("tsc library sha256 mismatch: got %s want %s", libSHA, PinnedTSCLibSHA256)
+	}
+	return tscEntry, nil
 }
 
 func makeIsolatedTempDir() (string, error) {
