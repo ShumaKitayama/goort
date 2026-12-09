@@ -1,0 +1,109 @@
+{
+  "target": "v0.1-P1b-1",
+  "adr": "docs/adr/ADR-037-p1b1-unified-verification-harness.md",
+  "spec": "docs/rfc/v0.1-p1b1-unified-verification-harness-spec.md",
+  "baseline": {
+    "commit": "6dd4bc394775483bd46139bb050e6d68e58b8d8c",
+    "tree": "74691655f1f97b98b97e2815902b7139a4860df7",
+    "verifiedP1a4Commit": "bc8019adaab4c3116597762284272c343a037356",
+    "diffFromVerifiedP1a4": "6 doc/evidence files only (0 implementation changes)"
+  },
+  "implementation": {
+    "commit": "dd03c6dcd889f76815ce152ee3e84f18024cc34d",
+    "tree": "7919f9fbbaffc769cd3ad3880d5eb73ce3175a49"
+  },
+  "environment": {
+    "os": "Darwin 27.2.0 arm64",
+    "cpu": "Apple M1",
+    "memoryBytes": 17179869184,
+    "go": "go version go1.27.4 darwin/arm64",
+    "node": "v26.12.0",
+    "npm": "11.20.0",
+    "oasdiff": {
+      "version": "oasdiff version 1.42.0",
+      "sha256": "c76cdd3f75b2c3d87683538e113dc3a20018e83015efcfcff151d5330cd33a40"
+    },
+    "sdkgenToolchain": {
+      "@hey-api/openapi-ts": "0.99.0",
+      "typescript": "6.0.3",
+      "valibot": "1.6.0"
+    }
+  },
+  "executedCommands": [
+    {
+      "command": "./scripts/verify_p1a4.sh (baseline)",
+      "exitCode": 0,
+      "log": "docs/evidence/p1b1/verification-before.log"
+    },
+    {
+      "command": "./scripts/verify_p1b1.sh (on dd03c6d)",
+      "exitCode": 0,
+      "log": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "command": "Root HTTP Runtime + OpenAPI + SDKGen + P1b1 Fast/Full Perf (on dd03c6d)",
+      "exitCode": 0,
+      "log": "docs/evidence/p1b1/benchmark-after.log"
+    }
+  ],
+  "notRunItems": [],
+  "knownLimitations": [
+    "Trust Tier 1 live GitHub enforcement and R05 go-install distribution remain separate tracks.",
+    "BenchmarkSDKGen_Small (1.246s-1.830s) remains above 1s RFC target due to Fresh AGC + Node startup.",
+    "Browser JSON.parse duplicate-key last-writer-wins and Valibot v.email() approximation remain documented."
+  ],
+  "reproductionCommands": [
+    "GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools ./scripts/verify_p1b1.sh",
+    "cd tools && GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools GOORT_RUN_PERF=1 GOWORK=off go test -mod=readonly -count=1 -v -run '^TestP1b1_Perf_FastAndFull$' ./internal/verify"
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/adr/ADR-037-p1b1-unified-verification-harness.md",
+      "sha256": "b469459dda9565d4e3d05b44da0aebaa69467cee5eac2f4d54e8b0282440e280"
+    },
+    {
+      "path": "docs/evidence/p1b1/review-handoff.md",
+      "sha256": "87b95e175f89b425aa00eab202413109734bdd3d187cfc2efce1f7b464502754"
+    },
+    {
+      "path": "docs/evidence/p1b1/test-matrix.json",
+      "sha256": "39241a9a82da97b9686e78a591c081b5addf0fe3065d2f7a380101a80241a7c7"
+    },
+    {
+      "path": "docs/evidence/p1b1/verification-before.log",
+      "sha256": "ecb91b4da43680fd261e69b8f9cd8b828c4b98097fe6db8993b5853f92311e03"
+    },
+    {
+      "path": "docs/evidence/p1b1/verification-after.log",
+      "sha256": "8219ac695ef057d9301b09af737f548aa60a833d14537e104b8c3cc17cc9c0ed"
+    },
+    {
+      "path": "docs/evidence/p1b1/benchmark-before.log",
+      "sha256": "740f1ee0e244bd169d69035ab6990979cc0f747c35b0b3e060464270f1e1d365"
+    },
+    {
+      "path": "docs/evidence/p1b1/benchmark-after.log",
+      "sha256": "d13a7f277c60ecf6faa0e9fdc93073e551f9ec749f7b12a6c74f875cf1c41c44"
+    },
+    {
+      "path": "docs/evidence/p1b1/fast-verification.json",
+      "sha256": "03d4c08049ea1ecd32057c5821003f4402526a589ab7e75a7ab08b0b71c7673e"
+    },
+    {
+      "path": "docs/evidence/p1b1/full-verification.json",
+      "sha256": "cb137e1bcd81c0a30df42daf357c63da8ff055150aaa8d49f9f19962c1629e33"
+    },
+    {
+      "path": "docs/evidence/p1b1/failure-scenarios.json",
+      "sha256": "dd3d800613711ef2bbdc0f77d3e1415699121809959c10aa9dd32ba6a00ee68c"
+    },
+    {
+      "path": "docs/evidence/p1b1/limitations.md",
+      "sha256": "4e28bd7c8ead6a56b27facec8fd1365d3c26834409d000dfc147f6567460ae6e"
+    },
+    {
+      "path": "scripts/verify_p1b1.sh",
+      "sha256": "fb9f187b065d502b375280913760d72e00118a02ca396011fb9170e5078e44f2"
+    }
+  ]
+}
