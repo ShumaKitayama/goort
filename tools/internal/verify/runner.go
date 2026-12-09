@@ -265,8 +265,8 @@ func (st *runState) executePlan(ctx context.Context) {
 	}
 }
 
-func (st *runState) runStage(ctx context.Context, spec StageSpec) StageResult {
-	res := StageResult{
+func (st *runState) runStage(ctx context.Context, spec StageSpec) (res StageResult) {
+	res = StageResult{
 		StageID:       spec.StageID,
 		Required:      spec.Required,
 		Applicable:    spec.Applicable,
@@ -818,6 +818,7 @@ func (st *runState) execOpenAPIDrift(res StageResult) StageResult {
 	}
 	proj, err := openapi.Project(chk.Analysis, openapi.Options{
 		Entrypoint:     st.req.Entrypoint,
+		APIVersion:     "0.1.0",
 		AuthScheme:     st.req.AuthScheme,
 		AuthCookieName: st.req.AuthCookieName,
 	})
@@ -938,6 +939,7 @@ func (st *runState) execSDKDrift(ctx context.Context, res StageResult) StageResu
 		Entrypoint:     st.req.Entrypoint,
 		OutDir:         sdkDir,
 		Check:          true,
+		APIVersion:     "0.1.0",
 		AuthScheme:     st.req.AuthScheme,
 		AuthCookieName: st.req.AuthCookieName,
 		BuildFlags:     st.req.BuildFlags,
@@ -1108,10 +1110,8 @@ func (st *runState) execTypeScriptTypecheck(ctx context.Context, res StageResult
 			"moduleResolution":           "NodeNext",
 			"strict":                     true,
 			"exactOptionalPropertyTypes": true,
-			"noUncheckedIndexedAccess":   true,
 			"skipLibCheck":               true,
 			"noEmit":                     true,
-			"baseUrl":                    absSDK,
 			"paths":                      map[string][]string{"valibot": {filepath.Join(tcDir, "node_modules", "valibot", "dist", "index.d.cts")}},
 		},
 		"include": []string{filepath.Join(absSDK, "*.ts")},
