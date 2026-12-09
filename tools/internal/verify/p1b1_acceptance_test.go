@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -138,11 +139,35 @@ func TestP1b1_GroupA_PlanAndModes(t *testing.T) {
 		t.Fatalf("A02 expected go_build_vet_test PASS")
 	}
 
-	// A03: Missing mode rejected with exit code 2
+	// A03: Missing mode & unsupported --require-stage in Fast mode rejected with exit code 2
 	repMissing, code := verify.Run(t.Context(), verify.Request{Dir: ws})
 	if code != 2 || repMissing.OverallStatus != "ERROR" {
 		t.Fatalf("A03 expected ERROR(2) for missing mode, got %s(%d)", repMissing.OverallStatus, code)
 	}
+	repFastReq, code := verify.Run(t.Context(), verify.Request{
+		Dir:           ws,
+		Mode:          verify.ModeFast,
+		RequireStages: []string{verify.StageRealHTTPE2E},
+	})
+	if code != 2 || repFastReq.OverallStatus != "ERROR" {
+		t.Fatalf("A03 expected ERROR(2) for unsupported required stage in Fast mode, got %s(%d)", repFastReq.OverallStatus, code)
+	}
+
+	// Build-tags parity regression: tagged failing test must fail `goort verify --full --tags=failtag`
+	taggedTest := "//go:build failtag\n\npackage billing_test\n\nimport \"testing\"\n\nfunc TestFailTag(t *testing.T) { t.Fatal(\"failtag triggered\") }\n"
+	if err := os.WriteFile(filepath.Join(ws, "pkg", "billing", "failtag_test.go"), []byte(taggedTest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	repTagFail, code := verify.Run(t.Context(), verify.Request{
+		Dir:          ws,
+		Mode:         verify.ModeFull,
+		ContractsDir: snapDir,
+		BuildFlags:   []string{"-tags=failtag"},
+	})
+	if code != 1 || findStage(t, repTagFail, verify.StageGoBuildVetTest).Status != verify.StatusFAIL {
+		t.Fatalf("expected go_build_vet_test FAIL(1) with -tags=failtag, got %s(%d)", repTagFail.OverallStatus, code)
+	}
+	_ = os.Remove(filepath.Join(ws, "pkg", "billing", "failtag_test.go"))
 
 	// A04: Deterministic plan construction & digest
 	p1, err := verify.BuildPlan(verify.Request{Dir: ws, Mode: verify.ModeFull, BaseContractsDir: snapDir})
@@ -503,16 +528,36 @@ func TestP1b1_GroupD_SafetyAndTrust(t *testing.T) {
 		t.Fatalf("D07 expected ERROR for unapproved tool, got %s(%d)", repUnapproved.OverallStatus, code)
 	}
 
-	// D08: Untrusted candidate execution refused without verified OS isolation
+	// D07 (tsc): Reject unpinned/tampered sdkgen toolchain directory
+	badTC := t.TempDir()
+	repBadTC, code := verify.Run(t.Context(), verify.Request{
+		Dir:          ws,
+		Mode:         verify.ModeFull,
+		ContractsDir: snapDir,
+		Entrypoint:   "public-api",
+		AuthScheme:   "bearer",
+		SDKDir:       t.TempDir(),
+		ToolchainDir: badTC,
+	})
+	if code != 1 || findStage(t, repBadTC, verify.StageSDKDrift).Status != verify.StatusFAIL {
+		t.Fatalf("D07 expected sdk_drift FAIL on unpinned toolchain, got %s(%d)", repBadTC.OverallStatus, code)
+	}
+
+	// D08: Untrusted candidate execution refused without verified OS isolation (blocks Go tests + SDK stages)
 	repUntrusted, code := verify.Run(t.Context(), verify.Request{
 		Dir:               ws,
 		Mode:              verify.ModeFull,
 		ContractsDir:      snapDir,
+		Entrypoint:        "public-api",
+		AuthScheme:        "bearer",
+		SDKDir:            t.TempDir(),
 		CandidateTrust:    "untrusted",
 		IsolationVerified: false,
 	})
-	if code != 1 || findStage(t, repUntrusted, verify.StageGoBuildVetTest).Status != verify.StatusBLOCKED {
-		t.Fatalf("D08 expected go_build_vet_test BLOCKED for untrusted candidate without isolation, got %s(%d)", repUntrusted.OverallStatus, code)
+	if code != 1 || findStage(t, repUntrusted, verify.StageGoBuildVetTest).Status != verify.StatusBLOCKED ||
+		findStage(t, repUntrusted, verify.StageSDKDrift).Status != verify.StatusBLOCKED ||
+		findStage(t, repUntrusted, verify.StageTypeScriptTypecheck).Status != verify.StatusBLOCKED {
+		t.Fatalf("D08 expected go_build_vet_test, sdk_drift, and typescript_typecheck BLOCKED, got %s(%d)", repUntrusted.OverallStatus, code)
 	}
 }
 
@@ -589,9 +634,18 @@ func TestP1b1_GroupF_F03_FailClosedTestStream(t *testing.T) {
 	if _, err := verify.ValidateGoTestJSONStream([]byte(truncStream)); err == nil {
 		t.Fatal("F03 expected truncated stream failure")
 	}
-	// valid pass
-	passStream := `{"Action":"run","Package":"example.com/p","Test":"TestA"}` + "\n" +
+	// truncated before package completion (test passed, but package did not emit pass/fail/skip)
+	truncPkgStream := `{"Action":"start","Package":"example.com/p"}` + "\n" +
+		`{"Action":"run","Package":"example.com/p","Test":"TestA"}` + "\n" +
 		`{"Action":"pass","Package":"example.com/p","Test":"TestA"}` + "\n"
+	if _, err := verify.ValidateGoTestJSONStream([]byte(truncPkgStream)); err == nil {
+		t.Fatal("F03 expected truncated package stream failure")
+	}
+	// valid pass (both test and package completed)
+	passStream := `{"Action":"start","Package":"example.com/p"}` + "\n" +
+		`{"Action":"run","Package":"example.com/p","Test":"TestA"}` + "\n" +
+		`{"Action":"pass","Package":"example.com/p","Test":"TestA"}` + "\n" +
+		`{"Action":"pass","Package":"example.com/p"}` + "\n"
 	sum, err := verify.ValidateGoTestJSONStream([]byte(passStream))
 	if err != nil || sum.Passed != 1 {
 		t.Fatalf("F03 expected valid pass=1, got %+v err=%v", sum, err)
@@ -651,7 +705,8 @@ func TestP1b1_GroupF_F08_P1a4WireContractRegression(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.URL+"/items/"+tc.pathID+"?qid="+tc.queryID, strings.NewReader(tc.bodyJSON))
+			targetURL := srv.URL + "/items/" + url.PathEscape(tc.pathID) + "?qid=" + url.QueryEscape(tc.queryID)
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, targetURL, strings.NewReader(tc.bodyJSON))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -667,20 +722,152 @@ func TestP1b1_GroupF_F08_P1a4WireContractRegression(t *testing.T) {
 		})
 	}
 
-	// Verify OpenAPI projection encodes both WireInt64Text and WireInt64String with ^-?[0-9]+$ (no '+' allowed).
-	ws := copyMediumFixture(t)
-	chk := agc.NewService().Check(t.Context(), agc.CommonRequest{Dir: ws, NoCache: true})
+	// Build a minimal Go module with the same int64_text + int64_string contract, project OpenAPI,
+	// generate the real TypeScript SDK, compile it with tsc, and run real Node.js E2E against srv.URL.
+	repoRoot, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	modDir := t.TempDir()
+	goMod := "module example.com/f08int64\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
+	if err := os.WriteFile(filepath.Join(modDir, "go.mod"), []byte(goMod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mainGo := `package main
+
+import (
+	"context"
+	"github.com/ShumaKitayama/goort"
+)
+
+type Int64Path struct {
+	ID int64 ` + "`path:\"id\"`" + `
+}
+type Int64Query struct {
+	QID int64 ` + "`query:\"qid\"`" + `
+}
+type Int64Body struct {
+	BodyID int64  ` + "`json:\"bodyId,string\"`" + `
+	Email  string ` + "`json:\"email\" format:\"email\"`" + `
+}
+type Int64Req struct {
+	Path  Int64Path
+	Query Int64Query
+	Body  Int64Body
+}
+type Int64Resp struct {
+	BodyID int64 ` + "`json:\"bodyId,string\"`" + `
+}
+
+func CheckInt64(ctx context.Context, in Int64Req) (Int64Resp, error) {
+	return Int64Resp{BodyID: in.Body.BodyID}, nil
+}
+
+func NewApp() (*goort.App, error) {
+	return goort.New(
+		goort.Options{AppID: "int64reg"},
+		goort.PublicPost(goort.PublicSpec{ID: "test.check_int64", Path: "/items/{id}"}, CheckInt64),
+	)
+}
+`
+	if err := os.WriteFile(filepath.Join(modDir, "app.go"), []byte(mainGo), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	chk := agc.NewService().Check(t.Context(), agc.CommonRequest{Dir: modDir, NoCache: true})
 	if chk.Analysis.LoadErr != nil {
 		t.Fatal(chk.Analysis.LoadErr)
 	}
-	proj, err := openapi.Project(chk.Analysis, openapi.Options{Entrypoint: "public-api", AuthScheme: "bearer"})
+	proj, err := openapi.Project(chk.Analysis, openapi.Options{Entrypoint: "int64reg"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(string(proj.JSON), `^[+-]?[0-9]+$`) {
 		t.Fatalf("F08 OpenAPI still contains old ^[+-]?[0-9]+$ pattern")
 	}
-	// Verify DecoderPolicy and SDK generator constants record §11 known limitations transparently.
+
+	sdkOut := filepath.Join(t.TempDir(), "sdk")
+	genRes, err := sdkgen.Generate(t.Context(), sdkgen.Request{
+		Dir:        modDir,
+		Entrypoint: "int64reg",
+		OutDir:     sdkOut,
+	})
+	if err != nil {
+		t.Fatalf("F08 sdkgen.Generate: %v", err)
+	}
+	if genRes.Report.Verification.RuntimeResponseValidation != sdkgen.RuntimeRespValidation {
+		t.Fatalf("F08 expected runtime response validation ENFORCED")
+	}
+
+	rtTS, err := os.ReadFile(filepath.Join(sdkOut, "goort-runtime.gen.ts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(rtTS), "WeakSet") || !strings.Contains(string(rtTS), "rawRequest") {
+		t.Fatalf("F08 expected WeakSet and rawRequest in goort-runtime.gen.ts")
+	}
+
+	tcDir := os.Getenv("GOORT_SDKGEN_DIR")
+	if tcDir == "" {
+		tcDir = "/tmp/goort-p1a4-tools"
+	}
+	if _, err := os.Stat(filepath.Join(tcDir, "node_modules", ".bin", "tsc")); err != nil {
+		t.Fatalf("F08 pinned tsc not found in %s: %v", tcDir, err)
+	}
+	if err := os.Symlink(filepath.Join(tcDir, "node_modules"), filepath.Join(sdkOut, "node_modules")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(sdkOut, "package.json"), []byte(`{"type":"module"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tscCmd := exec.CommandContext(t.Context(), filepath.Join(tcDir, "node_modules", ".bin", "tsc"),
+		"--target", "ES2022", "--module", "NodeNext", "--moduleResolution", "NodeNext",
+		"--strict", "--exactOptionalPropertyTypes", "--skipLibCheck",
+		filepath.Join(sdkOut, "index.ts"))
+	if out, err := tscCmd.CombinedOutput(); err != nil {
+		t.Fatalf("F08 tsc compile failed: %v\n%s", err, string(out))
+	}
+
+	nodeScript := `import assert from 'node:assert/strict';
+import { createApiClient } from './index.js';
+
+const baseUrl = process.env.BASE_URL;
+const client = createApiClient({ baseUrl });
+
+const plusPath = await client.testCheckInt64({ path: { id: '+42' }, query: { qid: '1' }, body: { bodyId: '1', email: 'a@b.com' } });
+assert.equal(plusPath.ok, false);
+assert.equal(plusPath.kind, 'validation_error');
+
+const plusQuery = await client.testCheckInt64({ path: { id: '1' }, query: { qid: '+42' }, body: { bodyId: '1', email: 'a@b.com' } });
+assert.equal(plusQuery.ok, false);
+assert.equal(plusQuery.kind, 'validation_error');
+
+const plusBody = await client.testCheckInt64({ path: { id: '1' }, query: { qid: '1' }, body: { bodyId: '+42', email: 'a@b.com' } });
+assert.equal(plusBody.ok, false);
+assert.equal(plusBody.kind, 'validation_error');
+
+const overflowPath = await client.testCheckInt64({ path: { id: '9223372036854775808' }, query: { qid: '1' }, body: { bodyId: '1', email: 'a@b.com' } });
+assert.equal(overflowPath.ok, false);
+assert.equal(overflowPath.kind, 'validation_error');
+
+const okNeg = await client.testCheckInt64({ path: { id: '-42' }, query: { qid: '00000000000000000000000000000000000000000000000000000000000000042' }, body: { bodyId: '-9223372036854775808', email: 'a@b.com' } });
+assert.equal(okNeg.ok, true);
+assert.equal(okNeg.data.bodyId, '-9223372036854775808');
+
+const okMax = await client.testCheckInt64({ path: { id: '9223372036854775807' }, query: { qid: '1' }, body: { bodyId: '9223372036854775807', email: 'a@b.com' } });
+assert.equal(okMax.ok, true);
+assert.equal(okMax.data.bodyId, '9223372036854775807');
+console.log('F08_NODE_E2E_OK');
+`
+	if err := os.WriteFile(filepath.Join(sdkOut, "verify_f08.mjs"), []byte(nodeScript), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	nodeCmd := exec.CommandContext(t.Context(), "node", filepath.Join(sdkOut, "verify_f08.mjs"))
+	nodeCmd.Env = append(os.Environ(), "BASE_URL="+srv.URL)
+	if out, err := nodeCmd.CombinedOutput(); err != nil || !strings.Contains(string(out), "F08_NODE_E2E_OK") {
+		t.Fatalf("F08 node E2E failed: %v\n%s", err, string(out))
+	}
+
 	if sdkgen.PinnedValidatorPackage != "valibot" || sdkgen.PinnedValidatorVersion != "1.6.0" {
 		t.Fatalf("F08 unexpected pinned validator: %s@%s", sdkgen.PinnedValidatorPackage, sdkgen.PinnedValidatorVersion)
 	}

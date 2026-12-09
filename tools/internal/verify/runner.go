@@ -975,6 +975,11 @@ func (st *runState) execSDKDrift(ctx context.Context, res StageResult) StageResu
 }
 
 func (st *runState) execGoBuildVetTest(ctx context.Context, res StageResult) StageResult {
+	if err := gate.ValidateBuildContext(gate.BuildContextSpec{BuildFlags: st.req.BuildFlags}); err != nil {
+		res.Status = StatusERROR
+		res.Error = RedactSecrets(err.Error())
+		return res
+	}
 	if strings.EqualFold(strings.TrimSpace(st.req.CandidateTrust), "untrusted") {
 		if err := gate.CheckCandidateGoMod(st.absDir); err != nil {
 			res.Status = StatusFAIL
@@ -1000,10 +1005,11 @@ func (st *runState) execGoBuildVetTest(ctx context.Context, res StageResult) Sta
 	env := buildGoToolEnv(tmpRoot)
 	timeout := st.stageTimeout(res.StageID, 180*time.Second)
 
-	for _, sub := range [][]string{
-		{"build", "-mod=readonly", "./..."},
-		{"vet", "-mod=readonly", "./..."},
-	} {
+	buildArgs := append(append([]string{"build", "-mod=readonly"}, st.req.BuildFlags...), "./...")
+	vetArgs := append(append([]string{"vet", "-mod=readonly"}, st.req.BuildFlags...), "./...")
+	testArgs := append(append([]string{"test", "-mod=readonly", "-count=1", "-json"}, st.req.BuildFlags...), "./...")
+
+	for _, sub := range [][]string{buildArgs, vetArgs} {
 		cmdRes, runErr := st.runner.Run(ctx, CommandSpec{
 			Bin:            goBin,
 			Args:           sub,
@@ -1019,7 +1025,7 @@ func (st *runState) execGoBuildVetTest(ctx context.Context, res StageResult) Sta
 
 	testRes, runErr := st.runner.Run(ctx, CommandSpec{
 		Bin:            goBin,
-		Args:           []string{"test", "-mod=readonly", "-count=1", "-json", "./..."},
+		Args:           testArgs,
 		Dir:            st.absDir,
 		Env:            env,
 		Timeout:        timeout,
@@ -1082,17 +1088,18 @@ func (st *runState) execTypeScriptTypecheck(ctx context.Context, res StageResult
 	if tcDir == "" {
 		tcDir = "/tmp/goort-p1a4-tools"
 	}
-	tscBin := filepath.Join(tcDir, "node_modules", ".bin", "tsc")
-	if _, err := ValidateApprovedTool(&ExternalCommandConfig{Bin: tscBin, Approved: true}); err != nil {
-		// Allow symlinked .bin/tsc if it resolves to regular node_modules/typescript/bin/tsc
-		tscJS := filepath.Join(tcDir, "node_modules", "typescript", "bin", "tsc")
-		if _, jsErr := ValidateApprovedTool(&ExternalCommandConfig{Bin: tscJS, Approved: true}); jsErr != nil {
-			res.Status = StatusERROR
-			res.Error = RedactSecrets(fmt.Sprintf("pinned tsc not available in %s: %v", tcDir, err))
-			return res
-		}
-		tscBin = tscJS
+	if _, probeErr := (sdkgen.NodeRunner{ToolchainDir: tcDir, NodeBin: st.req.NodeBin}).Probe(ctx); probeErr != nil {
+		res.Status = StatusERROR
+		res.Error = RedactSecrets(fmt.Sprintf("pinned sdkgen/tsc toolchain verification failed: %v", probeErr))
+		return res
 	}
+	tscJS := filepath.Join(tcDir, "node_modules", "typescript", "bin", "tsc")
+	if _, jsErr := ValidateApprovedTool(&ExternalCommandConfig{Bin: tscJS, Approved: true}); jsErr != nil {
+		res.Status = StatusERROR
+		res.Error = RedactSecrets(fmt.Sprintf("pinned tsc not available in %s: %v", tcDir, jsErr))
+		return res
+	}
+	tscBin := tscJS
 
 	tmpDir, err := os.MkdirTemp("", "goort-verify-tsc-*")
 	if err != nil {

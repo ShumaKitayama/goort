@@ -186,6 +186,10 @@ func ValidateGoTestJSONStream(raw []byte) (GoTestSummary, error) {
 		test string
 	}
 	active := make(map[testKey]bool)
+	activePkgs := make(map[string]bool)
+	completedPkgs := make(map[string]bool)
+	failedPkgs := make(map[string]bool)
+	seenTestPkgs := make(map[string]bool)
 	var summary GoTestSummary
 
 	for line := range bytes.SplitSeq(trimmed, []byte("\n")) {
@@ -198,7 +202,22 @@ func ValidateGoTestJSONStream(raw []byte) (GoTestSummary, error) {
 			return summary, fmt.Errorf("malformed go test -json event: %w", err)
 		}
 		if ev.Test == "" {
+			if ev.Package != "" {
+				switch ev.Action {
+				case "start":
+					activePkgs[ev.Package] = true
+				case "pass", "skip":
+					delete(activePkgs, ev.Package)
+					completedPkgs[ev.Package] = true
+				case "fail":
+					delete(activePkgs, ev.Package)
+					failedPkgs[ev.Package] = true
+				}
+			}
 			continue
+		}
+		if ev.Package != "" {
+			seenTestPkgs[ev.Package] = true
 		}
 		k := testKey{pkg: ev.Package, test: ev.Test}
 		switch ev.Action {
@@ -220,8 +239,16 @@ func ValidateGoTestJSONStream(raw []byte) (GoTestSummary, error) {
 	if summary.Running > 0 {
 		return summary, fmt.Errorf("truncated go test -json stream: %d test(s) started without terminal pass/fail/skip event", summary.Running)
 	}
-	if summary.Failed > 0 {
-		return summary, fmt.Errorf("%d Go test(s) failed", summary.Failed)
+	if len(activePkgs) > 0 {
+		return summary, fmt.Errorf("truncated go test -json stream: %d package(s) started without terminal pass/fail/skip event", len(activePkgs))
+	}
+	for pkg := range seenTestPkgs {
+		if !completedPkgs[pkg] && !failedPkgs[pkg] {
+			return summary, fmt.Errorf("truncated go test -json stream: package %s did not emit terminal package event", pkg)
+		}
+	}
+	if summary.Failed > 0 || len(failedPkgs) > 0 {
+		return summary, fmt.Errorf("%d Go test(s) failed (%d package failure(s))", summary.Failed, len(failedPkgs))
 	}
 	if summary.Passed == 0 {
 		if summary.Skipped > 0 {

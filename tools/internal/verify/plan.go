@@ -200,7 +200,7 @@ func BuildPlan(req Request) (Plan, error) {
 				Dependencies:  []string{StageAGCFresh, StageStaticDiagnostics},
 				ExecutionMode: ExecExternal,
 				TimeoutDur:    stageTimeout(req, StageSDKDrift, 120*time.Second),
-				TrustBoundary: TrustPinnedExternal,
+				TrustBoundary: TrustCandidateCodeExec,
 			},
 			{
 				StageID:       StageGoBuildVetTest,
@@ -218,7 +218,7 @@ func BuildPlan(req Request) (Plan, error) {
 				Dependencies:  []string{StageSDKDrift},
 				ExecutionMode: ExecExternal,
 				TimeoutDur:    stageTimeout(req, StageTypeScriptTypecheck, 60*time.Second),
-				TrustBoundary: TrustPinnedExternal,
+				TrustBoundary: TrustCandidateCodeExec,
 			},
 			{
 				StageID:       StageRuntimeRegistryParity,
@@ -250,14 +250,26 @@ func BuildPlan(req Request) (Plan, error) {
 		}
 	}
 
+	present := make(map[string]bool, len(stages))
+	for _, s := range stages {
+		present[s.StageID] = true
+	}
 	for _, id := range mandatory {
 		if exclSet[id] {
 			return Plan{}, fmt.Errorf("mandatory stage %q cannot be excluded", id)
 		}
 	}
 	for id := range reqSet {
+		if !present[id] {
+			return Plan{}, fmt.Errorf("required stage %q is not supported in %s verification mode", id, req.Mode)
+		}
 		if exclSet[id] {
 			return Plan{}, fmt.Errorf("required stage %q cannot be excluded", id)
+		}
+	}
+	for id := range exclSet {
+		if !present[id] {
+			return Plan{}, fmt.Errorf("excluded stage %q is not supported in %s verification mode", id, req.Mode)
 		}
 	}
 

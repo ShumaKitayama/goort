@@ -93,4 +93,20 @@ func TestP1b1_CLI_VerifyE2E(t *testing.T) {
 	if envFull.Command != "verify" || envFull.Status != "PASS" || envFull.ExitCode != 0 {
 		t.Fatalf("A02 unexpected full envelope: status=%s exit=%d", envFull.Status, envFull.ExitCode)
 	}
+
+	// Regression: --fast --require-stage=real_http_e2e must fail with exit code 2 (not PASS)
+	cmdFastReq := exec.CommandContext(t.Context(), goortBin, "verify", "--fast", "--require-stage=real_http_e2e", "--format=json", "--dir="+ws)
+	if err := cmdFastReq.Run(); err == nil || cmdFastReq.ProcessState.ExitCode() != 2 {
+		t.Fatalf("expected exit code 2 for --fast --require-stage=real_http_e2e, got err=%v", err)
+	}
+
+	// Regression: --full --tags=failtag must run go test with -tags=failtag and fail (exit 1)
+	taggedTest := "//go:build failtag\n\npackage billing_test\n\nimport \"testing\"\n\nfunc TestFailTag(t *testing.T) { t.Fatal(\"failtag\") }\n"
+	if err := os.WriteFile(filepath.Join(ws, "pkg", "billing", "failtag_test.go"), []byte(taggedTest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmdTag := exec.CommandContext(t.Context(), goortBin, "verify", "--full", "--tags=failtag", "--format=json", "--dir="+ws)
+	if err := cmdTag.Run(); err == nil || cmdTag.ProcessState.ExitCode() != 1 {
+		t.Fatalf("expected exit code 1 for --full --tags=failtag, got err=%v", err)
+	}
 }
