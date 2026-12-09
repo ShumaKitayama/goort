@@ -4,7 +4,7 @@
 - **ADR:** `docs/adr/ADR-037-p1b1-unified-verification-harness.md` (`Status: Ready for Independent Review`)
 - **Specification:** `docs/rfc/v0.1-p1b1-unified-verification-harness-spec.md`
 - **Baseline Commit:** `6dd4bc394775483bd46139bb050e6d68e58b8d8c` (Tree: `74691655f1f97b98b97e2815902b7139a4860df7`)
-- **Implementation Commit:** `ba51cad1d5ad4f924b6421a03c7a3127c43702e8` (Tree: `4246dcf21a08d1fb6594f7fee343c43e0e765362`)
+- **Implementation Commit:** `dd2f8077571516188624d3bcee05e57cfb73e4d3` (Tree: `6b438fc71977df4c5742d7d79f28d49cb6f7bd5f`)
 
 ## Independent Verification Reproduction Commands
 ```bash
@@ -23,9 +23,9 @@ cd tools && GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools GOORT_RUN_PERF=1 \
   GOWORK=off go test -mod=readonly -count=1 -v -run '^TestP1b1_Perf_FastAndFull$' ./internal/verify
 ```
 
-## Key Verification Highlights (Observed on `ba51cad`)
-- **All 43 Acceptance IDs (A01–F08):** Verified `PASS` against `ba51cad1d5ad4f924b6421a03c7a3127c43702e8` (`verification-after.log`, `benchmark-after.log`).
-- **Issue #21 Pre-Spawn Toolchain Approval (`D07`):** Verified via execution stubs that tampered `generate.mjs` (`node` stub marker not created) and tampered `tsc` (`0` `tsc` invocations) are rejected by SHA-256 mismatch before process launch, while approved pinned toolchain passes.
-- **Fast Mode Latency (`mediumapp`, N=20):** Unchanged median `28.69ms` / p95 `29.83ms` (`<= 250ms`), single-file edit median `178.45ms` / p95 `180.23ms` (`<= 500ms`).
-- **Root HTTP Runtime (`-count=5`):** `BenchmarkHealth` `2260–2392 ns/op` (`<= 5µs`), `BenchmarkCreateOrder` `5732–6131 ns/op` (`<= 10µs`, 5/5 runs).
+## Key Verification Highlights (Observed on `dd2f807`)
+- **All 43 Acceptance IDs (A01–F08):** Verified `PASS` against `dd2f8077571516188624d3bcee05e57cfb73e4d3` (`verification-after.log`, `benchmark-after.log`).
+- **Issue #21 Pre-Spawn Toolchain Approval (`D07`):** Verified via execution stubs that tampered `generate.mjs`, tampered installed dependency (`node_modules/valibot/dist/index.cjs`), and tampered TypeScript compiler body (`node_modules/typescript/lib/_tsc.js`) are all rejected before any `node`/`tsc` process is launched (`0` spawns), while approved pinned toolchain passes `PinnedNodeModulesTreeSHA256` (767 files).
+- **Fast Mode Latency (`mediumapp`, N=20):** Unchanged median `29.67ms` / p95 `30.52ms` (`<= 250ms`), single-file edit median `178.37ms` / p95 `181.41ms` (`<= 500ms`).
+- **Root HTTP Runtime (`-count=5`):** `BenchmarkHealth` `2285–2386 ns/op` (`<= 5µs`), `BenchmarkCreateOrder` `5775–6029 ns/op` (`<= 10µs`, 5/5 runs).
 - **Runtime External Dependencies:** `GOWORK=off go list -m all` in root module = `github.com/ShumaKitayama/goort` (0 external dependencies).
