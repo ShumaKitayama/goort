@@ -21,6 +21,68 @@
       "error": "--fast and --full cannot be used together"
     }
   },
+  "fast_unsupported_require_stage": {
+    "exitCode": 2,
+    "output": {
+      "protocolVersion": "0.1",
+      "command": "verify",
+      "status": "ERROR",
+      "exitCode": 2,
+      "scope": {
+        "kind": "",
+        "entrypoints": [],
+        "projection": "goort.verify/v1"
+      },
+      "verification": {
+        "staticAnalysis": "NOT_RUN",
+        "runtimeRegistryParity": "NOT_RUN",
+        "businessAuthorization": "UNKNOWN"
+      },
+      "diagnostics": [],
+      "data": {
+        "protocolVersion": "0.1",
+        "reportVersion": "goort.verify/v1",
+        "verificationMode": "fast",
+        "verificationScope": {
+          "kind": "",
+          "mode": "",
+          "entrypoints": [],
+          "fullModule": false
+        },
+        "sourceIdentity": {
+          "dir": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/mediumapp",
+          "preTreeDigest": "",
+          "postTreeDigest": "",
+          "sourceMutated": false
+        },
+        "plan": {
+          "mode": "",
+          "stages": [],
+          "order": [],
+          "planDigest": ""
+        },
+        "stageResults": [],
+        "diagnostics": [],
+        "affectedOperations": [],
+        "ratchetDecision": {
+          "evaluated": false,
+          "validity": "NOT_EVALUATED",
+          "decision": "NOT_APPLICABLE"
+        },
+        "nextActions": [],
+        "limitations": [],
+        "execution": {
+          "parallel": false,
+          "totalMs": 0
+        },
+        "trustTier": 0,
+        "overallStatus": "ERROR",
+        "exitCode": 2,
+        "error": "required stage \"real_http_e2e\" is not supported in fast verification mode"
+      },
+      "error": "required stage \"real_http_e2e\" is not supported in fast verification mode"
+    }
+  },
   "forbidden_self_attested_flag": {
     "exitCode": 2,
     "output": {
@@ -69,7 +131,7 @@
             "line": 0,
             "column": 0
           },
-          "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/missing",
+          "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/missing",
           "remediation": "Run `goort snapshot --write` explicitly if snapshot initialization/update is intended.",
           "nextAction": "FIX"
         },
@@ -109,11 +171,11 @@
           "fullModule": true
         },
         "sourceIdentity": {
-          "dir": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/mediumapp",
+          "dir": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/mediumapp",
           "preTreeDigest": "sha256:97beb5502c93d531aa912d1b9200e2e073dcbd78ec4ba2a580b15b98e94b903f",
           "postTreeDigest": "sha256:97beb5502c93d531aa912d1b9200e2e073dcbd78ec4ba2a580b15b98e94b903f",
           "sourceMutated": false,
-          "buildContextDigest": "4c9543c54aa526e0abe87dd0d10aa0574ec9aa51c394faed56e97c5613248e28"
+          "buildContextDigest": "ba0075dcd365a3149fe166c395da52a993965ab7bca42f682e0ac28b621a5103"
         },
         "plan": {
           "mode": "full",
@@ -239,7 +301,7 @@
               ],
               "executionMode": "external",
               "timeout": "2m0s",
-              "trustBoundary": "pinned_external_tool"
+              "trustBoundary": "candidate_code_execution"
             },
             {
               "stageId": "typescript_typecheck",
@@ -250,7 +312,7 @@
               ],
               "executionMode": "external",
               "timeout": "1m0s",
-              "trustBoundary": "pinned_external_tool"
+              "trustBoundary": "candidate_code_execution"
             }
           ],
           "order": [
@@ -267,7 +329,7 @@
             "sdk_drift",
             "typescript_typecheck"
           ],
-          "planDigest": "sha256:f889a536cc66fd447ed1063aa677ad2e1800775aba4853fa0544421b4854b960"
+          "planDigest": "sha256:63973fcee1c0d1dda2097c86258142b95485a3e1db32f809b94f4b98b8bd8a30"
         },
         "stageResults": [
           {
@@ -277,7 +339,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 170.494584,
+            "durationMs": 148.966,
             "summary": "mode=nocache entrypoints=2 packages=12 reused=0"
           },
           {
@@ -287,7 +349,7 @@
             "status": "PASS",
             "executionMode": "external",
             "trustBoundary": "candidate_code_execution",
-            "durationMs": 19993.553542,
+            "durationMs": 9818.286417,
             "summary": "passed=1 skipped=0"
           },
           {
@@ -327,8 +389,8 @@
             "status": "FAIL",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 0.136417,
-            "error": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/missing"
+            "durationMs": 0.093333,
+            "error": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/missing"
           },
           {
             "stageId": "contract_ratchet",
@@ -347,7 +409,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 0.052708,
+            "durationMs": 0.039334,
             "summary": "entrypoints=2 diagnostics=1"
           },
           {
@@ -376,7 +438,7 @@
             "applicable": false,
             "status": "NOT_APPLICABLE",
             "executionMode": "external",
-            "trustBoundary": "pinned_external_tool",
+            "trustBoundary": "candidate_code_execution",
             "durationMs": 0,
             "summary": "stage not configured for this run"
           },
@@ -386,7 +448,7 @@
             "applicable": false,
             "status": "NOT_APPLICABLE",
             "executionMode": "external",
-            "trustBoundary": "pinned_external_tool",
+            "trustBoundary": "candidate_code_execution",
             "durationMs": 0,
             "summary": "stage not configured for this run"
           }
@@ -408,7 +470,7 @@
               "line": 0,
               "column": 0
             },
-            "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/missing",
+            "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/missing",
             "remediation": "Run `goort snapshot --write` explicitly if snapshot initialization/update is intended.",
             "nextAction": "FIX",
             "sourceStage": "snapshot_check"
@@ -447,12 +509,12 @@
             "action": "FIX",
             "sourceStage": "snapshot_check",
             "ruleId": "GOORT-VERIFY-SNAPSHOT-MISSING",
-            "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/missing"
+            "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/missing"
           },
           {
             "action": "FIX",
             "sourceStage": "snapshot_check",
-            "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/missing"
+            "message": "snapshot check failed: snapshot directory does not exist: /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/missing"
           }
         ],
         "limitations": [
@@ -468,7 +530,7 @@
         ],
         "execution": {
           "parallel": true,
-          "totalMs": 20182.780292,
+          "totalMs": 9980.004291,
           "agcReport": {
             "loader_name": "LimitedPackagesLoader",
             "cache_mode": "nocache",
@@ -497,15 +559,15 @@
             "cache_bytes": 0,
             "retries": 0,
             "phases": {
-              "build_context_resolve_ms": 8.20375,
+              "build_context_resolve_ms": 6.540333,
               "input_discovery_ms": 0,
               "cache_lookup_ms": 0,
-              "load_parse_typecheck_ms": 160.114208,
-              "extract_summary_ms": 1.901708,
+              "load_parse_typecheck_ms": 140.6885,
+              "extract_summary_ms": 1.534958,
               "rule_eval_ms": 0,
-              "graph_aggregate_ms": 0.068959,
+              "graph_aggregate_ms": 0.054042,
               "cache_write_ms": 0,
-              "total_ms": 170.291542
+              "total_ms": 148.821
             }
           }
         },
@@ -541,15 +603,15 @@
         "cache_bytes": 0,
         "retries": 0,
         "phases": {
-          "build_context_resolve_ms": 8.20375,
+          "build_context_resolve_ms": 6.540333,
           "input_discovery_ms": 0,
           "cache_lookup_ms": 0,
-          "load_parse_typecheck_ms": 160.114208,
-          "extract_summary_ms": 1.901708,
+          "load_parse_typecheck_ms": 140.6885,
+          "extract_summary_ms": 1.534958,
           "rule_eval_ms": 0,
-          "graph_aggregate_ms": 0.068959,
+          "graph_aggregate_ms": 0.054042,
           "cache_write_ms": 0,
-          "total_ms": 170.291542
+          "total_ms": 148.821
         }
       }
     }
@@ -2569,11 +2631,11 @@
           "fullModule": true
         },
         "sourceIdentity": {
-          "dir": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/mediumapp",
+          "dir": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/mediumapp",
           "preTreeDigest": "sha256:97beb5502c93d531aa912d1b9200e2e073dcbd78ec4ba2a580b15b98e94b903f",
           "postTreeDigest": "sha256:97beb5502c93d531aa912d1b9200e2e073dcbd78ec4ba2a580b15b98e94b903f",
           "sourceMutated": false,
-          "buildContextDigest": "4c9543c54aa526e0abe87dd0d10aa0574ec9aa51c394faed56e97c5613248e28"
+          "buildContextDigest": "ba0075dcd365a3149fe166c395da52a993965ab7bca42f682e0ac28b621a5103"
         },
         "plan": {
           "mode": "full",
@@ -2699,7 +2761,7 @@
               ],
               "executionMode": "external",
               "timeout": "2m0s",
-              "trustBoundary": "pinned_external_tool"
+              "trustBoundary": "candidate_code_execution"
             },
             {
               "stageId": "typescript_typecheck",
@@ -2710,7 +2772,7 @@
               ],
               "executionMode": "external",
               "timeout": "1m0s",
-              "trustBoundary": "pinned_external_tool"
+              "trustBoundary": "candidate_code_execution"
             }
           ],
           "order": [
@@ -2727,7 +2789,7 @@
             "sdk_drift",
             "typescript_typecheck"
           ],
-          "planDigest": "sha256:0af1ee251f1995b939a4d83a9250bd3d1ef8bbbb51d915add3515b8a2a0ad512"
+          "planDigest": "sha256:158c549c66b2273912828b60fe2cab5e88dba5cc3a66f764daa066092338326a"
         },
         "stageResults": [
           {
@@ -2737,7 +2799,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 182.876291,
+            "durationMs": 121.292083,
             "summary": "mode=nocache entrypoints=2 packages=12 reused=0"
           },
           {
@@ -2747,7 +2809,7 @@
             "status": "PASS",
             "executionMode": "external",
             "trustBoundary": "candidate_code_execution",
-            "durationMs": 20270.576459,
+            "durationMs": 10067.642959,
             "summary": "passed=1 skipped=0"
           },
           {
@@ -2787,7 +2849,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 5.568125,
+            "durationMs": 3.144125,
             "summary": "digest=sha256:7b73b2688187a3d54e172ebd4812a9d677327e610ef7cea2b8c16ac2ff841441"
           },
           {
@@ -2797,7 +2859,7 @@
             "status": "FAIL",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 224.943792,
+            "durationMs": 137.613541,
             "summary": "validity=VALID decision=REVIEW approval=REQUIRED",
             "error": "ratchet decision=REVIEW validity=VALID"
           },
@@ -2808,7 +2870,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 0.058042,
+            "durationMs": 0.039,
             "summary": "entrypoints=2 diagnostics=1"
           },
           {
@@ -2837,7 +2899,7 @@
             "applicable": false,
             "status": "NOT_APPLICABLE",
             "executionMode": "external",
-            "trustBoundary": "pinned_external_tool",
+            "trustBoundary": "candidate_code_execution",
             "durationMs": 0,
             "summary": "stage not configured for this run"
           },
@@ -2847,7 +2909,7 @@
             "applicable": false,
             "status": "NOT_APPLICABLE",
             "executionMode": "external",
-            "trustBoundary": "pinned_external_tool",
+            "trustBoundary": "candidate_code_execution",
             "durationMs": 0,
             "summary": "stage not configured for this run"
           }
@@ -5468,7 +5530,7 @@
         ],
         "execution": {
           "parallel": true,
-          "totalMs": 20693.304083,
+          "totalMs": 10336.196041,
           "agcReport": {
             "loader_name": "LimitedPackagesLoader",
             "cache_mode": "nocache",
@@ -5497,15 +5559,15 @@
             "cache_bytes": 0,
             "retries": 0,
             "phases": {
-              "build_context_resolve_ms": 8.407916,
+              "build_context_resolve_ms": 5.812875,
               "input_discovery_ms": 0,
               "cache_lookup_ms": 0,
-              "load_parse_typecheck_ms": 173.118,
-              "extract_summary_ms": 1.042708,
+              "load_parse_typecheck_ms": 114.683917,
+              "extract_summary_ms": 0.600916,
               "rule_eval_ms": 0,
-              "graph_aggregate_ms": 0.080125,
+              "graph_aggregate_ms": 0.053625,
               "cache_write_ms": 0,
-              "total_ms": 182.652166
+              "total_ms": 121.153875
             }
           }
         },
@@ -5541,15 +5603,15 @@
         "cache_bytes": 0,
         "retries": 0,
         "phases": {
-          "build_context_resolve_ms": 8.407916,
+          "build_context_resolve_ms": 5.812875,
           "input_discovery_ms": 0,
           "cache_lookup_ms": 0,
-          "load_parse_typecheck_ms": 173.118,
-          "extract_summary_ms": 1.042708,
+          "load_parse_typecheck_ms": 114.683917,
+          "extract_summary_ms": 0.600916,
           "rule_eval_ms": 0,
-          "graph_aggregate_ms": 0.080125,
+          "graph_aggregate_ms": 0.053625,
           "cache_write_ms": 0,
-          "total_ms": 182.652166
+          "total_ms": 121.153875
         }
       }
     }
@@ -5575,6 +5637,26 @@
         "businessAuthorization": "UNKNOWN"
       },
       "diagnostics": [
+        {
+          "schemaVersion": "0.1",
+          "ruleId": "GOORT-VERIFY-ISOLATION",
+          "severity": "ERROR",
+          "axis": "security",
+          "verdict": "UNKNOWN",
+          "evidence": {
+            "kind": "",
+            "enforcement": "",
+            "coverage": ""
+          },
+          "sourceLocation": {
+            "file": "",
+            "line": 0,
+            "column": 0
+          },
+          "message": "candidate code execution blocked: untrusted candidate without OS isolation",
+          "remediation": "Run untrusted candidates inside an isolated sandbox/container and mark isolation verified.",
+          "nextAction": "ESCALATE_TO_HUMAN"
+        },
         {
           "schemaVersion": "0.1",
           "ruleId": "GOORT-VERIFY-ISOLATION",
@@ -5631,11 +5713,11 @@
           "fullModule": true
         },
         "sourceIdentity": {
-          "dir": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-e8arbyxh/mediumapp",
+          "dir": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b1-ev-oystgfi2/mediumapp",
           "preTreeDigest": "sha256:97beb5502c93d531aa912d1b9200e2e073dcbd78ec4ba2a580b15b98e94b903f",
           "postTreeDigest": "sha256:97beb5502c93d531aa912d1b9200e2e073dcbd78ec4ba2a580b15b98e94b903f",
           "sourceMutated": false,
-          "buildContextDigest": "4c9543c54aa526e0abe87dd0d10aa0574ec9aa51c394faed56e97c5613248e28"
+          "buildContextDigest": "ba0075dcd365a3149fe166c395da52a993965ab7bca42f682e0ac28b621a5103"
         },
         "plan": {
           "mode": "full",
@@ -5753,26 +5835,26 @@
             },
             {
               "stageId": "sdk_drift",
-              "required": false,
-              "applicable": false,
+              "required": true,
+              "applicable": true,
               "dependencies": [
                 "agc_fresh",
                 "static_diagnostics"
               ],
               "executionMode": "external",
               "timeout": "2m0s",
-              "trustBoundary": "pinned_external_tool"
+              "trustBoundary": "candidate_code_execution"
             },
             {
               "stageId": "typescript_typecheck",
-              "required": false,
-              "applicable": false,
+              "required": true,
+              "applicable": true,
               "dependencies": [
                 "sdk_drift"
               ],
               "executionMode": "external",
               "timeout": "1m0s",
-              "trustBoundary": "pinned_external_tool"
+              "trustBoundary": "candidate_code_execution"
             }
           ],
           "order": [
@@ -5789,7 +5871,7 @@
             "sdk_drift",
             "typescript_typecheck"
           ],
-          "planDigest": "sha256:f889a536cc66fd447ed1063aa677ad2e1800775aba4853fa0544421b4854b960"
+          "planDigest": "sha256:989f95a95c6d28efd98895e076d677adeafd3795f32dc0f667de823effd56dc2"
         },
         "stageResults": [
           {
@@ -5799,7 +5881,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 189.126083,
+            "durationMs": 122.65275,
             "summary": "mode=nocache entrypoints=2 packages=12 reused=0"
           },
           {
@@ -5853,7 +5935,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 5.251458,
+            "durationMs": 2.693208,
             "summary": "digest=sha256:7b73b2688187a3d54e172ebd4812a9d677327e610ef7cea2b8c16ac2ff841441"
           },
           {
@@ -5873,7 +5955,7 @@
             "status": "PASS",
             "executionMode": "fresh",
             "trustBoundary": "static_read_only",
-            "durationMs": 0.056833,
+            "durationMs": 0.044667,
             "summary": "entrypoints=2 diagnostics=1"
           },
           {
@@ -5898,23 +5980,27 @@
           },
           {
             "stageId": "sdk_drift",
-            "required": false,
-            "applicable": false,
-            "status": "NOT_APPLICABLE",
+            "required": true,
+            "applicable": true,
+            "status": "BLOCKED",
             "executionMode": "external",
-            "trustBoundary": "pinned_external_tool",
+            "trustBoundary": "candidate_code_execution",
             "durationMs": 0,
-            "summary": "stage not configured for this run"
+            "summary": "untrusted candidate execution refused without verified OS isolation",
+            "limitations": [
+              "Host environment variable sanitization is not OS isolation (\u00a79)."
+            ],
+            "error": "candidate code execution blocked: untrusted candidate without OS isolation"
           },
           {
             "stageId": "typescript_typecheck",
-            "required": false,
-            "applicable": false,
-            "status": "NOT_APPLICABLE",
+            "required": true,
+            "applicable": true,
+            "status": "BLOCKED",
             "executionMode": "external",
-            "trustBoundary": "pinned_external_tool",
+            "trustBoundary": "candidate_code_execution",
             "durationMs": 0,
-            "summary": "stage not configured for this run"
+            "summary": "blocked by dependency sdk_drift (BLOCKED)"
           }
         ],
         "diagnostics": [
@@ -5938,6 +6024,27 @@
             "remediation": "Run untrusted candidates inside an isolated sandbox/container and mark isolation verified.",
             "nextAction": "ESCALATE_TO_HUMAN",
             "sourceStage": "go_build_vet_test"
+          },
+          {
+            "schemaVersion": "0.1",
+            "ruleId": "GOORT-VERIFY-ISOLATION",
+            "severity": "ERROR",
+            "axis": "security",
+            "verdict": "UNKNOWN",
+            "evidence": {
+              "kind": "",
+              "enforcement": "",
+              "coverage": ""
+            },
+            "sourceLocation": {
+              "file": "",
+              "line": 0,
+              "column": 0
+            },
+            "message": "candidate code execution blocked: untrusted candidate without OS isolation",
+            "remediation": "Run untrusted candidates inside an isolated sandbox/container and mark isolation verified.",
+            "nextAction": "ESCALATE_TO_HUMAN",
+            "sourceStage": "sdk_drift"
           },
           {
             "schemaVersion": "0.1",
@@ -5974,6 +6081,17 @@
             "sourceStage": "go_build_vet_test",
             "ruleId": "GOORT-VERIFY-ISOLATION",
             "message": "candidate code execution blocked: untrusted candidate without OS isolation"
+          },
+          {
+            "action": "ESCALATE_TO_HUMAN",
+            "sourceStage": "sdk_drift",
+            "ruleId": "GOORT-VERIFY-ISOLATION",
+            "message": "candidate code execution blocked: untrusted candidate without OS isolation"
+          },
+          {
+            "action": "FIX",
+            "sourceStage": "typescript_typecheck",
+            "message": "blocked by dependency sdk_drift (BLOCKED)"
           }
         ],
         "limitations": [
@@ -5984,13 +6102,12 @@
           "Stage contract_ratchet was NOT_APPLICABLE (stage not configured for this run).",
           "Stage openapi_compat was NOT_APPLICABLE (stage not configured for this run).",
           "Stage openapi_drift was NOT_APPLICABLE (stage not configured for this run).",
-          "Stage sdk_drift was NOT_APPLICABLE (stage not configured for this run).",
-          "Stage typescript_typecheck was NOT_APPLICABLE (stage not configured for this run).",
+          "Host environment variable sanitization is not OS isolation (\u00a79).",
           "Host environment variable sanitization is not OS isolation (\u00a79)."
         ],
         "execution": {
           "parallel": true,
-          "totalMs": 214.141875,
+          "totalMs": 137.17975,
           "agcReport": {
             "loader_name": "LimitedPackagesLoader",
             "cache_mode": "nocache",
@@ -6019,15 +6136,15 @@
             "cache_bytes": 0,
             "retries": 0,
             "phases": {
-              "build_context_resolve_ms": 9.61775,
+              "build_context_resolve_ms": 5.561125,
               "input_discovery_ms": 0,
               "cache_lookup_ms": 0,
-              "load_parse_typecheck_ms": 178.165875,
-              "extract_summary_ms": 1.034042,
+              "load_parse_typecheck_ms": 116.197292,
+              "extract_summary_ms": 0.684083,
               "rule_eval_ms": 0,
-              "graph_aggregate_ms": 0.080625,
+              "graph_aggregate_ms": 0.065458,
               "cache_write_ms": 0,
-              "total_ms": 188.90325
+              "total_ms": 122.510125
             }
           }
         },
@@ -6063,15 +6180,15 @@
         "cache_bytes": 0,
         "retries": 0,
         "phases": {
-          "build_context_resolve_ms": 9.61775,
+          "build_context_resolve_ms": 5.561125,
           "input_discovery_ms": 0,
           "cache_lookup_ms": 0,
-          "load_parse_typecheck_ms": 178.165875,
-          "extract_summary_ms": 1.034042,
+          "load_parse_typecheck_ms": 116.197292,
+          "extract_summary_ms": 0.684083,
           "rule_eval_ms": 0,
-          "graph_aggregate_ms": 0.080625,
+          "graph_aggregate_ms": 0.065458,
           "cache_write_ms": 0,
-          "total_ms": 188.90325
+          "total_ms": 122.510125
         }
       }
     }

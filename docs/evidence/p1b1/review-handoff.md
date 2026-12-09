@@ -4,7 +4,7 @@
 - **ADR:** `docs/adr/ADR-037-p1b1-unified-verification-harness.md` (`Status: Ready for Independent Review`)
 - **Specification:** `docs/rfc/v0.1-p1b1-unified-verification-harness-spec.md`
 - **Baseline Commit:** `6dd4bc394775483bd46139bb050e6d68e58b8d8c` (Tree: `74691655f1f97b98b97e2815902b7139a4860df7`)
-- **Implementation Commit:** `dd03c6dcd889f76815ce152ee3e84f18024cc34d` (Tree: `7919f9fbbaffc769cd3ad3880d5eb73ce3175a49`)
+- **Implementation Commit:** `b78fd7d09840c275cda827a5c4449022c555e4d2` (Tree: `1537b055b8498f42df9c875f9ab94528f4f5c9ce`)
 
 ## Independent Verification Reproduction Commands
 ```bash
@@ -23,8 +23,8 @@ cd tools && GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools GOORT_RUN_PERF=1 \
   GOWORK=off go test -mod=readonly -count=1 -v -run '^TestP1b1_Perf_FastAndFull$' ./internal/verify
 ```
 
-## Key Verification Highlights
-- **All 43 Acceptance IDs (A01–F08):** Verified `PASS` against `dd03c6dcd889f76815ce152ee0e593368bbf0677` (`verification-after.log`, `benchmark-after.log`).
-- **Fast Mode Latency (`mediumapp`, N=20):** Unchanged median `45.13ms` / p95 `46.29ms` (`<= 250ms`), single-file edit median `254.39ms` / p95 `337.18ms` (`<= 500ms`).
-- **Root HTTP Runtime (`-count=5`):** `BenchmarkHealth` `3601–3686 ns/op` (`<= 5µs`), `BenchmarkCreateOrder` `9055–12195 ns/op` (3/5 runs `<= 10.14µs`, 2/5 runs `9.055–9.478µs <= 10µs`).
+## Key Verification Highlights (Observed on `b78fd7d`)
+- **All 43 Acceptance IDs (A01–F08):** Verified `PASS` against `b78fd7d09840c275cda827a5c4449022c555e4d2` (`verification-after.log`, `benchmark-after.log`).
+- **Fast Mode Latency (`mediumapp`, N=20):** Unchanged median `29.58ms` / p95 `31.61ms` (`<= 250ms`), single-file edit median `175.82ms` / p95 `180.15ms` (`<= 500ms`).
+- **Root HTTP Runtime (`-count=5`):** `BenchmarkHealth` `2289–2356 ns/op` (`<= 5µs`), `BenchmarkCreateOrder` `5736–5913 ns/op` (`<= 10µs`, 5/5 runs).
 - **Runtime External Dependencies:** `GOWORK=off go list -m all` in root module = `github.com/ShumaKitayama/goort` (0 external dependencies).
