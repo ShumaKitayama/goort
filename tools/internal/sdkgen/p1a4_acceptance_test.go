@@ -459,6 +459,21 @@ console.log('A06_PASS');
         }}}},
         "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}}}
       }
+    },
+    "/allof-typeless-sibling": {
+      "post": {
+        "operationId": "comp.allOfTypelessSibling",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "num"],
+          "properties": {
+            "name": {"minLength": 4, "allOf": [{"type": "string"}]},
+            "num": {"minimum": 10, "allOf": [{"type": "integer"}]}
+          }
+        }}}},
+        "responses": {"200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
     }
   }
 }`
@@ -482,6 +497,10 @@ console.log('A06_PASS');
 	if err != nil {
 		t.Fatal(err)
 	}
+	allOfTypelessOracle, err := compOracle.Compile("https://goort.local/comp.json#/paths/~1allof-typeless-sibling/post/requestBody/content/application~1json/schema")
+	if err != nil {
+		t.Fatal(err)
+	}
 	// Verify oracle expectations: v=5 matches both oneOf branches -> error; v=15 -> valid; name="ab"/"abcdef" -> error; name="abcd" -> valid; sibling minLength=4 rejects "abc"
 	if oneOfOracle.Validate(map[string]any{"v": 5}) == nil {
 		t.Fatal("oracle expected oneOf v=5 to fail")
@@ -500,6 +519,15 @@ console.log('A06_PASS');
 	}
 	if allOfSibOracle.Validate(map[string]any{"name": "abcd"}) != nil {
 		t.Fatal("oracle expected allOfSibling name='abcd' to pass")
+	}
+	if allOfTypelessOracle.Validate(map[string]any{"name": "abc", "num": 10}) == nil {
+		t.Fatal("oracle expected allOfTypelessSibling name='abc' to fail")
+	}
+	if allOfTypelessOracle.Validate(map[string]any{"name": "abcd", "num": 5}) == nil {
+		t.Fatal("oracle expected allOfTypelessSibling num=5 to fail")
+	}
+	if allOfTypelessOracle.Validate(map[string]any{"name": "abcd", "num": 10}) != nil {
+		t.Fatal("oracle expected allOfTypelessSibling name='abcd',num=10 to pass")
 	}
 
 	compWork := t.TempDir()
@@ -530,12 +558,24 @@ const sibTooShort = await api.compAllOfSibling({ body: { name: 'abc' } });
 assert(sibTooShort.ok === false && sibTooShort.kind === 'validation_error', 'A04 allOf sibling minLength=4 must reject abc');
 const sibOk = await api.compAllOfSibling({ body: { name: 'abcd' } });
 assert(sibOk.ok === true, 'A04 allOf sibling abcd must pass');
-assert(fetchCount === 3, 'only 3 valid calls should reach fetch');
+const typelessBadStr = await api.compAllOfTypelessSibling({ body: { name: 'abc', num: 10 } });
+assert(typelessBadStr.ok === false && typelessBadStr.kind === 'validation_error', 'A04 typeless minLength=4 alongside allOf must reject abc');
+const typelessBadNum = await api.compAllOfTypelessSibling({ body: { name: 'abcd', num: 5 } });
+assert(typelessBadNum.ok === false && typelessBadNum.kind === 'validation_error', 'A04 typeless minimum=10 alongside allOf must reject 5');
+const typelessOk = await api.compAllOfTypelessSibling({ body: { name: 'abcd', num: 10 } });
+assert(typelessOk.ok === true, 'A04 typeless sibling abcd/10 must pass');
+assert(fetchCount === 4, 'only 4 valid calls should reach fetch');
 console.log('A04_COMPOSITION_PASS');
 `
 	compOut := compileAndRunNodeTS(t, compWork, tcDir, "a04_comp.ts", compTS, nil)
 	if !strings.Contains(string(compOut), "A04_COMPOSITION_PASS") {
 		t.Fatalf("A04 composition unexpected output: %s", string(compOut))
+	}
+
+	// A04/A05 negative: unhandled keyword alongside allOf (exclusiveMinimum) fails closed at generation time.
+	badAllOfSpec := `{"openapi":"3.1.1","info":{"title":"x","version":"1"},"paths":{"/x":{"post":{"operationId":"x.post","requestBody":{"required":true,"content":{"application/json":{"schema":{"exclusiveMinimum":5,"allOf":[{"type":"integer"}]}}}},"responses":{"200":{"description":"OK","content":{"application/json":{"schema":{"type":"object"}}}}}}}}}`
+	if _, err := runner.Generate(t.Context(), []byte(badAllOfSpec), filepath.Join(t.TempDir(), "bad-allof")); err == nil {
+		t.Fatal("A04/A05: expected unsupported keyword 'exclusiveMinimum' alongside allOf to fail closed")
 	}
 
 	// Dump artifacts if requested.
