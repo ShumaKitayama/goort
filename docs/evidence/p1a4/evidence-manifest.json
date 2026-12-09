@@ -5,8 +5,8 @@
   "repositoryURL": "https://github.com/ShumaKitayama/goort",
   "branch": "p1a-4/runtime-validated-sdk",
   "baselineCommit": "b57e5c6c620047c387e8422ff5cd9b404e69a3fe",
-  "implementationCommit": "360e5000d0119f3133e329580b52223f58bb2bc1",
-  "implementationTree": "27ba7334b06be666ed3943f1ec73673862db199c",
+  "implementationCommit": "bc8019adaab4c3116597762284272c343a037356",
+  "implementationTree": "91041aeef2338663398e64deef3871ea6feb7f14",
   "dirtyState": "clean_at_implementation_commit",
   "environment": {
     "os": "Darwin arm64",
@@ -42,7 +42,7 @@
     },
     {
       "path": "docs/evidence/p1a4/verification-after.log",
-      "sha256": "64f046262bac16700e9fe6a87d3134d0b20e939d657c4e8dc233264d7e73b753"
+      "sha256": "c218d945a5aee57ab909a169aa1a719b499aafc6d5169ca260255f6a5669b620"
     },
     {
       "path": "docs/evidence/p1a4/benchmark-before.log",
@@ -72,7 +72,7 @@
     },
     {
       "path": "docs/evidence/p1a4/generated/goort-sdk.manifest.json",
-      "sha256": "ce22a86ce2ebd1c168d3c3edd5ed895e90fabead5cd88f85a25b8a4d61e83fa6"
+      "sha256": "883034711ae23f00d26e73678755a67868f7fad6ada03f1901f09ee4beaf688d"
     },
     {
       "path": "docs/evidence/p1a4/generated/sdk-file-digests.json",

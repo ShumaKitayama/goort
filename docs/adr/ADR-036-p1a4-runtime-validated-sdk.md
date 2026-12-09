@@ -4,7 +4,7 @@
 - **Date:** 2026-12-08
 - **Phase:** P1a-4 (Runtime-Validated TypeScript SDK & Adversarial Wire Compatibility)
 - **Baseline Commit (`main`):** `b57e5c6c620047c387e8422ff5cd9b404e69a3fe` (shares identical code tree with ADR-035 verified implementation `a644ab744c778ed8ecbf57375b0e600370535068`)
-- **Implementation Commit:** `360e5000d0119f3133e329580b52223f58bb2bc1` (Tree: `27ba7334b06be666ed3943f1ec73673862db199c`)
+- **Implementation Commit:** `bc8019adaab4c3116597762284272c343a037356` (Tree: `91041aeef2338663398e64deef3871ea6feb7f14`)
 - **Verification Environment:** `go version go1.27.4 darwin/arm64`, `node v26.12.0`, `npm 11.20.0`, `Google Chrome 158.0.8127.108`, Apple M1 (8 CPUs)
 - **Pinned External Toolchain:** `@hey-api/openapi-ts@0.99.0` (MIT) + `typescript@6.0.3` (Apache-2.0) + `valibot@1.6.0` (MIT), lockfile SHA-256 computed in `evidence-manifest.json`
 - **Repository:** `https://github.com/ShumaKitayama/goort`
@@ -44,7 +44,7 @@ Probed `@hey-api/openapi-ts@0.99.0` with `valibot@1.6.0` vs `zod@4.6.7` against 
 
 ## 4. Verification, Browser E2E & Benchmarks
 
-All checks ran on clean `implementationCommit` (`360e5000d0119f3133e329580b52223f58bb2bc1`):
+All checks ran on clean `implementationCommit` (`bc8019adaab4c3116597762284272c343a037356`):
 - `./scripts/verify_p1a4.sh` -> **PASS (exit 0)**: `gofmt`, zero root deps, 3-module `build`/`vet`/`test`/`-race`, all 10 fuzz targets (3s each), P1a-0/1/2/3/4 fail-closed selected tests (**45/45** P1a-4 IDs PASS), and `E07` negative self-tests.
 - **Real Headless Browser (`D06`, `Google Chrome 158.0.8127.108`):** Verified ESM SDK under strict CSP (`default-src 'self'; script-src 'self'; connect-src 'self'`) for valid Fetch, pre-fetch `validation_error`, invalid response `decode_error`, and `AbortSignal`.
 - **Benchmarks (`benchmark-before.log` vs `benchmark-after.log`, Apple M1, Go 1.27.4, 3 runs):**

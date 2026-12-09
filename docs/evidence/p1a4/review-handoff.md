@@ -4,8 +4,8 @@
 - **Repository:** `https://github.com/ShumaKitayama/goort`
 - **Branch:** `p1a-4/runtime-validated-sdk` (held open on PR before `main` merge per `AGENTS.md`)
 - **Baseline Commit (`main`):** `b57e5c6c620047c387e8422ff5cd9b404e69a3fe`
-- **Implementation Commit (verified clean code/tests):** `360e5000d0119f3133e329580b52223f58bb2bc1` (Tree: `27ba7334b06be666ed3943f1ec73673862db199c`)
-- **Submission Commit (docs/evidence only):** recorded on `HEAD` after `360e5000d0119f3133e329580b52223f58bb2bc1` (diff is strictly `AGENTS.md`, `docs/rfc/v0.1-p1a4-runtime-validation-spec.md`, `docs/adr/ADR-036...`, and `docs/evidence/p1a4/...`).
+- **Implementation Commit (verified clean code/tests):** `bc8019adaab4c3116597762284272c343a037356` (Tree: `91041aeef2338663398e64deef3871ea6feb7f14`)
+- **Submission Commit (docs/evidence only):** recorded on `HEAD` after `bc8019adaab4c3116597762284272c343a037356` (diff is strictly `AGENTS.md`, `docs/rfc/v0.1-p1a4-runtime-validation-spec.md`, `docs/adr/ADR-036...`, and `docs/evidence/p1a4/...`).
 
 ## 2. Pinned External Toolchain Reproduction
 ```bash
@@ -23,7 +23,7 @@ cp tools/sdkgen/package.json tools/sdkgen/package-lock.json tools/sdkgen/config.
 
 ## 4. One-Command Verification
 ```bash
-git checkout 360e5000d0119f3133e329580b52223f58bb2bc1
+git checkout bc8019adaab4c3116597762284272c343a037356
 GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools ./scripts/verify_p1a4.sh
 ```
 
