@@ -9,9 +9,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -189,6 +191,13 @@ func (r NodeRunner) validateToolchain() (dir, nodeBin, lockSHA, cfgSHA, scriptSH
 	if _, err := os.Stat(valibotPkgPath); err != nil {
 		return "", "", "", "", "", "", fmt.Errorf("pinned valibot not installed in %s (run npm ci --prefix %s --ignore-scripts): %w", dir, dir, err)
 	}
+	nmSHA, err := ComputeNodeModulesTreeSHA256(dir)
+	if err != nil {
+		return "", "", "", "", "", "", fmt.Errorf("verify installed node_modules tree: %w", err)
+	}
+	if !strings.EqualFold(nmSHA, PinnedNodeModulesTreeSHA256) {
+		return "", "", "", "", "", "", fmt.Errorf("sdkgen node_modules tree sha256 mismatch: got %s want %s", nmSHA, PinnedNodeModulesTreeSHA256)
+	}
 
 	nodeBin, err = resolveNodeBin(r.NodeBin)
 	if err != nil {
@@ -224,7 +233,93 @@ func VerifyPinnedTSC(toolchainDir string) (string, error) {
 	if !strings.EqualFold(libSHA, PinnedTSCLibSHA256) {
 		return "", fmt.Errorf("tsc library sha256 mismatch: got %s want %s", libSHA, PinnedTSCLibSHA256)
 	}
+	nmSHA, err := ComputeNodeModulesTreeSHA256(dir)
+	if err != nil {
+		return "", fmt.Errorf("verify installed node_modules tree: %w", err)
+	}
+	if !strings.EqualFold(nmSHA, PinnedNodeModulesTreeSHA256) {
+		return "", fmt.Errorf("tsc node_modules tree sha256 mismatch: got %s want %s", nmSHA, PinnedNodeModulesTreeSHA256)
+	}
 	return tscEntry, nil
+}
+
+// ComputeNodeModulesTreeSHA256 computes a deterministic SHA-256 over all regular files
+// inside <toolchainDir>/node_modules (excluding npm's .bin shims and .package-lock.json),
+// rejecting any symlinks so tampered compiler/generator dependencies are caught before spawn.
+func ComputeNodeModulesTreeSHA256(toolchainDir string) (string, error) {
+	dir, err := resolveToolchainDir(toolchainDir)
+	if err != nil {
+		return "", err
+	}
+	nmRoot := filepath.Join(dir, "node_modules")
+	info, err := os.Lstat(nmRoot)
+	if err != nil {
+		return "", fmt.Errorf("stat node_modules: %w", err)
+	}
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return "", fmt.Errorf("refusing non-directory or symlink node_modules: %s", nmRoot)
+	}
+
+	var relPaths []string
+	err = filepath.WalkDir(nmRoot, func(path string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		rel, err := filepath.Rel(nmRoot, path)
+		if err != nil {
+			return err
+		}
+		if rel == "." {
+			return nil
+		}
+		slash := filepath.ToSlash(rel)
+		if d.IsDir() {
+			if slash == ".bin" {
+				return fs.SkipDir
+			}
+			if d.Type()&os.ModeSymlink != 0 {
+				return fmt.Errorf("refusing symlinked directory in node_modules: %s", slash)
+			}
+			return nil
+		}
+		if slash == ".package-lock.json" {
+			return nil
+		}
+		if d.Type()&os.ModeSymlink != 0 {
+			return fmt.Errorf("refusing symlinked file in node_modules: %s", slash)
+		}
+		if d.Type().IsRegular() {
+			relPaths = append(relPaths, slash)
+		}
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	slices.Sort(relPaths)
+
+	h := sha256.New()
+	_, _ = h.Write([]byte("goort.sdkgen.node_modules/v1\n"))
+	for _, rel := range relPaths {
+		full := filepath.Join(nmRoot, filepath.FromSlash(rel))
+		f, err := os.Open(full)
+		if err != nil {
+			return "", fmt.Errorf("open %s: %w", rel, err)
+		}
+		st, err := f.Stat()
+		if err != nil {
+			_ = f.Close()
+			return "", fmt.Errorf("stat %s: %w", rel, err)
+		}
+		_, _ = fmt.Fprintf(h, "%d:%s\x00%d:", len(rel), rel, st.Size())
+		if _, err := io.Copy(h, f); err != nil {
+			_ = f.Close()
+			return "", fmt.Errorf("hash %s: %w", rel, err)
+		}
+		_ = f.Close()
+		_, _ = h.Write([]byte("\n"))
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 func makeIsolatedTempDir() (string, error) {
