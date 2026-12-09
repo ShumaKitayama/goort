@@ -2,5 +2,8 @@
   "name": "goort-sdk-client-example",
   "version": "0.1.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "valibot": "1.6.0"
+  }
 }

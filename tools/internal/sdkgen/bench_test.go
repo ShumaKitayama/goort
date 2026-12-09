@@ -56,7 +56,7 @@ func main() {
 func runSDKGenBench(b *testing.B, numRoutes int) {
 	toolchainDir := os.Getenv("GOORT_SDKGEN_DIR")
 	if toolchainDir == "" {
-		const defaultInstalled = "/tmp/goort-p1a3-tools"
+		const defaultInstalled = "/tmp/goort-p1a4-tools"
 		if _, err := os.Stat(filepath.Join(defaultInstalled, "node_modules", "@hey-api", "openapi-ts", "package.json")); err == nil {
 			toolchainDir = defaultInstalled
 		} else {

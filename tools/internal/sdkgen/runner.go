@@ -17,10 +17,19 @@ import (
 
 const maxToolOutputBytes = 16 << 20 // 16 MiB
 
+// GenerateOutput captures the operations and validation metadata emitted by generate.mjs.
+type GenerateOutput struct {
+	Operations                []OperationMapping        `json:"operations"`
+	RuntimeRequestValidation  string                    `json:"runtimeRequestValidation"`
+	RuntimeResponseValidation string                    `json:"runtimeResponseValidation"`
+	ValidationCoverage        []ValidationCoverageEntry `json:"validationCoverage"`
+	DecoderPolicy             DecoderPolicy             `json:"decoderPolicy"`
+}
+
 // ToolchainRunner abstracts the pinned Node + @hey-api/openapi-ts toolchain.
 type ToolchainRunner interface {
 	Probe(ctx context.Context) (GeneratorMeta, error)
-	Generate(ctx context.Context, openapiJSON []byte, outDir string) ([]OperationMapping, error)
+	Generate(ctx context.Context, openapiJSON []byte, outDir string) (GenerateOutput, error)
 }
 
 // NodeRunner executes the pinned local tools/sdkgen/generate.mjs without npm/npx or shell.
@@ -56,9 +65,12 @@ func resolveToolchainDir(explicit string) (string, error) {
 		}
 		return abs, nil
 	}
-	const defaultInstalled = "/tmp/goort-p1a3-tools"
-	if _, err := os.Stat(filepath.Join(defaultInstalled, "node_modules", "@hey-api", "openapi-ts", "package.json")); err == nil {
-		return defaultInstalled, nil
+	for _, defaultInstalled := range []string{"/tmp/goort-p1a4-tools", "/tmp/goort-p1a3-tools"} {
+		if _, err := os.Stat(filepath.Join(defaultInstalled, "node_modules", "@hey-api", "openapi-ts", "package.json")); err == nil {
+			if _, vErr := os.Stat(filepath.Join(defaultInstalled, "node_modules", "valibot", "package.json")); vErr == nil {
+				return defaultInstalled, nil
+			}
+		}
 	}
 	wd, err := os.Getwd()
 	if err != nil {
@@ -164,6 +176,10 @@ func (r NodeRunner) validateToolchain() (dir, nodeBin, lockSHA, cfgSHA, scriptSH
 	if _, err := os.Stat(heyPkgPath); err != nil {
 		return "", "", "", "", "", "", fmt.Errorf("pinned @hey-api/openapi-ts not installed in %s (run npm ci --prefix %s --ignore-scripts): %w", dir, dir, err)
 	}
+	valibotPkgPath := filepath.Join(dir, "node_modules", "valibot", "package.json")
+	if _, err := os.Stat(valibotPkgPath); err != nil {
+		return "", "", "", "", "", "", fmt.Errorf("pinned valibot not installed in %s (run npm ci --prefix %s --ignore-scripts): %w", dir, dir, err)
+	}
 
 	nodeBin, err = resolveNodeBin(r.NodeBin)
 	if err != nil {
@@ -249,6 +265,8 @@ func (r NodeRunner) Probe(ctx context.Context) (GeneratorMeta, error) {
 		Package           string `json:"package"`
 		Version           string `json:"version"`
 		TypeScriptVersion string `json:"typescriptVersion"`
+		ValidatorPackage  string `json:"validatorPackage"`
+		ValidatorVersion  string `json:"validatorVersion"`
 		NodeVersion       string `json:"nodeVersion"`
 		Profile           string `json:"profile"`
 	}
@@ -263,6 +281,10 @@ func (r NodeRunner) Probe(ctx context.Context) (GeneratorMeta, error) {
 		return GeneratorMeta{}, fmt.Errorf("unexpected typescript version %q (expected %q)",
 			probe.TypeScriptVersion, PinnedTypeScriptVer)
 	}
+	if probe.ValidatorPackage != PinnedValidatorPackage || probe.ValidatorVersion != PinnedValidatorVersion {
+		return GeneratorMeta{}, fmt.Errorf("unexpected validator %s@%s (expected %s@%s)",
+			probe.ValidatorPackage, probe.ValidatorVersion, PinnedValidatorPackage, PinnedValidatorVersion)
+	}
 	if probe.Profile != DefaultProfile {
 		return GeneratorMeta{}, fmt.Errorf("unexpected sdkgen profile %q (expected %q)",
 			probe.Profile, DefaultProfile)
@@ -272,6 +294,8 @@ func (r NodeRunner) Probe(ctx context.Context) (GeneratorMeta, error) {
 		Package:           probe.Package,
 		Version:           probe.Version,
 		TypeScriptVersion: probe.TypeScriptVersion,
+		ValidatorPackage:  probe.ValidatorPackage,
+		ValidatorVersion:  probe.ValidatorVersion,
 		NodeVersion:       probe.NodeVersion,
 		Profile:           probe.Profile,
 		LockfileSHA256:    lockSHA,
@@ -282,31 +306,29 @@ func (r NodeRunner) Probe(ctx context.Context) (GeneratorMeta, error) {
 }
 
 // Generate runs the pinned generator against openapiJSON into outDir.
-func (r NodeRunner) Generate(ctx context.Context, openapiJSON []byte, outDir string) ([]OperationMapping, error) {
+func (r NodeRunner) Generate(ctx context.Context, openapiJSON []byte, outDir string) (GenerateOutput, error) {
 	dir, nodeBin, _, _, _, _, err := r.validateToolchain()
 	if err != nil {
-		return nil, err
+		return GenerateOutput{}, err
 	}
 	tmpDir, err := makeIsolatedTempDir()
 	if err != nil {
-		return nil, err
+		return GenerateOutput{}, err
 	}
 	defer os.RemoveAll(tmpDir)
 
 	specPath := filepath.Join(tmpDir, "openapi.json")
 	if err := os.WriteFile(specPath, openapiJSON, 0o600); err != nil {
-		return nil, err
+		return GenerateOutput{}, err
 	}
 
 	stdout, _, err := runNodeCmd(ctx, nodeBin, dir, tmpDir, filepath.Join(dir, "generate.mjs"), "--input", specPath, "--out", outDir)
 	if err != nil {
-		return nil, err
+		return GenerateOutput{}, err
 	}
-	var out struct {
-		Operations []OperationMapping `json:"operations"`
-	}
+	var out GenerateOutput
 	if err := json.Unmarshal(bytes.TrimSpace(stdout), &out); err != nil {
-		return nil, fmt.Errorf("parse sdkgen output metadata: %w", err)
+		return GenerateOutput{}, fmt.Errorf("parse sdkgen output metadata: %w", err)
 	}
-	return out.Operations, nil
+	return out, nil
 }

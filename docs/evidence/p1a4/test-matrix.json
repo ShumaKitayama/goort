@@ -1,0 +1,289 @@
+{
+  "phase": "P1a-4",
+  "implementationCommit": "bc8019adaab4c3116597762284272c343a037356",
+  "summary": {
+    "PASS": 45,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 0,
+    "N/A": 0
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "test": "TestP1a4_A01_to_A07_GeneratorAndBinding",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:332",
+      "status": "PASS",
+      "note": "valibot@1.6.0 probe recorded in validator-probe.md"
+    },
+    {
+      "id": "A02",
+      "test": "TestP1a4_A01_to_A07_GeneratorAndBinding",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:337",
+      "status": "PASS"
+    },
+    {
+      "id": "A03",
+      "test": "TestP1a4_A01_to_A07_GeneratorAndBinding",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:343",
+      "status": "PASS"
+    },
+    {
+      "id": "A04",
+      "test": "TestP1a4_A01_to_A07_GeneratorAndBinding",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:343",
+      "status": "PASS"
+    },
+    {
+      "id": "A05",
+      "test": "TestP1a4_A01_to_A07_GeneratorAndBinding",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:351",
+      "status": "PASS"
+    },
+    {
+      "id": "A06",
+      "test": "TestP1a4_A01_to_A07_GeneratorAndBinding",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:381",
+      "status": "PASS"
+    },
+    {
+      "id": "A07",
+      "test": "TestP1a3_D02_to_D11_DeterminismSafetyAndManifest",
+      "source": "tools/internal/sdkgen/p1a3_acceptance_test.go:1032",
+      "status": "PASS"
+    },
+    {
+      "id": "B01",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:462",
+      "status": "PASS"
+    },
+    {
+      "id": "B02",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:481",
+      "status": "PASS"
+    },
+    {
+      "id": "B03",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:483",
+      "status": "PASS"
+    },
+    {
+      "id": "B04",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:486",
+      "status": "PASS"
+    },
+    {
+      "id": "B05",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:490",
+      "status": "PASS"
+    },
+    {
+      "id": "B06",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:493",
+      "status": "PASS",
+      "note": "email marked APPROXIMATE in validation-coverage.json"
+    },
+    {
+      "id": "B07",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:496",
+      "status": "PASS"
+    },
+    {
+      "id": "B08",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:498",
+      "status": "PASS"
+    },
+    {
+      "id": "B09",
+      "test": "TestP1a4_B01_to_B09_RequestValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:503",
+      "status": "PASS"
+    },
+    {
+      "id": "C01",
+      "test": "TestP1a3_C01_to_C11_RealHTTPE2E",
+      "source": "tools/internal/sdkgen/p1a3_acceptance_test.go:820",
+      "status": "PASS"
+    },
+    {
+      "id": "C02",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:648",
+      "status": "PASS"
+    },
+    {
+      "id": "C03",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:653",
+      "status": "PASS"
+    },
+    {
+      "id": "C04",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:643",
+      "status": "PASS"
+    },
+    {
+      "id": "C05",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:661",
+      "status": "PASS"
+    },
+    {
+      "id": "C06",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:665",
+      "status": "PASS"
+    },
+    {
+      "id": "C07",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:672",
+      "status": "PASS"
+    },
+    {
+      "id": "C08",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:680",
+      "status": "PASS",
+      "note": "duplicate JSON keys UNCHECKED_NATIVE_JSON_PARSE per \u00a76.4"
+    },
+    {
+      "id": "C09",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:687",
+      "status": "PASS"
+    },
+    {
+      "id": "C10",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:692",
+      "status": "PASS"
+    },
+    {
+      "id": "C11",
+      "test": "TestP1a4_C01_to_C11_ResponseAndProblemValidation",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:548",
+      "status": "PASS",
+      "note": "santhosh-tekuri/jsonschema/v6 oracle"
+    },
+    {
+      "id": "D01",
+      "test": "TestP1a4_D01_to_D06_TransportSREAndBrowser",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:748",
+      "status": "PASS"
+    },
+    {
+      "id": "D02",
+      "test": "TestP1a3_C01_to_C11_RealHTTPE2E",
+      "source": "tools/internal/sdkgen/p1a3_acceptance_test.go:955",
+      "status": "PASS"
+    },
+    {
+      "id": "D03",
+      "test": "TestP1a3_C01_to_C11_RealHTTPE2E",
+      "source": "tools/internal/sdkgen/p1a3_acceptance_test.go:920",
+      "status": "PASS"
+    },
+    {
+      "id": "D04",
+      "test": "TestP1a4_D01_to_D06_TransportSREAndBrowser",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:755",
+      "status": "PASS"
+    },
+    {
+      "id": "D05",
+      "test": "TestP1a3_C01_to_C11_RealHTTPE2E",
+      "source": "tools/internal/sdkgen/p1a3_acceptance_test.go:880",
+      "status": "PASS"
+    },
+    {
+      "id": "D06",
+      "test": "TestP1a4_D01_to_D06_TransportSREAndBrowser",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:770",
+      "status": "PASS",
+      "note": "Google Chrome 158.0.8127.108 headless strict CSP"
+    },
+    {
+      "id": "E01",
+      "test": "TestP1a4_E01_to_E08_CompatManifestAndRegression",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:902",
+      "status": "PASS"
+    },
+    {
+      "id": "E02",
+      "test": "TestP1a4_E01_to_E08_CompatManifestAndRegression",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:931",
+      "status": "PASS"
+    },
+    {
+      "id": "E03",
+      "test": "TestP1a4_E01_to_E08_CompatManifestAndRegression",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:1007",
+      "status": "PASS"
+    },
+    {
+      "id": "E04",
+      "test": "TestP1a3_D02_to_D11_DeterminismSafetyAndManifest",
+      "source": "tools/internal/sdkgen/p1a3_acceptance_test.go:980",
+      "status": "PASS"
+    },
+    {
+      "id": "E05",
+      "test": "TestP1a4_E01_to_E08_CompatManifestAndRegression",
+      "source": "tools/internal/sdkgen/p1a4_acceptance_test.go:1020",
+      "status": "PASS"
+    },
+    {
+      "id": "E06",
+      "test": "scripts/verify_p1a4.sh",
+      "source": "scripts/verify_p1a4.sh:1",
+      "status": "PASS"
+    },
+    {
+      "id": "E07",
+      "test": "scripts/verify_p1a4.sh",
+      "source": "scripts/verify_p1a4.sh:91",
+      "status": "PASS"
+    },
+    {
+      "id": "E08",
+      "test": "scripts/verify_p1a4.sh",
+      "source": "scripts/verify_p1a4.sh:34",
+      "status": "PASS"
+    },
+    {
+      "id": "F01",
+      "test": "docs/evidence/p1a4/benchmark-after.log",
+      "source": "docs/evidence/p1a4/benchmark-after.log:1",
+      "status": "PASS"
+    },
+    {
+      "id": "F02",
+      "test": "docs/evidence/p1a4/benchmark-after.log",
+      "source": "docs/evidence/p1a4/benchmark-after.log:35",
+      "status": "PASS",
+      "note": "SDKGen Small 1.27-1.28s/op (above 1s RFC hypothesis)"
+    },
+    {
+      "id": "F03",
+      "test": "docs/evidence/p1a4/benchmark-after.log",
+      "source": "docs/evidence/p1a4/benchmark-after.log:46",
+      "status": "PASS"
+    },
+    {
+      "id": "F04",
+      "test": "docs/evidence/p1a4/evidence-manifest.json",
+      "source": "docs/evidence/p1a4/evidence-manifest.json:1",
+      "status": "PASS"
+    }
+  ]
+}

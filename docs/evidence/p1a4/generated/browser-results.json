@@ -1,0 +1,1 @@
+{"engine":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","checks":[{"name":"csp_esm_fetch_health_valid","ok":true},{"name":"browser_pre_fetch_validation_error","ok":true},{"name":"browser_bad_response_decode_error","ok":true},{"name":"browser_abort_signal","ok":true}]}

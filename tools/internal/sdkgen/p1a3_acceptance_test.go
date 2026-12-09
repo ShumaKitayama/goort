@@ -590,6 +590,9 @@ async function checkAll() {
 void checkAll;
 `
 	consumerDir := t.TempDir()
+	if err := os.Symlink(filepath.Join(tcDir, "node_modules"), filepath.Join(consumerDir, "node_modules")); err != nil {
+		t.Fatal(err)
+	}
 	// Copy sdkDir into consumerDir/sdk so tsc resolves cleanly.
 	if err := copyDir(sdkDir, filepath.Join(consumerDir, "sdk")); err != nil {
 		t.Fatal(err)
@@ -701,6 +704,9 @@ func TestP1a3_C01_to_C11_RealHTTPE2E(t *testing.T) {
 	tcDir := toolchainDirForTest(t)
 	appDir := writeFixtureModule(t, map[string]string{"main.go": fullFeatureAppSrc})
 	workDir := t.TempDir()
+	if err := os.Symlink(filepath.Join(tcDir, "node_modules"), filepath.Join(workDir, "node_modules")); err != nil {
+		t.Fatal(err)
+	}
 	sdkDir := filepath.Join(workDir, "sdk")
 
 	if _, err := sdkgen.Generate(t.Context(), sdkgen.Request{
@@ -814,7 +820,7 @@ const p1 = await api.profilesGet({
   query: { include: false, note: 'a+b' },
   headers: { 'X-Trace': 'trace-1' },
 });
-assertEq(p1.ok, true);
+assertEq(p1.ok, true, JSON.stringify(p1));
 if (p1.ok) {
   assertEq(p1.data.id, '9007199254740993');
   assertEq(p1.data.nick, 'alice+bob');
@@ -869,19 +875,14 @@ if (unauth.kind === 'known_problem') {
 }
 results.push({ case: 'c05_auth_401_missing_token', ok: true });
 
-// C04/C06: Tenant API 400 VALIDATION_FAILED (enum type in OpenAPI) classifies as known_problem and omits headers
+// C04/C06: Tenant API input constraint violation is caught pre-fetch as validation_error in P1a-4
 const tenantValErr = await api.tenantOrdersCreate({
   path: { tenant: 'acme' },
   body: { count: '0', active: true, secret: 's' },
 });
 assertEq(tenantValErr.ok, false);
-assertEq(tenantValErr.kind, 'known_problem');
+assertEq(tenantValErr.kind, 'validation_error');
 assertEq('headers' in tenantValErr, false);
-if (tenantValErr.kind === 'known_problem') {
-  assertEq(tenantValErr.status, 400);
-  assertEq(tenantValErr.problem.code, 'VALIDATION_FAILED');
-  assertEq(typeof tenantValErr.problem.type === 'string' && tenantValErr.problem.type.length > 0, true);
-}
 results.push({ case: 'c04_tenant_validation_known_problem', ok: true });
 
 // C06: Multiple 409 variants (DUP vs CONFLICT) and 500 panic/error masking
@@ -946,9 +947,10 @@ assertEq(redirRes.ok, false);
 assertEq(redirRes.kind, 'unknown_problem');
 if (redirRes.kind === 'unknown_problem') assertEq(redirRes.status, 302);
 
-// C11: Schema-invalid 200 JSON succeeds in P1a-3 because runtimeResponseValidation is NOT_IMPLEMENTED
+// C11: Schema-invalid 200 JSON is rejected with decode_error (SCHEMA_MISMATCH) in P1a-4
 const schemaInvRes = await advApi.ordersCreate({ body: { count: '1', active: true, secret: 's' } }, { headers: { 'X-Mode': 'schema-invalid-200' } });
-assertEq(schemaInvRes.ok, true);
+assertEq(schemaInvRes.ok, false);
+assertEq(schemaInvRes.kind, 'decode_error');
 results.push({ case: 'c07_c10_c11_adversarial_and_boundary', ok: true });
 
 // C08: AbortSignal pre-aborted + mid-flight

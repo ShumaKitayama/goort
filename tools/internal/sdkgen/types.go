@@ -12,10 +12,13 @@ const (
 	PinnedHeyAPIPackage    = "@hey-api/openapi-ts"
 	PinnedHeyAPIVersion    = "0.99.0"
 	PinnedTypeScriptVer    = "6.0.3"
-	DefaultProfile         = "goort-heyapi-ts-v1"
+	PinnedValidatorPackage = "valibot"
+	PinnedValidatorVersion = "1.6.0"
+	DefaultProfile         = "goort-heyapi-ts-valibot-v1"
 	DefaultGenerateTimeout = 2 * time.Minute
 	DefaultCmdTimeout      = 60 * time.Second
-	RuntimeRespValidation  = "NOT_IMPLEMENTED"
+	RuntimeReqValidation   = "ENFORCED"
+	RuntimeRespValidation  = "ENFORCED"
 )
 
 // Request configures deterministic TypeScript SDK generation or drift checking.
@@ -40,12 +43,42 @@ type GeneratorMeta struct {
 	Package           string `json:"package"`
 	Version           string `json:"version"`
 	TypeScriptVersion string `json:"typescriptVersion"`
+	ValidatorPackage  string `json:"validatorPackage"`
+	ValidatorVersion  string `json:"validatorVersion"`
 	NodeVersion       string `json:"nodeVersion"`
 	Profile           string `json:"profile"`
 	LockfileSHA256    string `json:"lockfileSha256"`
 	ConfigSHA256      string `json:"configSha256"`
 	ScriptSHA256      string `json:"scriptSha256"`
 	ToolchainDigest   string `json:"toolchainDigest"`
+}
+
+// ValidationCoverageEntry records per-constraint runtime enforcement coverage.
+type ValidationCoverageEntry struct {
+	OperationID string `json:"operationId"`
+	Section     string `json:"section"`
+	Status      int    `json:"status,omitzero"`
+	Path        string `json:"path"`
+	Constraint  string `json:"constraint"`
+	Enforcement string `json:"enforcement"`
+	Notes       string `json:"notes"`
+}
+
+// ValidatorBindingSummary records the generated validator binding metadata.
+type ValidatorBindingSummary struct {
+	OperationCount  int    `json:"operationCount"`
+	ValidatorFile   string `json:"validatorFile"`
+	ValidatorDigest string `json:"validatorDigest"`
+}
+
+// DecoderPolicy records the runtime wire decoding and error redaction policy.
+type DecoderPolicy struct {
+	UTF8                    string `json:"utf8"`
+	DuplicateJSONMembers    string `json:"duplicateJsonMembers"`
+	DefaultMaxResponseBytes int    `json:"defaultMaxResponseBytes"`
+	UnknownOutputFields     string `json:"unknownOutputFields"`
+	UnknownInputFields      string `json:"unknownInputFields"`
+	ErrorRedaction          string `json:"errorRedaction"`
 }
 
 // ProjectionOptions records the OpenAPI projection options used for SDK generation.
@@ -75,20 +108,24 @@ type ManagedFile struct {
 
 // SDKManifest is written to <out>/goort-sdk.manifest.json and used for drift checks.
 type SDKManifest struct {
-	ManifestVersion           string             `json:"manifestVersion"`
-	EntrypointID              string             `json:"entrypointId"`
-	EntrypointDigest          string             `json:"entrypointDigest"`
-	GraphVersion              string             `json:"graphVersion"`
-	SchemaIRVersion           string             `json:"schemaIRVersion"`
-	ProjectionVersion         string             `json:"projectionVersion"`
-	OpenAPIVersion            string             `json:"openapiVersion"`
-	OpenAPISHA256             string             `json:"openapiSha256"`
-	ProjectionOptions         ProjectionOptions  `json:"projectionOptions"`
-	Generator                 GeneratorMeta      `json:"generator"`
-	RuntimeResponseValidation string             `json:"runtimeResponseValidation"`
-	Operations                []OperationMapping `json:"operations"`
-	Files                     []ManagedFile      `json:"files"`
-	AggregateDigest           string             `json:"aggregateDigest"`
+	ManifestVersion           string                    `json:"manifestVersion"`
+	EntrypointID              string                    `json:"entrypointId"`
+	EntrypointDigest          string                    `json:"entrypointDigest"`
+	GraphVersion              string                    `json:"graphVersion"`
+	SchemaIRVersion           string                    `json:"schemaIRVersion"`
+	ProjectionVersion         string                    `json:"projectionVersion"`
+	OpenAPIVersion            string                    `json:"openapiVersion"`
+	OpenAPISHA256             string                    `json:"openapiSha256"`
+	ProjectionOptions         ProjectionOptions         `json:"projectionOptions"`
+	Generator                 GeneratorMeta             `json:"generator"`
+	RuntimeRequestValidation  string                    `json:"runtimeRequestValidation"`
+	RuntimeResponseValidation string                    `json:"runtimeResponseValidation"`
+	ValidatorBinding          ValidatorBindingSummary   `json:"validatorBinding"`
+	ValidationCoverage        []ValidationCoverageEntry `json:"validationCoverage"`
+	DecoderPolicy             DecoderPolicy             `json:"decoderPolicy"`
+	Operations                []OperationMapping        `json:"operations"`
+	Files                     []ManagedFile             `json:"files"`
+	AggregateDigest           string                    `json:"aggregateDigest"`
 }
 
 // OutputSummary summarizes generated SDK files without host paths.
@@ -108,9 +145,10 @@ type DriftSummary struct {
 	Reasons  []string `json:"reasons"`
 }
 
-// VerificationSummary explicitly bounds what SDK generation verifies vs leaves to P1a-4/CI.
+// VerificationSummary explicitly bounds what SDK generation verifies vs leaves to CI/runtime.
 type VerificationSummary struct {
 	StaticAnalysis            string `json:"staticAnalysis"`
+	RuntimeRequestValidation  string `json:"runtimeRequestValidation"`
 	RuntimeResponseValidation string `json:"runtimeResponseValidation"`
 	RuntimeRegistryParity     string `json:"runtimeRegistryParity"`
 	BusinessAuthorization     string `json:"businessAuthorization"`

@@ -98,6 +98,7 @@ func TestP1a3_D01_D03_D04_D07_CLIGenSDK(t *testing.T) {
 					Mode          string `json:"mode"`
 					Status        string `json:"status"`
 					Verification  struct {
+						RuntimeRequestValidation  string `json:"runtimeRequestValidation"`
 						RuntimeResponseValidation string `json:"runtimeResponseValidation"`
 						TrustTier                 string `json:"trustTier"`
 					} `json:"verification"`
@@ -107,7 +108,7 @@ func TestP1a3_D01_D03_D04_D07_CLIGenSDK(t *testing.T) {
 		if err := jsonv2.Unmarshal(stdout.Bytes(), &env); err != nil {
 			t.Fatalf("D01: stdout must be single valid JSON: %v\n%s", err, stdout.String())
 		}
-		if env.Status != "PASS" || env.Data.Report.ReportVersion != "goort.sdk-generation/v1" || env.Data.Report.Verification.RuntimeResponseValidation != "NOT_IMPLEMENTED" {
+		if env.Status != "PASS" || env.Data.Report.ReportVersion != "goort.sdk-generation/v1" || env.Data.Report.Verification.RuntimeResponseValidation != "ENFORCED" || env.Data.Report.Verification.RuntimeRequestValidation != "ENFORCED" {
 			t.Fatalf("unexpected gen sdk envelope: %+v", env)
 		}
 		if !strings.Contains(env.Data.Report.Verification.TrustTier, "Tier 0") {
