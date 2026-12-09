@@ -9,8 +9,8 @@
     "diffFromVerifiedP1a4": "6 doc/evidence files only (0 implementation changes)"
   },
   "implementation": {
-    "commit": "b78fd7d09840c275cda827a5c4449022c555e4d2",
-    "tree": "1537b055b8498f42df9c875f9ab94528f4f5c9ce"
+    "commit": "ba51cad1d5ad4f924b6421a03c7a3127c43702e8",
+    "tree": "4246dcf21a08d1fb6594f7fee343c43e0e765362"
   },
   "environment": {
     "os": "Darwin 27.2.0 arm64",
@@ -36,12 +36,12 @@
       "log": "docs/evidence/p1b1/verification-before.log"
     },
     {
-      "command": "./scripts/verify_p1b1.sh (on b78fd7d)",
+      "command": "./scripts/verify_p1b1.sh (on ba51cad)",
       "exitCode": 0,
       "log": "docs/evidence/p1b1/verification-after.log"
     },
     {
-      "command": "Root HTTP Runtime + OpenAPI + SDKGen + P1b1 Fast/Full Perf (on b78fd7d)",
+      "command": "Root HTTP Runtime + OpenAPI + SDKGen + P1b1 Fast/Full Perf (on ba51cad)",
       "exitCode": 0,
       "log": "docs/evidence/p1b1/benchmark-after.log"
     }
@@ -59,15 +59,15 @@
   "evidenceFiles": [
     {
       "path": "docs/adr/ADR-037-p1b1-unified-verification-harness.md",
-      "sha256": "50a033f0fdb38d90ceb4c91f8207805bbc94cff49c7a9959f43ab8ebab01bc2b"
+      "sha256": "2007459e0278873525aad27c50c7c872bff265c1b8177282de8bd7dc520bf903"
     },
     {
       "path": "docs/evidence/p1b1/review-handoff.md",
-      "sha256": "4ab44ba9b2d3f943d6106bfbb3d81414714a313ade39b924d19aa2011c4f24ef"
+      "sha256": "d2f73ea45b3c71a633984a734ba46b680c7f546ce7e3381a59c19e1496a0f658"
     },
     {
       "path": "docs/evidence/p1b1/test-matrix.json",
-      "sha256": "6387acfec8247422d72dd305465d0594e94158de0c5c03deb88de7340304937d"
+      "sha256": "d7f352c4c715f8a192ffd24945f51d9dc161c4e488e52ecb297a10f1188daf3e"
     },
     {
       "path": "docs/evidence/p1b1/verification-before.log",
@@ -75,7 +75,7 @@
     },
     {
       "path": "docs/evidence/p1b1/verification-after.log",
-      "sha256": "ba4cbd68cca9e9497888f3cc47435dab5e4a40d623bd01a7bf514c63e1234e98"
+      "sha256": "fe6198016baea24725b17187e90729f4c60dfd5eb08e29d3c6ee08d64576cc0c"
     },
     {
       "path": "docs/evidence/p1b1/benchmark-before.log",
@@ -83,7 +83,7 @@
     },
     {
       "path": "docs/evidence/p1b1/benchmark-after.log",
-      "sha256": "2af83e0aa3bfa52fc10a5e52737e94d717032250d63e905ca028acce32d97fe0"
+      "sha256": "1de6075775b4a739881dceac5b7167eb51c092f6eb70655e4bf2825b3c9e2121"
     },
     {
       "path": "docs/evidence/p1b1/fast-verification.json",

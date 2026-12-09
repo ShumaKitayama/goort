@@ -1,7 +1,7 @@
 {
   "target": "v0.1-P1b-1",
-  "commit": "b78fd7d09840c275cda827a5c4449022c555e4d2",
-  "tree": "1537b055b8498f42df9c875f9ab94528f4f5c9ce",
+  "commit": "ba51cad1d5ad4f924b6421a03c7a3127c43702e8",
+  "tree": "4246dcf21a08d1fb6594f7fee343c43e0e765362",
   "totalCases": 43,
   "passedCases": 43,
   "items": [
@@ -224,7 +224,7 @@
     {
       "id": "D07",
       "group": "Safety/Trust",
-      "description": "Reject unapproved external tools",
+      "description": "Reject unapproved external tools and tampered sdkgen/tsc before process spawn (Issue #21)",
       "status": "PASS",
       "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
       "evidence": "docs/evidence/p1b1/verification-after.log"
@@ -312,7 +312,7 @@
     {
       "id": "F04",
       "group": "Regression/Perf",
-      "description": "Fast mode unchanged p95 <= 250ms (observed p95=31.61ms, N=20)",
+      "description": "Fast mode unchanged p95 <= 250ms (observed p95=29.83ms, N=20)",
       "status": "PASS",
       "test": "tools/internal/verify/bench_test.go::TestP1b1_Perf_FastAndFull",
       "evidence": "docs/evidence/p1b1/benchmark-after.log"
@@ -320,7 +320,7 @@
     {
       "id": "F05",
       "group": "Regression/Perf",
-      "description": "Fast mode single-file edit p95 <= 500ms (observed p95=180.15ms, N=20)",
+      "description": "Fast mode single-file edit p95 <= 500ms (observed p95=180.23ms, N=20)",
       "status": "PASS",
       "test": "tools/internal/verify/bench_test.go::TestP1b1_Perf_FastAndFull",
       "evidence": "docs/evidence/p1b1/benchmark-after.log"
