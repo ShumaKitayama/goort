@@ -1,0 +1,248 @@
+commit and tree
+cf5bf69864e0c5bbd538b4b8d7c0ed831ea917ce
+2a2cb94101f870ba982fad8dcc4c5387eef55a3c
+checkout status before run
+/private/tmp/goort-p1b2a-review.xHRIKz/candidate
+go version go1.27.4 darwin/arm64
+v26.12.0
+11.20.0
+Darwin 27.2.0 arm64
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+Apple M1
+17179869184
+oasdiff version 1.42.0
+c76cdd3f75b2c3d87683538e113dc3a20018e83015efcfcff151d5330cd33a40  /tmp/goort-p1a2-tools/oasdiff
+e95994e57232762894608abe121bb64adad1cd86aeb4a500167516b6549cd577  /tmp/goort-p1a4-tools/package-lock.json
+6f3a1eae976b7ce292ecdca55c359ab8eb13b23c63d6cbf0985578267c6e9da8  /tmp/goort-p1a4-tools/generate.mjs
+9fd60edf0529207d7d18630a3693f4e5939733cf54424ad4c6b67e1712aac7a8  /tmp/goort-p1a4-tools/config.json
+4ab5990d1ac700b6739b9e0ed463c3fb2d1421d95f5d43859250213d7c267620  /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+a5adb8ae9ff203fc20e68b3d2c418c3bee47f31a5f6daa452e90e3d30e8c6c7a  examples/fullstack/frontend/package-lock.json
+argv: ./scripts/verify_p1b2a.sh
+=== [1/6] P1b-1 baseline suite (DEV-06) ===
+=== [1/7] gofmt check (F01) ===
+gofmt: OK
+=== [2/7] root zero-external-dependency check ===
+go list -m all: github.com/ShumaKitayama/goort (OK)
+=== [3/7] build & vet (-mod=readonly) across all 3 modules (F01) ===
+=== [4/7] functional tests (-mod=readonly -count=1) across all 3 modules (F01) ===
+ok  	github.com/ShumaKitayama/goort	0.498s
+ok  	github.com/ShumaKitayama/goort/internal/binding	0.299s
+ok  	github.com/ShumaKitayama/goort/internal/privacy	0.281s
+ok  	github.com/ShumaKitayama/goort/internal/runtime	0.281s
+ok  	github.com/ShumaKitayama/goort/internal/schema	0.278s
+ok  	github.com/ShumaKitayama/goort/adapters/otel	0.357s
+?   	github.com/ShumaKitayama/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	203.381s
+ok  	github.com/ShumaKitayama/goort/tools/internal/analysis	8.769s
+ok  	github.com/ShumaKitayama/goort/tools/internal/cli	97.091s
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	1.666s
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	45.014s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	3.334s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapicompat	40.177s
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	58.260s
+?   	github.com/ShumaKitayama/goort/tools/internal/protocol	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/ratchet	4.909s
+ok  	github.com/ShumaKitayama/goort/tools/internal/schemaparity	4.666s
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	151.221s
+ok  	github.com/ShumaKitayama/goort/tools/internal/verify	358.463s
+ok  	github.com/ShumaKitayama/goort/tools/parity	18.259s
+=== [5/7] race detector (-mod=readonly -race -count=1) across all 3 modules (F01) ===
+ok  	github.com/ShumaKitayama/goort	1.603s
+ok  	github.com/ShumaKitayama/goort/internal/binding	1.350s
+ok  	github.com/ShumaKitayama/goort/internal/privacy	1.325s
+ok  	github.com/ShumaKitayama/goort/internal/runtime	1.318s
+ok  	github.com/ShumaKitayama/goort/internal/schema	1.318s
+ok  	github.com/ShumaKitayama/goort/adapters/otel	1.383s
+?   	github.com/ShumaKitayama/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	267.233s
+ok  	github.com/ShumaKitayama/goort/tools/internal/analysis	3.300s
+ok  	github.com/ShumaKitayama/goort/tools/internal/cli	98.220s
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	3.086s
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	16.193s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	4.634s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapicompat	36.875s
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	146.807s
+?   	github.com/ShumaKitayama/goort/tools/internal/protocol	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/ratchet	8.121s
+ok  	github.com/ShumaKitayama/goort/tools/internal/schemaparity	13.290s
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	93.344s
+ok  	github.com/ShumaKitayama/goort/tools/internal/verify	290.747s
+ok  	github.com/ShumaKitayama/goort/tools/parity	89.922s
+=== [6/7] all 10 fuzz targets (3s each, F02) ===
+fuzz: elapsed: 0s, gathering baseline coverage: 0/196 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 196/196 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 12588 (4194/sec), new interesting: 3 (total: 199)
+fuzz: elapsed: 4s, execs: 12588 (0/sec), new interesting: 3 (total: 199)
+PASS
+ok  	github.com/ShumaKitayama/goort	4.545s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/253 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 253/253 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 49686 (16559/sec), new interesting: 3 (total: 256)
+fuzz: elapsed: 4s, execs: 49686 (0/sec), new interesting: 3 (total: 256)
+PASS
+ok  	github.com/ShumaKitayama/goort	4.290s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/191 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 191/191 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 45558 (15183/sec), new interesting: 2 (total: 193)
+fuzz: elapsed: 3s, execs: 45558 (0/sec), new interesting: 2 (total: 193)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	3.610s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/280 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 280/280 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 53353 (17784/sec), new interesting: 2 (total: 282)
+fuzz: elapsed: 3s, execs: 53353 (0/sec), new interesting: 2 (total: 282)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	3.568s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/256 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 256/256 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 30966 (10322/sec), new interesting: 0 (total: 256)
+fuzz: elapsed: 4s, execs: 30966 (0/sec), new interesting: 0 (total: 256)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	4.318s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/306 completed
+fuzz: elapsed: 1s, gathering baseline coverage: 306/306 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 14764 (4921/sec), new interesting: 0 (total: 306)
+fuzz: elapsed: 4s, execs: 14764 (0/sec), new interesting: 0 (total: 306)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	4.906s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/9 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 9/9 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 56110 (18702/sec), new interesting: 0 (total: 9)
+fuzz: elapsed: 3s, execs: 56110 (0/sec), new interesting: 0 (total: 9)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	3.292s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/137 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 137/137 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 43137 (14378/sec), new interesting: 3 (total: 140)
+fuzz: elapsed: 4s, execs: 43137 (0/sec), new interesting: 3 (total: 140)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	4.520s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/267 completed
+fuzz: elapsed: 1s, gathering baseline coverage: 267/267 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 22247 (7412/sec), new interesting: 3 (total: 270)
+fuzz: elapsed: 4s, execs: 22404 (155/sec), new interesting: 3 (total: 270)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	4.330s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/66 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 66/66 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 37887 (12627/sec), new interesting: 0 (total: 66)
+fuzz: elapsed: 3s, execs: 37887 (0/sec), new interesting: 0 (total: 66)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	3.418s
+=== [7/7] fail-closed selected tests (P1a-0..P1a-4 + P1b-1 + F03 self-tests) ===
+PASS: verified 6 top-level tests (TestP1a0_A01_A02_A03_A04_RequiredAndPathRules, TestP1a0_B01_B02_B03_B04_B05_OptionalAndNullability, TestP1a0_C01_to_C07_OutputEnforcementLoopback, TestP1a0_C04_OutputSerializationDoesNotMutateHandlerPointers, TestP1a0_D01_to_D06_EffectiveBodyLimitLoopback, TestP1a0_NamedPointerTypeParity)
+PASS: verified 9 top-level tests (TestP1a1_A02_A03_A05_EntrypointSelectionAndFailClosed, TestP1a1_B01_to_B05_MethodsPathsCollisionsAndHead, TestP1a1_C01_to_C10_WireTypesConstraintsAndPrivacy, TestP1a1_D01_to_D05_BodyPresenceSectionsAndHeaders, TestP1a1_E01_to_E06_ResponsesErrorsAndMasking, TestP1a1_F01_to_F05_SecurityAuthAndDynamicContracts, TestP1a1_G01_to_G03_G06_DeterminismIsolationRefsAndOAS311, TestP1a1_H01_RealWireParityLoopback, TestP1a1_H02_NegativeSchemaValidation)
+PASS: verified 4 top-level tests (TestP1a2_A01_to_A08_FreshInputProjectionAndDeterminism, TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter, TestP1a2_C01_to_C12_DirectionalAndRealWireParity, TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp)
+PASS: verified 1 top-level tests (TestP1a2_D01_to_D10_CLIDiffOpenAPI)
+PASS: verified 4 top-level tests (TestP1a3_A01_to_A07_InputProjectionAndFreshness, TestP1a3_B01_to_B09_TypeScriptTypeContracts, TestP1a3_C01_to_C11_RealHTTPE2E, TestP1a3_D02_to_D11_DeterminismSafetyAndManifest)
+PASS: verified 1 top-level tests (TestP1a3_D01_D03_D04_D07_CLIGenSDK)
+PASS: verified 5 top-level tests (TestP1a4_A01_to_A07_GeneratorAndBinding, TestP1a4_B01_to_B09_RequestValidation, TestP1a4_C01_to_C11_ResponseAndProblemValidation, TestP1a4_D01_to_D06_TransportSREAndBrowser, TestP1a4_E01_to_E08_CompatManifestAndRegression)
+PASS: verified 7 top-level tests (TestP1b1_GroupA_PlanAndModes, TestP1b1_GroupB_SemanticsAndRatchet, TestP1b1_GroupC_ContractAndGeneration, TestP1b1_GroupD_SafetyAndTrust, TestP1b1_GroupE_AgentInterface, TestP1b1_GroupF_F03_FailClosedTestStream, TestP1b1_GroupF_F08_P1a4WireContractRegression)
+PASS: verified 1 top-level tests (TestP1b1_CLI_VerifyE2E)
+P1b1-F03 (fail-closed test selection): OK
+=== verify_p1b1.sh: ALL CHECKS PASSED ===
+=== [2/6] Standalone Go backend build/vet/race WITHOUT Node on PATH (DEV-01b) ===
++ go build -mod=readonly ./...
++ go vet -mod=readonly ./...
++ go test -mod=readonly -race -count=1 -v ./...
+=== RUN   TestBackend_DEV02_AuthTenantInt64AndSecretSafety
+--- PASS: TestBackend_DEV02_AuthTenantInt64AndSecretSafety (0.01s)
+=== RUN   TestBackend_DEV03b_CookieAndCSRFProtection
+--- PASS: TestBackend_DEV03b_CookieAndCSRFProtection (0.00s)
+PASS
+ok  	example.com/goort-fullstack-backend/cmd/server	1.403s
+?   	example.com/goort-fullstack-backend/internal/fixtureauth	[no test files]
+?   	example.com/goort-fullstack-backend/internal/tasks	[no test files]
++ go build -mod=readonly -o /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server ./cmd/server
++ server_pid=78545
++ for _ in '{1..100}'
++ /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server --addr=127.0.0.1:0 --auth-mode=bearer
+++ sed -n 's/.*listening on http:\/\/\(127\.0\.0\.1:[0-9]*\) .*/\1/p' /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server.log
++ addr=
++ '[' -z '' ']'
++ kill -0 78545
++ sleep 0.1
++ for _ in '{1..100}'
+++ sed -n 's/.*listening on http:\/\/\(127\.0\.0\.1:[0-9]*\) .*/\1/p' /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server.log
++ addr=
++ '[' -z '' ']'
++ kill -0 78545
++ sleep 0.1
++ for _ in '{1..100}'
+++ sed -n 's/.*listening on http:\/\/\(127\.0\.0\.1:[0-9]*\) .*/\1/p' /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server.log
++ addr=
++ '[' -z '' ']'
++ kill -0 78545
++ sleep 0.1
++ for _ in '{1..100}'
+++ sed -n 's/.*listening on http:\/\/\(127\.0\.0\.1:[0-9]*\) .*/\1/p' /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server.log
++ addr=
++ '[' -z '' ']'
++ kill -0 78545
++ sleep 0.1
++ for _ in '{1..100}'
+++ sed -n 's/.*listening on http:\/\/\(127\.0\.0\.1:[0-9]*\) .*/\1/p' /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server.log
++ addr=127.0.0.1:54488
++ '[' -z 127.0.0.1:54488 ']'
++ break
++ test -n 127.0.0.1:54488
++ curl --fail --silent --show-error http://127.0.0.1:54488/api/health
+{"status":"ok","mode":"bearer"}++ curl --silent --show-error --output /dev/null --write-out '%{http_code}' --header 'Host: fixture-untrusted.example.test' http://127.0.0.1:54488/api/health
++ host_status=421
++ test 421 = 421
++ /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server --addr=127.0.0.1:54488
++ grep -i 'address already in use' /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/collision.log
+2026/12/10 15:48:34 listen 127.0.0.1:54488: listen tcp 127.0.0.1:54488: bind: address already in use
++ /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/server --addr=0.0.0.0:0
++ grep 'refusing non-loopback' /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc/nonloopback.log
+2026/12/10 15:48:34 refusing non-loopback listen address "0.0.0.0:0" without --allow-non-loopback
++ kill -TERM 78545
++ wait 78545
++ server_pid=
++ curl --fail --silent --connect-timeout 1 http://127.0.0.1:54488/api/health
+++ '[' -n '' ']'
+++ rm -rf /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp.YbJL4ON3dc
+=== [3/6] Frontend clean install, strict typecheck, and Vite production build (DEV-04a) ===
++ npm ci --ignore-scripts
+
+added 69 packages, and audited 70 packages in 884ms
+
+9 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
++ npm run typecheck
+
+> goort-fullstack-frontend@0.1.0 typecheck
+> tsc --noEmit
+
++ npm run build
+
+> goort-fullstack-frontend@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.34 kB │ gzip:  0.25 kB
+dist/assets/index-DuQQ0Krm.js  249.33 kB │ gzip: 67.66 kB
+✓ built in 615ms
+=== [4/6] Drift, breaking consumer detection, and goort verify Fast/Full (DEV-04a..c) ===
+goort gen openapi: openapi output drift detected in /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/contracts/openapi-bearer.json
+goort gen sdk: SDK drift detected (added=0 removed=0 changed=4)
+drift_and_verify: ALL CHECKS PASSED
+=== [5/6] Real headless Chrome E2E across Bearer, Cookie, CSRF, and secrets (DEV-01..05) ===
+browser_e2e: ALL CHECKS PASSED
+=== [6/6] README path and flag verification (DEV-07) ===
+verify_p1b2a.sh: ALL CHECKS PASSED
+
+verify_p1b2a.sh exit: 0
+checkout status after run
