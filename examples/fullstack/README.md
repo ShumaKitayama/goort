@@ -26,7 +26,7 @@ GOWORK=off go test -mod=readonly -race -count=1 ./...
 GOWORK=off go run -mod=readonly ./cmd/server --addr=127.0.0.1:8080 --auth-mode=bearer
 ```
 
-- `--addr` defaults to `127.0.0.1:8080` (override with `GOORT_BACKEND_ADDR`). Non-loopback binds are refused unless `--allow-non-loopback` is passed.
+- `--addr` defaults to `127.0.0.1:8080` (override with `GOORT_BACKEND_ADDR`). The server accepts loopback Host values and the explicitly configured listener host. Use a specific address if you opt into a non-loopback bind with `--allow-non-loopback`.
 - `--auth-mode` selects `bearer` (default) or `cookie`.
 - Stop cleanly with `Ctrl+C` (`SIGINT`/`SIGTERM`).
 

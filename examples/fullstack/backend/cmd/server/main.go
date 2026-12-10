@@ -30,14 +30,33 @@ type sessionLoginReq struct {
 
 func isLoopbackAddr(addr string) bool {
 	host, _, err := net.SplitHostPort(addr)
-	if err != nil {
-		return false
-	}
+	return err == nil && isLoopbackHost(host)
+}
+
+func isLoopbackHost(host string) bool {
 	if strings.EqualFold(host, "localhost") {
 		return true
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+func guardHost(next http.Handler, listenAddr string) http.Handler {
+	listenHost, _, _ := net.SplitHostPort(listenAddr)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host, _, err := net.SplitHostPort(r.Host)
+		if err != nil {
+			host = r.Host
+			if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
+				host = host[1 : len(host)-1]
+			}
+		}
+		if !isLoopbackHost(host) && (listenHost == "" || !strings.EqualFold(host, listenHost)) {
+			http.Error(w, http.StatusText(http.StatusMisdirectedRequest), http.StatusMisdirectedRequest)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func buildHandler(mode fixtureauth.Mode, secretSentinel string) (http.Handler, error) {
@@ -151,7 +170,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ln.Addr().String(),
-		Handler:           handler,
+		Handler:           guardHost(handler, addr),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

@@ -54,6 +54,9 @@ GO_BIN_DIR="$(dirname "$(command -v go)")"
   done
   test -n "${addr}"
   curl --fail --silent --show-error "http://${addr}/api/health"
+  host_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+    --header 'Host: fixture-untrusted.example.test' "http://${addr}/api/health")"
+  test "${host_status}" = 421
   if "${work}/server" --addr="${addr}" >"${work}/collision.log" 2>&1; then
     echo "ERROR: backend started on an occupied port"
     exit 1
