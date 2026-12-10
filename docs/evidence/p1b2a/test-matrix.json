@@ -1,0 +1,384 @@
+{
+  "implementationCommit": "cf5bf69864e0c5bbd538b4b8d7c0ed831ea917ce",
+  "groups": [
+    {
+      "id": "DEV-01",
+      "checks": [
+        "DEV-01a",
+        "DEV-01b",
+        "DEV-01c"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "DEV-02",
+      "checks": [
+        "DEV-02a",
+        "DEV-02b",
+        "DEV-02c",
+        "DEV-02d"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "DEV-03",
+      "checks": [
+        "DEV-03a",
+        "DEV-03b",
+        "DEV-03c"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "DEV-04",
+      "checks": [
+        "DEV-04a",
+        "DEV-04b",
+        "DEV-04c"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "DEV-05",
+      "checks": [
+        "DEV-05a",
+        "DEV-05b"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "id": "DEV-01a",
+      "status": "PASS",
+      "expected": "Install locked dependencies, regenerate both profiles and open the app in Chrome from clean source",
+      "observed": "SDK tool provisioning, snapshot write, both OpenAPI and SDK profiles generated and checked, frontend built, and browser health succeeded",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "README sections 2, 3 and 4",
+        "examples/fullstack/e2e/browser_e2e.mjs / bearer public health"
+      ],
+      "evidence": [
+        "onboarding.log",
+        "browser-results.json"
+      ]
+    },
+    {
+      "id": "DEV-01b",
+      "status": "PASS",
+      "expected": "Build, vet, race-test and start the Go API with Node/npm absent; root module has no external dependencies",
+      "observed": "Node/npm absent from PATH; standalone server health succeeded; root module list contained only GOort",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "scripts/verify_p1b2a.sh [2/6] / standalone PATH, race tests, health"
+      ],
+      "evidence": [
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-01c",
+      "status": "PASS",
+      "expected": "Bind loopback, reject an occupied port and non-loopback bind by default, and stop on SIGTERM",
+      "observed": "Ephemeral loopback address returned health, occupied port and non-loopback bind failed, and health was unreachable after SIGTERM",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "scripts/verify_p1b2a.sh [2/6] / loopback, port collision and SIGTERM",
+        "examples/fullstack/e2e/browser_e2e.mjs / real server startup and teardown"
+      ],
+      "evidence": [
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-02a",
+      "status": "PASS",
+      "expected": "Public request has no Authorization. Missing and invalid credentials return 401; valid credential returns 200",
+      "observed": "Chrome recorded HTTP 200/401/401/200 with SDK success or rendered Problem",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / publicHealth, missingAuth, invalidAuth, authenticatedWhoami"
+      ],
+      "evidence": [
+        "browser-results.json"
+      ]
+    },
+    {
+      "id": "DEV-02b",
+      "status": "PASS",
+      "expected": "Tenant list succeeds for a member; cross-tenant access and insufficient write permission return 403",
+      "observed": "Chrome recorded HTTP 200/403/403 and rendered the SDK results",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / list, crossTenant, insufficientPermission",
+        "TestBackend_DEV02_AuthTenantInt64AndSecretSafety"
+      ],
+      "evidence": [
+        "browser-results.json",
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-02c",
+      "status": "PASS",
+      "expected": "UI lists and creates tasks; invalid input does not fetch; known Problem and decode error surface safely",
+      "observed": "HTTP 200/201, fetch count unchanged on validation_error, TASK_DUPLICATE known_problem at 409, and decode_error for intercepted invalid response",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / clientValidationBeforeFetch, knownProblem, create, runtimeInvalidResponseRejected"
+      ],
+      "evidence": [
+        "browser-results.json"
+      ]
+    },
+    {
+      "id": "DEV-02d",
+      "status": "PASS",
+      "expected": "String int64 precision survives; note can be present, omitted, or explicitly null on input",
+      "observed": "Chrome received exact string 9007199254740993 and the seed note; both omitted and explicit null inputs created a task with note omitted in the response",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / list, create, explicitNullNote"
+      ],
+      "evidence": [
+        "browser-results.json"
+      ]
+    },
+    {
+      "id": "DEV-03a",
+      "status": "PASS",
+      "expected": "Exercise the Bearer SDK with a runtime token. Public requests and URLs omit credentials",
+      "observed": "Chrome recorded unauthenticated health and successful runtime-token authentication. Request URLs and the built artifacts contained no test credential",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / bearer profile and secretScan"
+      ],
+      "evidence": [
+        "browser-results.json"
+      ]
+    },
+    {
+      "id": "DEV-03b",
+      "status": "PASS",
+      "expected": "Cookie mutation from the browser succeeds; hostile Origin and cross-site Fetch Metadata cause 403 CSRF_REJECTED",
+      "observed": "Chrome cookie login and identity returned 200; mutation returned 201. Real hostile-Origin and cross-site requests through the proxy returned 403 CSRF_REJECTED",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / cookie profile",
+        "TestBackend_DEV03b_CookieAndCSRFProtection"
+      ],
+      "evidence": [
+        "browser-results.json",
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-03c",
+      "status": "PASS",
+      "expected": "Proxy preserves Host, Origin, Cookie, Authorization and request path/query; reject untrusted Host and cross-origin mutation",
+      "observed": "Vite forwarded the two query values and security-relevant headers unchanged. The Go entry point returned 421 for an out-of-scope Host. No wildcard CORS was observed",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / proxy and cookie profiles",
+        "scripts/verify_p1b2a.sh [2/6] / untrusted Host"
+      ],
+      "evidence": [
+        "browser-results.json",
+        "verification-after.log",
+        "limitations.md"
+      ]
+    },
+    {
+      "id": "DEV-04a",
+      "status": "PASS",
+      "expected": "Two Fresh runs match committed OpenAPI and all SDK bytes for both pinned profiles; strict TS and Vite build pass",
+      "observed": "Both profiles matched file SHA-256 values in two generations and committed artifacts. Strict typecheck and production build completed",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/drift_and_verify.mjs / Fresh generation",
+        "scripts/verify_p1b2a.sh [3/6] / typecheck and build"
+      ],
+      "evidence": [
+        "drift-results.json",
+        "onboarding.log",
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-04b",
+      "status": "PASS",
+      "expected": "In a disposable copy, a changed Go field causes nonzero artifact checks without managed-file edits; regeneration and consumer break are proven",
+      "observed": "Stale checks returned nonzero and all artifact/SDK/snapshot digests stayed fixed. Checks passed after generation; App.tsx typecheck identified the missing title field",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/drift_and_verify.mjs / disposable title-to-headline contract change"
+      ],
+      "evidence": [
+        "drift-results.json",
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-04c",
+      "status": "PASS",
+      "expected": "Fast and configured Full succeed with all required stages at Trust Tier 0",
+      "observed": "Local Fast and Full returned PASS at Tier 0 with stage identities and results captured",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/drift_and_verify.mjs / Fast and configured Full"
+      ],
+      "evidence": [
+        "drift-results.json",
+        "onboarding.log"
+      ]
+    },
+    {
+      "id": "DEV-05a",
+      "status": "PASS",
+      "expected": "Unique synthetic secret and test credential stay out of built artifacts, rendered error, and application logs",
+      "observed": "Secret-bearing invalid credential produced a safe 401. Browser report records zero hits in dist, SDK, OpenAPI, and application logs",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / invalid runtime credential, DOM and secretScan"
+      ],
+      "evidence": [
+        "browser-results.json"
+      ]
+    },
+    {
+      "id": "DEV-05b",
+      "status": "PASS",
+      "expected": "Real Chrome covers SDK success, typed failures, invalid response and AbortSignal",
+      "observed": "Browser reports known_problem, validation_error, decode_error and aborted; P1a-4 regression includes bounded decoding tests",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/e2e/browser_e2e.mjs / bearer profile",
+        "TestP1a4_C01_to_C11_ResponseAndProblemValidation"
+      ],
+      "evidence": [
+        "browser-results.json",
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-06",
+      "status": "PASS",
+      "expected": "Three modules build/vet/test/race; ten fuzz targets and selected suites pass; zero-test, skip-only and truncated streams fail closed",
+      "observed": "P1b-1 verification ran all seven steps and the fail-closed F03 self-tests. The root module remained dependency-free",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "scripts/verify_p1b1.sh [1/7] through [7/7] / F03 negative cases"
+      ],
+      "evidence": [
+        "verification-before.log",
+        "verification-after.log"
+      ]
+    },
+    {
+      "id": "DEV-07",
+      "status": "PASS",
+      "expected": "README command blocks execute using the committed paths and CLI flags",
+      "observed": "Clean checkout ran the documented setup, generation, checks, typecheck, build and Fast/Full command blocks. Browser coverage is arm64 macOS Chrome",
+      "suiteExitCode": 0,
+      "entryPoints": [
+        "examples/fullstack/README.md sections 2, 3 and 4",
+        "scripts/verify_p1b2a.sh [6/6] / referenced paths"
+      ],
+      "evidence": [
+        "onboarding.log",
+        "browser-results.json",
+        "limitations.md"
+      ]
+    },
+    {
+      "id": "DEV-08",
+      "status": "PASS",
+      "expected": "Record root HTTP and Fast/Full smoke measurements with the same commands, machine and budgets",
+      "observed": "Measured both exact source trees with the same Go and generator. Compared recorded Fast p95 to the existing 250/500 ms budgets",
+      "suiteExitCode": 0,
+      "measurements": {
+        "before": {
+          "fastUnchangedP95Ms": 46.34,
+          "fastSingleEditP95Ms": 306.34,
+          "httpNsPerOp": {
+            "Health": [
+              3659,
+              3566,
+              3559,
+              3555,
+              3550
+            ],
+            "CreateOrder": [
+              10965,
+              8989,
+              8998,
+              9634,
+              9006
+            ]
+          },
+          "httpMedianNsPerOp": {
+            "Health": 3559,
+            "CreateOrder": 9006
+          },
+          "httpGoalsNsPerOp": {
+            "Health": 5000,
+            "CreateOrder": 10000
+          },
+          "fastWithinExistingBudgets": true
+        },
+        "after": {
+          "fastUnchangedP95Ms": 48.57,
+          "fastSingleEditP95Ms": 256.24,
+          "httpNsPerOp": {
+            "Health": [
+              3608,
+              3610,
+              3576,
+              3581,
+              3583
+            ],
+            "CreateOrder": [
+              9024,
+              9039,
+              8999,
+              8989,
+              9002
+            ]
+          },
+          "httpMedianNsPerOp": {
+            "Health": 3583,
+            "CreateOrder": 9002
+          },
+          "httpGoalsNsPerOp": {
+            "Health": 5000,
+            "CreateOrder": 10000
+          },
+          "fastWithinExistingBudgets": true
+        }
+      },
+      "entryPoints": [
+        "BenchmarkHealth",
+        "BenchmarkCreateOrder",
+        "TestP1b1_Perf_FastAndFull"
+      ],
+      "evidence": [
+        "benchmark-before.log",
+        "benchmark-after.log"
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "check": "Additional operating systems and browsers",
+      "status": "NOT_RUN"
+    },
+    {
+      "check": "Independent Codex review",
+      "status": "NOT_RUN"
+    },
+    {
+      "check": "Project owner acceptance",
+      "status": "NOT_RUN"
+    }
+  ]
+}

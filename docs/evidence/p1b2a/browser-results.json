@@ -1,0 +1,84 @@
+{
+  "chromeVersion": "Chrome/158.0.8127.109",
+  "bearerProfile": {
+    "publicHealth": {
+      "http": 200,
+      "sdk": "ok",
+      "authorizationHeader": false
+    },
+    "missingAuth": {
+      "http": 401,
+      "sdk": "known_problem [401] UNAUTHENTICATED: Authentication required."
+    },
+    "invalidAuth": {
+      "http": 401,
+      "sdk": "known_problem [401] UNAUTHENTICATED: Authentication required."
+    },
+    "authenticatedWhoami": {
+      "http": 200,
+      "sdk": "alpha-writer (bearer)"
+    },
+    "list": {
+      "http": 200,
+      "sdk": "ok",
+      "id": "9007199254740993",
+      "notePresent": true
+    },
+    "clientValidationBeforeFetch": true,
+    "knownProblem": {
+      "http": 409,
+      "sdk": "known_problem [409] TASK_DUPLICATE: "
+    },
+    "create": {
+      "http": 201,
+      "sdk": "ok",
+      "noteOmitted": true
+    },
+    "explicitNullNote": {
+      "http": 201,
+      "sdk": "ok",
+      "noteOmittedOnOutput": true
+    },
+    "crossTenant": {
+      "http": 403,
+      "sdk": "known_problem [403] FORBIDDEN: Insufficient tenant permissions."
+    },
+    "insufficientPermission": {
+      "http": 403,
+      "sdk": "known_problem [403] FORBIDDEN: Insufficient tenant permissions."
+    },
+    "abortSignalHandled": true,
+    "runtimeInvalidResponseRejected": true
+  },
+  "cookieProfile": {
+    "sameOrigin": {
+      "login": 200,
+      "whoami": 200,
+      "create": 201,
+      "sdk": "ok"
+    },
+    "hostileOrigin": {
+      "http": 403,
+      "code": "CSRF_REJECTED"
+    },
+    "crossSite": {
+      "http": 403,
+      "code": "CSRF_REJECTED"
+    }
+  },
+  "secretScan": {
+    "distHits": 0,
+    "genHits": 0,
+    "openapiHits": 0,
+    "logLeak": false
+  },
+  "proxy": {
+    "http": 200,
+    "target": "/api/proxy-check?filter=a%2Fb&filter=two",
+    "hostPreserved": true,
+    "originPreserved": true,
+    "cookiePreserved": true,
+    "authorizationPreserved": true,
+    "wildcardCors": false
+  }
+}

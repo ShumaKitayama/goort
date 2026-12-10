@@ -1,0 +1,36 @@
+commit and tree
+d6c9a5d429866dd8b92db27f78a880f06da7a4b8
+bf2fbb54dc33ad807c34b4ac9ec78c8062064267
+checkout status before benchmark
+go version go1.27.4 darwin/arm64
++measure:8> go test '-mod=readonly' '-run=^$' '-bench=^Benchmark(Health|CreateOrder)$' -benchmem '-count=5' .
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  300022	      3659 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  332599	      3566 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  336565	      3559 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  337833	      3555 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  340581	      3550 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	  133173	     10965 ns/op	    9734 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  133189	      8989 ns/op	    9733 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  133542	      8998 ns/op	    9734 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  121123	      9634 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  132752	      9006 ns/op	    9733 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	12.486s
++measure:9> http_code=0
++measure:10> cd tools
++measure:11> GOORT_RUN_PERF=1 go test '-mod=readonly' '-count=1' -v -run '^TestP1b1_Perf_FastAndFull$' ./internal/verify
+=== RUN   TestP1b1_Perf_FastAndFull
+    bench_test.go:66: F04 Fast unchanged (N=20): median=45.75ms p95=46.34ms max=46.51ms (budget p95<=250ms)
+    bench_test.go:95: F05 Fast single-file edit (N=20): median=251.56ms p95=306.34ms max=338.62ms (budget p95<=500ms)
+    bench_test.go:129: F06 Full sequential total=21779.5ms stages=[agc_fresh=PASS(179.2ms), go_build_vet_test=PASS(18240.4ms), independent_tests=NOT_APPLICABLE(0.0ms), real_http_e2e=NOT_APPLICABLE(0.0ms), runtime_registry_parity=NOT_APPLICABLE(0.0ms), snapshot_check=PASS(5.3ms), contract_ratchet=NOT_APPLICABLE(0.0ms), static_diagnostics=PASS(0.0ms), openapi_compat=NOT_APPLICABLE(0.0ms), openapi_drift=PASS(2.8ms), sdk_drift=PASS(1466.4ms), typescript_typecheck=PASS(1860.3ms)]
+--- PASS: TestP1b1_Perf_FastAndFull (31.67s)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/verify	32.067s
++measure:12> perf_code=0
++measure:13> set +x
+HTTP benchmark exit: 0
+Fast/Full benchmark exit: 0

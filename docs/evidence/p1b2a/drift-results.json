@@ -1,0 +1,417 @@
+{
+  "dev04a_deterministicRegen": true,
+  "generation": {
+    "bearer": {
+      "openapi": "f3e5197371f4214de7d5851e75ecde08ae8828f2145aebfada4329685156f3f9",
+      "sdk": {
+        "goort-runtime.gen.ts": "c72cfabe15ad0cfcba99ec1d9a0fcf3c2e8b69f3e8d903ba13e4914b5537b622",
+        "goort-sdk.manifest.json": "914bab99799151a55363d89a1395c6544ebf47780931e889db3fe548c151dc24",
+        "goort-validators.gen.ts": "c287d8032e7cd9affad9b661f6ef3c4f89ce0dd35b7b095a98120091e0b5797b",
+        "index.ts": "5e319d3d1d792bfaf134728ff7ae54bdcd889a4a83cee5729ddf3ea2c351db85",
+        "sdk.gen.ts": "658e0b74e6cd4c2ebeb537bb6ba9664a8daeab1fd0d1ca7b921b9192367f1631",
+        "types.gen.ts": "72abb665f83940150aef97e0fd9f256bd27502fad5bf84fc1cc89f5c068ff5bf",
+        "valibot.gen.ts": "c3f53341f11a4d079409a6484c5d6436d1170657af4572ee09758d39fe683109"
+      }
+    },
+    "cookie": {
+      "openapi": "1ffe1391b5de465d12a22852a8c803c6e7340088c5681b640d8edaaeb365b0ee",
+      "sdk": {
+        "goort-runtime.gen.ts": "c72cfabe15ad0cfcba99ec1d9a0fcf3c2e8b69f3e8d903ba13e4914b5537b622",
+        "goort-sdk.manifest.json": "5a86685282f8dc54870c70cd07b5bcb770a5cb1374fb4fbd73c92ba00bfe61e4",
+        "goort-validators.gen.ts": "c287d8032e7cd9affad9b661f6ef3c4f89ce0dd35b7b095a98120091e0b5797b",
+        "index.ts": "5e319d3d1d792bfaf134728ff7ae54bdcd889a4a83cee5729ddf3ea2c351db85",
+        "sdk.gen.ts": "c1db75b85499a41fa13615388b9db60ae16cd5b924bff08995cb4ed2dd0e5db9",
+        "types.gen.ts": "72abb665f83940150aef97e0fd9f256bd27502fad5bf84fc1cc89f5c068ff5bf",
+        "valibot.gen.ts": "c3f53341f11a4d079409a6484c5d6436d1170657af4572ee09758d39fe683109"
+      }
+    }
+  },
+  "dev04b_driftDetectedReadOnly": true,
+  "dev04b_regenRestoresCheck": true,
+  "dev04b_tsConsumerDetectsBreakingField": true,
+  "dev04c_fastStatus": "PASS",
+  "dev04c_fastTrustTier": 0,
+  "dev04c_fastStages": [
+    {
+      "stageId": "agc_incremental",
+      "status": "PASS"
+    },
+    {
+      "stageId": "artifact_local_check",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "stageId": "contract_eval_provisional",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "stageId": "impact_analysis",
+      "status": "PASS"
+    },
+    {
+      "stageId": "static_diagnostics",
+      "status": "PASS"
+    }
+  ],
+  "dev04c_fullStatus": "PASS",
+  "dev04c_fullTrustTier": 0,
+  "dev04c_fullStages": [
+    {
+      "stageId": "agc_fresh",
+      "status": "PASS"
+    },
+    {
+      "stageId": "go_build_vet_test",
+      "status": "PASS"
+    },
+    {
+      "stageId": "independent_tests",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "stageId": "real_http_e2e",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "stageId": "runtime_registry_parity",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "stageId": "snapshot_check",
+      "status": "PASS"
+    },
+    {
+      "stageId": "contract_ratchet",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "stageId": "static_diagnostics",
+      "status": "PASS"
+    },
+    {
+      "stageId": "openapi_compat",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "stageId": "openapi_drift",
+      "status": "PASS"
+    },
+    {
+      "stageId": "sdk_drift",
+      "status": "PASS"
+    },
+    {
+      "stageId": "typescript_typecheck",
+      "status": "PASS"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "go",
+        "build",
+        "-mod=readonly",
+        "-o",
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "./cmd/goort"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate/tools",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--check",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/contracts/openapi-bearer.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--check",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/frontend/src/gen/sdk-bearer"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/bearer/gen1/openapi.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/bearer/gen1/sdk"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/bearer/gen2/openapi.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/bearer/gen2/sdk"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--check",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-cookie-api",
+        "--auth-scheme=cookie",
+        "--auth-cookie-name=goort_session",
+        "--out=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/contracts/openapi-cookie.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--check",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-cookie-api",
+        "--auth-scheme=cookie",
+        "--auth-cookie-name=goort_session",
+        "--out=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/frontend/src/gen/sdk-cookie"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-cookie-api",
+        "--auth-scheme=cookie",
+        "--auth-cookie-name=goort_session",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/cookie/gen1/openapi.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-cookie-api",
+        "--auth-scheme=cookie",
+        "--auth-cookie-name=goort_session",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/cookie/gen1/sdk"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-cookie-api",
+        "--auth-scheme=cookie",
+        "--auth-cookie-name=goort_session",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/cookie/gen2/openapi.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-cookie-api",
+        "--auth-scheme=cookie",
+        "--auth-cookie-name=goort_session",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/cookie/gen2/sdk"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "snapshot",
+        "--check",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--check",
+        "--dir=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/contracts/openapi-bearer.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 1
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--check",
+        "--dir=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/frontend/src/gen/sdk-bearer"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 1
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--dir=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/contracts/openapi-bearer.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--dir=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/frontend/src/gen/sdk-bearer"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "openapi",
+        "--check",
+        "--dir=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/contracts/openapi-bearer.json"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "gen",
+        "sdk",
+        "--check",
+        "--dir=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--out=/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/frontend/src/gen/sdk-bearer"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/frontend/node_modules/.bin/tsc",
+        "--noEmit"
+      ],
+      "cwd": "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/disposable/frontend",
+      "exitCode": 2
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "verify",
+        "--fast",
+        "--format=json",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/goort-p1b2a-drift-F89cu8/goort",
+        "verify",
+        "--full",
+        "--sequential",
+        "--format=json",
+        "--dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend",
+        "--entrypoint=tasks-bearer-api",
+        "--auth-scheme=bearer",
+        "--contracts=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/backend/.goort/contracts",
+        "--openapi=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/contracts/openapi-bearer.json",
+        "--sdk-dir=/private/tmp/goort-p1b2a-review.xHRIKz/candidate/examples/fullstack/frontend/src/gen/sdk-bearer",
+        "--require-stage=snapshot_check,openapi_drift,sdk_drift,typescript_typecheck,go_build_vet_test"
+      ],
+      "cwd": "/private/tmp/goort-p1b2a-review.xHRIKz/candidate",
+      "exitCode": 0
+    }
+  ]
+}

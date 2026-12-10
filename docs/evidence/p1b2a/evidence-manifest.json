@@ -1,0 +1,218 @@
+{
+  "target": "v0.1-P1b-2a",
+  "issue": "https://github.com/ShumaKitayama/goort/issues/22",
+  "baseline": {
+    "commit": "d6c9a5d429866dd8b92db27f78a880f06da7a4b8",
+    "tree": "bf2fbb54dc33ad807c34b4ac9ec78c8062064267"
+  },
+  "implementation": {
+    "commit": "cf5bf69864e0c5bbd538b4b8d7c0ed831ea917ce",
+    "tree": "2a2cb94101f870ba982fad8dcc4c5387eef55a3c",
+    "checkout": "clean"
+  },
+  "environment": {
+    "os": "macOS 27.2.1 (26B131), Darwin 27.2.0 arm64",
+    "cpu": "Apple M1",
+    "memoryBytes": 17179869184,
+    "go": {
+      "version": "1.27.4",
+      "sha256": "d4f87582b3289f95d5913feeda16a0682e6ec9ac37b48a600b32b00fb58b1b81"
+    },
+    "node": {
+      "version": "26.12.0",
+      "sha256": "4d9aea129d56f18e6b3b48792aa5ba13f17dfc8c84d3a37841d14f54d59e1d1a"
+    },
+    "npm": {
+      "version": "11.20.0",
+      "sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+    },
+    "chrome": {
+      "version": "158.0.8127.109",
+      "launcherSha256": "4ab5990d1ac700b6739b9e0ed463c3fb2d1421d95f5d43859250213d7c267620"
+    },
+    "oasdiff": {
+      "version": "1.42.0",
+      "sha256": "c76cdd3f75b2c3d87683538e113dc3a20018e83015efcfcff151d5330cd33a40"
+    },
+    "sdkgen": {
+      "@hey-api/openapi-ts": "0.99.0",
+      "typescript": "6.0.3",
+      "valibot": "1.6.0",
+      "approvedNodeModulesTreeSha256": "6314f16485328972a3a1be3eaa153f49fe8f1b5bc92c2af4a77ad2f3391f6782",
+      "packageLockSha256": "e95994e57232762894608abe121bb64adad1cd86aeb4a500167516b6549cd577",
+      "generateMjsSha256": "6f3a1eae976b7ce292ecdca55c359ab8eb13b23c63d6cbf0985578267c6e9da8",
+      "configSha256": "9fd60edf0529207d7d18630a3693f4e5939733cf54424ad4c6b67e1712aac7a8"
+    },
+    "vite": {
+      "version": "6.4.6",
+      "frontendLockSha256": "a5adb8ae9ff203fc20e68b3d2c418c3bee47f31a5f6daa452e90e3d30e8c6c7a"
+    }
+  },
+  "commands": [
+    {
+      "commit": "d6c9a5d429866dd8b92db27f78a880f06da7a4b8",
+      "argv": [
+        "./scripts/verify_p1b1.sh"
+      ],
+      "cwd": "baseline checkout root",
+      "exitCode": 0,
+      "log": "verification-before.log",
+      "provenance": "Completed during initial implementation and retained on handoff."
+    },
+    {
+      "commit": "cf5bf69864e0c5bbd538b4b8d7c0ed831ea917ce",
+      "argv": [
+        "./scripts/verify_p1b2a.sh"
+      ],
+      "cwd": "clean implementation checkout root",
+      "exitCode": 0,
+      "log": "verification-after.log"
+    },
+    {
+      "commit": "cf5bf69864e0c5bbd538b4b8d7c0ed831ea917ce",
+      "argv": [
+        "bash",
+        "readme-commands.sh"
+      ],
+      "cwd": "separate clean implementation checkout root",
+      "exitCode": 0,
+      "log": "onboarding.log",
+      "provenance": "Script extracted README sections 2, 3 (first shell block), and 4 unchanged. Executed with set -ex and a final git diff --exit-code."
+    },
+    {
+      "commit": "d6c9a5d429866dd8b92db27f78a880f06da7a4b8",
+      "argv": [
+        "go",
+        "test",
+        "-mod=readonly",
+        "-run=^$",
+        "-bench=^Benchmark(Health|CreateOrder)$",
+        "-benchmem",
+        "-count=5",
+        "."
+      ],
+      "cwd": ".",
+      "environment": {
+        "GOWORK": "off"
+      },
+      "exitCode": 0,
+      "log": "benchmark-before.log"
+    },
+    {
+      "commit": "d6c9a5d429866dd8b92db27f78a880f06da7a4b8",
+      "argv": [
+        "go",
+        "test",
+        "-mod=readonly",
+        "-count=1",
+        "-v",
+        "-run=^TestP1b1_Perf_FastAndFull$",
+        "./internal/verify"
+      ],
+      "cwd": "tools",
+      "environment": {
+        "GOORT_RUN_PERF": "1",
+        "GOWORK": "off"
+      },
+      "exitCode": 0,
+      "log": "benchmark-before.log"
+    },
+    {
+      "commit": "cf5bf69864e0c5bbd538b4b8d7c0ed831ea917ce",
+      "argv": [
+        "go",
+        "test",
+        "-mod=readonly",
+        "-run=^$",
+        "-bench=^Benchmark(Health|CreateOrder)$",
+        "-benchmem",
+        "-count=5",
+        "."
+      ],
+      "cwd": ".",
+      "environment": {
+        "GOWORK": "off"
+      },
+      "exitCode": 0,
+      "log": "benchmark-after.log"
+    },
+    {
+      "commit": "cf5bf69864e0c5bbd538b4b8d7c0ed831ea917ce",
+      "argv": [
+        "go",
+        "test",
+        "-mod=readonly",
+        "-count=1",
+        "-v",
+        "-run=^TestP1b1_Perf_FastAndFull$",
+        "./internal/verify"
+      ],
+      "cwd": "tools",
+      "environment": {
+        "GOORT_RUN_PERF": "1",
+        "GOWORK": "off"
+      },
+      "exitCode": 0,
+      "log": "benchmark-after.log"
+    }
+  ],
+  "logRedactions": [
+    "Home-directory prefix replaced with ~ in resumed logs.",
+    "Unrelated login PATH entries omitted from onboarding trace.",
+    "Terminal trace line-ending whitespace normalized."
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/adr/ADR-038-p1b2a-fullstack-developer-example.md",
+      "sha256": "94bd03b1bc5ac7a01bd57de3f8967f19511ed27d60c2dfa9bb6c4e3a68c4333f"
+    },
+    {
+      "path": "docs/rfc/v0.1-p1b2a-fullstack-developer-example-spec.md",
+      "sha256": "5b48c7cdd486a77fc477aff6e4e042e7b7a6a972f5dbe0c5af26842bf04207b7"
+    },
+    {
+      "path": "scripts/verify_p1b2a.sh",
+      "sha256": "a269bbae9e71fb44ebafd8df0dd6c44e070cf73f935d9b512bbb567b05255729"
+    },
+    {
+      "path": "docs/evidence/p1b2a/verification-before.log",
+      "sha256": "4f8e8ae4effd3d80fb72c2ff052181d7430f239a61bccfc67f2039743aeef528"
+    },
+    {
+      "path": "docs/evidence/p1b2a/verification-after.log",
+      "sha256": "4d13ec7d5d6525fe3f5dbbc282cf507e451ad4eb74f6a51714475ce79055fc53"
+    },
+    {
+      "path": "docs/evidence/p1b2a/onboarding.log",
+      "sha256": "7baf3d3d7b90a99d0306d898f863c8a8797f9763d631a786c5de6b4c7c25cae7"
+    },
+    {
+      "path": "docs/evidence/p1b2a/browser-results.json",
+      "sha256": "6087f24fb9d734c80a04d8411c7f9959f66c07e7d37a0586bc02ff1caea0a47a"
+    },
+    {
+      "path": "docs/evidence/p1b2a/drift-results.json",
+      "sha256": "52d4625d80be06ac4997c1d5a2b9733805277dcc5c8b0746c61043fde0e6708c"
+    },
+    {
+      "path": "docs/evidence/p1b2a/benchmark-before.log",
+      "sha256": "cb476d1c3129ad119c03b67c1eb5dc97d839cc457fd110a760aab39fa09829ef"
+    },
+    {
+      "path": "docs/evidence/p1b2a/benchmark-after.log",
+      "sha256": "f6a490e8b38370830c2e41d2379ba5440d2b5a5dfd40150f59cfba317365a4bc"
+    },
+    {
+      "path": "docs/evidence/p1b2a/test-matrix.json",
+      "sha256": "6cba9e91334e0f5a4cde583cf13e1cf13ae903ca9f683cfbe48fd2084c0e4b42"
+    },
+    {
+      "path": "docs/evidence/p1b2a/review-handoff.md",
+      "sha256": "fc39588b41fd681bc5ee415b0b8b18165bfbbe2eb53aabd1c90c3c7e61451f07"
+    },
+    {
+      "path": "docs/evidence/p1b2a/limitations.md",
+      "sha256": "fb0b30a06d77b86d784542eddfd9a817fc255a58c7682ab200e713e4826e5748"
+    }
+  ]
+}

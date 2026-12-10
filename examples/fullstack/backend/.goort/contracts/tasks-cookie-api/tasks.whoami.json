@@ -1,0 +1,59 @@
+{
+  "snapshotSchemaVersion": "goort.snapshot/v2",
+  "kind": "operation",
+  "entrypointId": "tasks-cookie-api",
+  "operationId": "tasks.whoami",
+  "contractDigest": "sha256:32d3410da70197ee178129366f3c8243f32692210ba1e62bb177ad9d3edc5863",
+  "contract": {
+    "entrypointId": "tasks-cookie-api",
+    "operationId": "tasks.whoami",
+    "method": "GET",
+    "routePattern": "/api/me",
+    "successStatus": 200,
+    "inputSchema": {},
+    "outputSchema": [
+      {
+        "name": "principal",
+        "source": "output",
+        "inputRequired": false,
+        "inputNullable": false,
+        "presenceDistinguishable": false,
+        "outputNullable": false,
+        "outputOmission": "never",
+        "wireFormat": "string",
+        "constraints": {},
+        "privacy": "unknown"
+      },
+      {
+        "name": "mode",
+        "source": "output",
+        "inputRequired": false,
+        "inputNullable": false,
+        "presenceDistinguishable": false,
+        "outputNullable": false,
+        "outputOmission": "never",
+        "wireFormat": "string",
+        "constraints": {},
+        "privacy": "unknown"
+      }
+    ],
+    "errorSpecs": [],
+    "access": {
+      "level": "auth"
+    },
+    "privacy": {
+      "sensitiveInputFields": []
+    },
+    "reliability": {
+      "profile": "InteractiveRead",
+      "effectiveLimits": {
+        "deadlineMs": 5000,
+        "deadlineNs": 5000000000,
+        "maxBodyBytes": 0,
+        "maxResponseBytes": 4194304,
+        "maxProfileConcurrency": 32,
+        "maxGlobalConcurrency": 48
+      }
+    }
+  }
+}

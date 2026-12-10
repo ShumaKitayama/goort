@@ -1,6 +1,7 @@
 .DS_Store
 node_modules/
-.goort/cache/
+dist/
+**/.goort/cache/
 spike/ts_client_test/openapi-ts-error-*.log
 *.out
 *.test
