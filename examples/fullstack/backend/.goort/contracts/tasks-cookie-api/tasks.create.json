@@ -1,0 +1,166 @@
+{
+  "snapshotSchemaVersion": "goort.snapshot/v2",
+  "kind": "operation",
+  "entrypointId": "tasks-cookie-api",
+  "operationId": "tasks.create",
+  "contractDigest": "sha256:72ae9cc058e4fdb53c884372004597160825ea45ab1c1cff34f068c2a27323bf",
+  "contract": {
+    "entrypointId": "tasks-cookie-api",
+    "operationId": "tasks.create",
+    "method": "POST",
+    "routePattern": "/api/tenants/{tenantId}/tasks",
+    "successStatus": 201,
+    "inputSchema": {
+      "path": [
+        {
+          "name": "tenantId",
+          "source": "path",
+          "inputRequired": true,
+          "inputNullable": false,
+          "presenceDistinguishable": false,
+          "outputNullable": false,
+          "outputOmission": "never",
+          "wireFormat": "string",
+          "constraints": {
+            "minLen": 3,
+            "maxLen": 64
+          },
+          "privacy": "unknown"
+        }
+      ],
+      "body": [
+        {
+          "name": "title",
+          "source": "body",
+          "inputRequired": true,
+          "inputNullable": false,
+          "presenceDistinguishable": false,
+          "outputNullable": false,
+          "outputOmission": "never",
+          "wireFormat": "string",
+          "constraints": {
+            "minLen": 3,
+            "maxLen": 80
+          },
+          "privacy": "unknown"
+        },
+        {
+          "name": "note",
+          "source": "body",
+          "inputRequired": false,
+          "inputNullable": true,
+          "presenceDistinguishable": false,
+          "outputNullable": false,
+          "outputOmission": "omitzero",
+          "wireFormat": "string",
+          "constraints": {
+            "maxLen": 200
+          },
+          "privacy": "unknown"
+        }
+      ]
+    },
+    "outputSchema": [
+      {
+        "name": "item",
+        "source": "output",
+        "inputRequired": false,
+        "inputNullable": false,
+        "presenceDistinguishable": false,
+        "outputNullable": false,
+        "outputOmission": "never",
+        "wireFormat": "object",
+        "constraints": {},
+        "privacy": "non_sensitive",
+        "children": [
+          {
+            "name": "id",
+            "source": "output",
+            "inputRequired": false,
+            "inputNullable": false,
+            "presenceDistinguishable": false,
+            "outputNullable": false,
+            "outputOmission": "never",
+            "wireFormat": "int64_string",
+            "constraints": {},
+            "privacy": "unknown"
+          },
+          {
+            "name": "tenantId",
+            "source": "output",
+            "inputRequired": false,
+            "inputNullable": false,
+            "presenceDistinguishable": false,
+            "outputNullable": false,
+            "outputOmission": "never",
+            "wireFormat": "string",
+            "constraints": {},
+            "privacy": "unknown"
+          },
+          {
+            "name": "title",
+            "source": "output",
+            "inputRequired": false,
+            "inputNullable": false,
+            "presenceDistinguishable": false,
+            "outputNullable": false,
+            "outputOmission": "never",
+            "wireFormat": "string",
+            "constraints": {},
+            "privacy": "unknown"
+          },
+          {
+            "name": "note",
+            "source": "output",
+            "inputRequired": false,
+            "inputNullable": false,
+            "presenceDistinguishable": false,
+            "outputNullable": true,
+            "outputOmission": "omitzero",
+            "wireFormat": "string",
+            "constraints": {},
+            "privacy": "unknown"
+          },
+          {
+            "name": "done",
+            "source": "output",
+            "inputRequired": false,
+            "inputNullable": false,
+            "presenceDistinguishable": false,
+            "outputNullable": false,
+            "outputOmission": "never",
+            "wireFormat": "bool",
+            "constraints": {},
+            "privacy": "unknown"
+          }
+        ]
+      }
+    ],
+    "errorSpecs": [
+      {
+        "code": "TASK_DUPLICATE",
+        "status": 409,
+        "type": "https://goort.dev/problems/TASK_DUPLICATE",
+        "title": "Task Already Exists"
+      }
+    ],
+    "access": {
+      "level": "tenant",
+      "permission": "tasks:write"
+    },
+    "privacy": {
+      "sensitiveInputFields": []
+    },
+    "reliability": {
+      "profile": "InteractiveWrite",
+      "effectiveLimits": {
+        "deadlineMs": 10000,
+        "deadlineNs": 10000000000,
+        "maxBodyBytes": 1048576,
+        "maxResponseBytes": 4194304,
+        "maxProfileConcurrency": 16,
+        "maxGlobalConcurrency": 48
+      }
+    }
+  }
+}

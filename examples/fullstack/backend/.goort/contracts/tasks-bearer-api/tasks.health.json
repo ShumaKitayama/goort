@@ -1,0 +1,59 @@
+{
+  "snapshotSchemaVersion": "goort.snapshot/v2",
+  "kind": "operation",
+  "entrypointId": "tasks-bearer-api",
+  "operationId": "tasks.health",
+  "contractDigest": "sha256:ee3e27013571ae86f02eefc48cf87cc55e55269a3181ac463c7db10375170adb",
+  "contract": {
+    "entrypointId": "tasks-bearer-api",
+    "operationId": "tasks.health",
+    "method": "GET",
+    "routePattern": "/api/health",
+    "successStatus": 200,
+    "inputSchema": {},
+    "outputSchema": [
+      {
+        "name": "status",
+        "source": "output",
+        "inputRequired": false,
+        "inputNullable": false,
+        "presenceDistinguishable": false,
+        "outputNullable": false,
+        "outputOmission": "never",
+        "wireFormat": "string",
+        "constraints": {},
+        "privacy": "unknown"
+      },
+      {
+        "name": "mode",
+        "source": "output",
+        "inputRequired": false,
+        "inputNullable": false,
+        "presenceDistinguishable": false,
+        "outputNullable": false,
+        "outputOmission": "never",
+        "wireFormat": "string",
+        "constraints": {},
+        "privacy": "unknown"
+      }
+    ],
+    "errorSpecs": [],
+    "access": {
+      "level": "public"
+    },
+    "privacy": {
+      "sensitiveInputFields": []
+    },
+    "reliability": {
+      "profile": "InteractiveRead",
+      "effectiveLimits": {
+        "deadlineMs": 5000,
+        "deadlineNs": 5000000000,
+        "maxBodyBytes": 0,
+        "maxResponseBytes": 4194304,
+        "maxProfileConcurrency": 32,
+        "maxGlobalConcurrency": 48
+      }
+    }
+  }
+}

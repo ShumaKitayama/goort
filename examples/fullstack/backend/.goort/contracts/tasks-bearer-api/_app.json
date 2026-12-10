@@ -1,0 +1,22 @@
+{
+  "snapshotSchemaVersion": "goort.snapshot/v2",
+  "kind": "app",
+  "entrypointId": "tasks-bearer-api",
+  "contractDigest": "sha256:2e831f656377c6c0ed6814b6e382f3e0ab2dfcea5746134921b19fd8430f4c51",
+  "contract": {
+    "entrypointId": "tasks-bearer-api",
+    "globalConcurrency": 48,
+    "csrfContract": {
+      "mechanism": "net_http_cross_origin_protection",
+      "trustedOrigins": [],
+      "trustedOriginsState": "STATIC_EMPTY",
+      "bypassPatterns": [],
+      "preconditions": [
+        "accurate_host_header_from_reverse_proxy",
+        "browser_sec_fetch_site_or_origin_header",
+        "https_or_trusted_tls_termination"
+      ],
+      "scope": "goort_app_boundary_only"
+    }
+  }
+}
