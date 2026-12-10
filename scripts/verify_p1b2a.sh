@@ -29,9 +29,48 @@ echo "=== [2/6] Standalone Go backend build/vet/race WITHOUT Node on PATH (DEV-0
 GO_BIN_DIR="$(dirname "$(command -v go)")"
 (
   cd "${ROOT_DIR}/examples/fullstack/backend"
-  PATH="${GO_BIN_DIR}:/usr/bin:/bin" GOWORK=off go build -mod=readonly ./...
-  PATH="${GO_BIN_DIR}:/usr/bin:/bin" GOWORK=off go vet -mod=readonly ./...
-  PATH="${GO_BIN_DIR}:/usr/bin:/bin" GOWORK=off go test -mod=readonly -race -count=1 ./...
+  work="$(mktemp -d)"
+  ln -s "${GO_BIN_DIR}/go" "${work}/go"
+  export PATH="${work}:/usr/bin:/bin"
+  export GOWORK=off
+  server_pid=
+  trap 'if [ -n "${server_pid}" ]; then kill "${server_pid}" 2>/dev/null || true; wait "${server_pid}" 2>/dev/null || true; fi; rm -rf "${work}"' EXIT
+  if command -v node || command -v npm; then
+    echo "ERROR: Node or npm is on the standalone test PATH"
+    exit 1
+  fi
+  set -x
+  go build -mod=readonly ./...
+  go vet -mod=readonly ./...
+  go test -mod=readonly -race -count=1 -v ./...
+  go build -mod=readonly -o "${work}/server" ./cmd/server
+  "${work}/server" --addr=127.0.0.1:0 --auth-mode=bearer >"${work}/server.log" 2>&1 &
+  server_pid=$!
+  for _ in {1..100}; do
+    addr="$(sed -n 's/.*listening on http:\/\/\(127\.0\.0\.1:[0-9]*\) .*/\1/p' "${work}/server.log")"
+    [ -z "${addr}" ] || break
+    kill -0 "${server_pid}"
+    sleep 0.1
+  done
+  test -n "${addr}"
+  curl --fail --silent --show-error "http://${addr}/api/health"
+  if "${work}/server" --addr="${addr}" >"${work}/collision.log" 2>&1; then
+    echo "ERROR: backend started on an occupied port"
+    exit 1
+  fi
+  grep -i 'address already in use' "${work}/collision.log"
+  if "${work}/server" --addr=0.0.0.0:0 >"${work}/nonloopback.log" 2>&1; then
+    echo "ERROR: backend accepted a non-loopback address"
+    exit 1
+  fi
+  grep 'refusing non-loopback' "${work}/nonloopback.log"
+  kill -TERM "${server_pid}"
+  wait "${server_pid}"
+  server_pid=
+  if curl --fail --silent --connect-timeout 1 "http://${addr}/api/health"; then
+    echo "ERROR: backend still listening after SIGTERM"
+    exit 1
+  fi
 )
 mods="$(GOWORK=off go list -m all)"
 if [ "${mods}" != "github.com/ShumaKitayama/goort" ]; then
@@ -42,6 +81,7 @@ fi
 echo "=== [3/6] Frontend clean install, strict typecheck, and Vite production build (DEV-04a) ==="
 (
   cd "${ROOT_DIR}/examples/fullstack/frontend"
+  set -x
   npm ci --ignore-scripts
   npm run typecheck
   npm run build

@@ -14,9 +14,9 @@ This example pairs a standalone Go backend (`examples/fullstack/backend`) with a
 ## Prerequisites
 
 - Go 1.27.4+
-- Node.js 20+ and npm (optional if running only the Go backend)
-- Pinned `sdkgen` toolchain directory (`GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools`, installed with `npm ci --ignore-scripts` from `tools/sdkgen`)
-- Pinned `oasdiff` v1.42.0 (`GOORT_OASDIFF_BIN=/tmp/goort-p1a2-tools/oasdiff`) when running full compatibility checks
+- Node.js 26.12.0 and npm 11.20.0 for the verified frontend and SDK workflow. The standalone API needs Go alone.
+- Chrome 158.0.8127.109 for browser verification. Set `GOORT_CHROME_BIN` to the path of the provisioned binary. The verifier checks the version and uses a temporary profile.
+- Python 3 and oasdiff v1.42.0 for the complete regression suite.
 
 ## 1. Standalone Go Backend (No Node Required)
 
@@ -32,19 +32,34 @@ GOWORK=off go run -mod=readonly ./cmd/server --addr=127.0.0.1:8080 --auth-mode=b
 
 ## 2. Build `goort` CLI and Regenerate / Check Contracts
 
-From the repository root:
+From a clean checkout, provision the locked generator outside the analyzed source tree and build the CLI from the repository root:
 
 ```bash
-cd tools && GOWORK=off go build -mod=readonly -o /tmp/goort ./cmd/goort && cd ..
+export GOORT_SDKGEN_DIR="$(mktemp -d)/sdkgen"
+cp -R tools/sdkgen "$GOORT_SDKGEN_DIR"
+npm ci --ignore-scripts --prefix "$GOORT_SDKGEN_DIR"
+export GOWORK=off
+(cd tools && go build -mod=readonly -o "$GOORT_SDKGEN_DIR/goort" ./cmd/goort)
+goort_cli="$GOORT_SDKGEN_DIR/goort"
+backend=examples/fullstack/backend
+example=examples/fullstack
 
-GOWORK=off /tmp/goort snapshot --check --dir=examples/fullstack/backend
-GOWORK=off GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools /tmp/goort gen openapi --check --dir=examples/fullstack/backend --entrypoint=tasks-bearer-api --auth-scheme=bearer --out=examples/fullstack/contracts/openapi-bearer.json
-GOWORK=off GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools /tmp/goort gen openapi --check --dir=examples/fullstack/backend --entrypoint=tasks-cookie-api --auth-scheme=cookie --auth-cookie-name=goort_session --out=examples/fullstack/contracts/openapi-cookie.json
-GOWORK=off GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools /tmp/goort gen sdk --check --dir=examples/fullstack/backend --entrypoint=tasks-bearer-api --auth-scheme=bearer --out=examples/fullstack/frontend/src/gen/sdk-bearer
-GOWORK=off GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools /tmp/goort gen sdk --check --dir=examples/fullstack/backend --entrypoint=tasks-cookie-api --auth-scheme=cookie --auth-cookie-name=goort_session --out=examples/fullstack/frontend/src/gen/sdk-cookie
+"$goort_cli" snapshot --write --dir="$backend"
+for profile in bearer cookie; do
+  profile_flags=("--entrypoint=tasks-$profile-api" "--auth-scheme=$profile")
+  if [ "$profile" = cookie ]; then
+    profile_flags+=(--auth-cookie-name=goort_session)
+  fi
+  "$goort_cli" gen openapi --dir="$backend" "${profile_flags[@]}" --out="$example/contracts/openapi-$profile.json"
+  "$goort_cli" gen sdk --dir="$backend" "${profile_flags[@]}" --out="$example/frontend/src/gen/sdk-$profile"
+  "$goort_cli" gen openapi --check --dir="$backend" "${profile_flags[@]}" --out="$example/contracts/openapi-$profile.json"
+  "$goort_cli" gen sdk --check --dir="$backend" "${profile_flags[@]}" --out="$example/frontend/src/gen/sdk-$profile"
+done
+"$goort_cli" snapshot --check --dir="$backend"
+
 ```
 
-To regenerate after intentional Go contract changes, drop `--check` (and run `snapshot --write` when updating snapshots).
+For a read-only check, run the commands that include `--check` with the same profile flags. Review the generated diff after intentional contract changes.
 
 ## 3. Frontend Setup & Same-Origin Local Development
 
@@ -69,6 +84,8 @@ GOORT_BACKEND_URL=http://127.0.0.1:8080 VITE_PORT=5173 npm run dev
 
 Open `http://127.0.0.1:5173/?profile=bearer` (or `?profile=cookie`).
 
+Use Public Health, Auth WhoAmI, and List Tasks to exercise the generated client. In Cookie mode, use Cookie Login before calling Auth WhoAmI. Stop both terminals with Ctrl+C before switching profiles. If a port is occupied, change the backend `--addr` and `GOORT_BACKEND_URL` together, or change `VITE_PORT` and open the corresponding browser URL. Vite exits on a port collision.
+
 Fixture tokens (enter at runtime in the UI; never bundled into `dist/`):
 - `fixture-token-alpha-writer` (`tenant-alpha`: `tasks:read`, `tasks:write`)
 - `fixture-token-alpha-reader` (`tenant-alpha`: `tasks:read` only)
@@ -77,8 +94,8 @@ Fixture tokens (enter at runtime in the UI; never bundled into `dist/`):
 ## 4. Unified Verification (`goort verify`)
 
 ```bash
-GOWORK=off /tmp/goort verify --fast --format=json --dir=examples/fullstack/backend
-GOWORK=off GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools /tmp/goort verify --full --sequential --format=json \
+"$goort_cli" verify --fast --format=json --dir=examples/fullstack/backend
+"$goort_cli" verify --full --sequential --format=json \
   --dir=examples/fullstack/backend \
   --entrypoint=tasks-bearer-api \
   --auth-scheme=bearer \
@@ -88,8 +105,10 @@ GOWORK=off GOORT_SDKGEN_DIR=/tmp/goort-p1a4-tools /tmp/goort verify --full --seq
   --require-stage=snapshot_check,openapi_drift,sdk_drift,typescript_typecheck,go_build_vet_test
 ```
 
+Run `./scripts/verify_p1b2a.sh` from a disposable checkout for the baseline regressions, standalone API smoke test, build, drift checks, and both browser profiles. Export `GOORT_OASDIFF_BIN` and the independently verified `GOORT_OASDIFF_SHA256` for the provisioned oasdiff binary.
+
 ## 5. Limitations
 
 - `examples/fullstack/backend/go.mod` uses an example-local `replace github.com/ShumaKitayama/goort => ../../..` until distribution (#26) is completed.
-- Cookie mode runs over local HTTP without the `Secure` attribute and uses a fixture-only `/api/session/login` endpoint; both are unsuitable for production.
+- Use the same loopback origin for the UI and its `/api` requests. Cookie mode uses a host-only HttpOnly, SameSite=Lax fixture cookie over local HTTP. It omits the `Secure` attribute so the fixture works over HTTP. Use a disposable browser profile for the fixture session.
 - `goort verify` runs at Trust Tier 0 locally and does not establish production security.

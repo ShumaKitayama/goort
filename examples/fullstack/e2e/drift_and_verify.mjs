@@ -17,16 +17,29 @@ function sha256File(p) {
   return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 }
 
+function hashTree(dir) {
+  return Object.fromEntries(fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.join(entry.parentPath, entry.name))
+    .sort()
+    .map((file) => [path.relative(dir, file), sha256File(file)]));
+}
+
+const commands = [];
 function runCmd(bin, args, cwd, extraEnv = {}, allowFail = false) {
+  const command = { argv: [bin, ...args], cwd };
+  commands.push(command);
   try {
     const stdout = execFileSync(bin, args, {
       cwd,
       env: { ...process.env, GOWORK: 'off', ...extraEnv },
       encoding: 'utf8',
     });
+    command.exitCode = 0;
     return { exitCode: 0, stdout, stderr: '' };
   } catch (err) {
-    if (!allowFail) throw err;
+    command.exitCode = err.status;
+    if (!allowFail || !Number.isInteger(err.status)) throw err;
     return {
       exitCode: err.status ?? 1,
       stdout: String(err.stdout ?? ''),
@@ -66,17 +79,27 @@ function main() {
     };
 
     // DEV-04a: Two Fresh generations identical and match committed outputs
-    const g1 = path.join(tmp, 'gen1');
-    const g2 = path.join(tmp, 'gen2');
-    for (const g of [g1, g2]) {
-      fs.mkdirSync(g, { recursive: true });
-      runCmd(goortBin, ['gen', 'openapi', '--dir=' + backendDir, '--entrypoint=tasks-bearer-api', '--auth-scheme=bearer', '--out=' + path.join(g, 'openapi-bearer.json')], repoRoot, env);
-      runCmd(goortBin, ['gen', 'sdk', '--dir=' + backendDir, '--entrypoint=tasks-bearer-api', '--auth-scheme=bearer', '--out=' + path.join(g, 'sdk-bearer')], repoRoot, env);
+    const generation = {};
+    for (const profile of ['bearer', 'cookie']) {
+      const flags = ['--dir=' + backendDir, '--entrypoint=tasks-' + profile + '-api', '--auth-scheme=' + profile];
+      if (profile === 'cookie') flags.push('--auth-cookie-name=goort_session');
+      const openapi = path.join(contractsDir, 'openapi-' + profile + '.json');
+      const sdk = path.join(frontendDir, 'src/gen/sdk-' + profile);
+      const expected = { openapi: sha256File(openapi), sdk: hashTree(sdk) };
+      runCmd(goortBin, ['gen', 'openapi', '--check', ...flags, '--out=' + openapi], repoRoot, env);
+      runCmd(goortBin, ['gen', 'sdk', '--check', ...flags, '--out=' + sdk], repoRoot, env);
+      for (const run of ['gen1', 'gen2']) {
+        const dir = path.join(tmp, profile, run);
+        fs.mkdirSync(dir, { recursive: true });
+        const oaOut = path.join(dir, 'openapi.json');
+        const sdkOut = path.join(dir, 'sdk');
+        runCmd(goortBin, ['gen', 'openapi', ...flags, '--out=' + oaOut], repoRoot, env);
+        runCmd(goortBin, ['gen', 'sdk', ...flags, '--out=' + sdkOut], repoRoot, env);
+        assert.deepEqual({ openapi: sha256File(oaOut), sdk: hashTree(sdkOut) }, expected);
+      }
+      generation[profile] = expected;
     }
-    assert.equal(sha256File(path.join(g1, 'openapi-bearer.json')), sha256File(path.join(g2, 'openapi-bearer.json')));
-    assert.equal(sha256File(path.join(g1, 'openapi-bearer.json')), sha256File(path.join(contractsDir, 'openapi-bearer.json')));
-    assert.equal(sha256File(path.join(g1, 'sdk-bearer/goort-sdk.manifest.json')), sha256File(path.join(g2, 'sdk-bearer/goort-sdk.manifest.json')));
-    assert.equal(sha256File(path.join(g1, 'sdk-bearer/goort-sdk.manifest.json')), sha256File(path.join(frontendDir, 'src/gen/sdk-bearer/goort-sdk.manifest.json')));
+    runCmd(goortBin, ['snapshot', '--check', '--dir=' + backendDir], repoRoot, env);
 
     // DEV-04b: Disposable copy + controlled breaking change -> --check fails without mutating -> regenerate restores --check & tsc catches consumer break
     const disp = path.join(tmp, 'disposable');
@@ -88,17 +111,22 @@ function main() {
     fs.symlinkSync(path.join(frontendDir, 'node_modules'), path.join(dispFrontend, 'node_modules'));
 
     const storePath = path.join(dispBackend, 'internal/tasks/store.go');
-    const beforeManifestHash = sha256File(path.join(dispFrontend, 'src/gen/sdk-bearer/goort-sdk.manifest.json'));
-    const beforeOapiHash = sha256File(path.join(disp, 'contracts/openapi-bearer.json'));
-    fs.writeFileSync(storePath, fs.readFileSync(storePath, 'utf8').replace('`json:"title"`', '`json:"headline"`'));
+    const source = fs.readFileSync(storePath, 'utf8');
+    const changed = source.replace('`json:"title"`', '`json:"headline"`');
+    assert.notEqual(changed, source);
+    fs.writeFileSync(storePath, changed);
+    const managed = () => ({
+      contracts: hashTree(path.join(disp, 'contracts')),
+      sdk: hashTree(path.join(dispFrontend, 'src/gen')),
+      snapshots: hashTree(path.join(dispBackend, '.goort/contracts')),
+    });
+    const beforeCheck = managed();
 
     const oaCheckFail = runCmd(goortBin, ['gen', 'openapi', '--check', '--dir=' + dispBackend, '--entrypoint=tasks-bearer-api', '--auth-scheme=bearer', '--out=' + path.join(disp, 'contracts/openapi-bearer.json')], repoRoot, env, true);
     const sdkCheckFail = runCmd(goortBin, ['gen', 'sdk', '--check', '--dir=' + dispBackend, '--entrypoint=tasks-bearer-api', '--auth-scheme=bearer', '--out=' + path.join(dispFrontend, 'src/gen/sdk-bearer')], repoRoot, env, true);
     assert.notEqual(oaCheckFail.exitCode, 0);
     assert.notEqual(sdkCheckFail.exitCode, 0);
-    // Read-only check must not mutate files
-    assert.equal(sha256File(path.join(disp, 'contracts/openapi-bearer.json')), beforeOapiHash);
-    assert.equal(sha256File(path.join(dispFrontend, 'src/gen/sdk-bearer/goort-sdk.manifest.json')), beforeManifestHash);
+    assert.deepEqual(managed(), beforeCheck);
 
     // Explicit regenerate restores --check and breaks frontend consumer typecheck (t.title missing)
     runCmd(goortBin, ['gen', 'openapi', '--dir=' + dispBackend, '--entrypoint=tasks-bearer-api', '--auth-scheme=bearer', '--out=' + path.join(disp, 'contracts/openapi-bearer.json')], repoRoot, env);
@@ -108,6 +136,7 @@ function main() {
 
     const tscBreak = runCmd(path.join(dispFrontend, 'node_modules/.bin/tsc'), ['--noEmit'], dispFrontend, {}, true);
     assert.notEqual(tscBreak.exitCode, 0, 'breaking Go DTO rename must fail TS consumer typecheck');
+    assert.match(tscBreak.stdout, /src\/App\.tsx.*Property 'title' does not exist/);
 
     // DEV-04c: goort verify --fast and configured --full on examples/fullstack/backend
     const fastRes = runCmd(goortBin, ['verify', '--fast', '--format=json', '--dir=' + backendDir], repoRoot, env);
@@ -131,14 +160,17 @@ function main() {
 
     const report = {
       dev04a_deterministicRegen: true,
+      generation,
       dev04b_driftDetectedReadOnly: true,
       dev04b_regenRestoresCheck: true,
       dev04b_tsConsumerDetectsBreakingField: true,
       dev04c_fastStatus: fastEnv.status,
       dev04c_fastTrustTier: fastEnv.data.trustTier,
+      dev04c_fastStages: fastEnv.data.stageResults.map((s) => ({ stageId: s.stageId, status: s.status })),
       dev04c_fullStatus: fullEnv.status,
       dev04c_fullTrustTier: fullEnv.data.trustTier,
       dev04c_fullStages: fullEnv.data.stageResults.map((s) => ({ stageId: s.stageId, status: s.status })),
+      commands,
     };
 
     fs.mkdirSync(path.dirname(outPath), { recursive: true });

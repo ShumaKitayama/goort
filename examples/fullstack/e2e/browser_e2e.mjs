@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -16,7 +17,8 @@ const repoRoot = path.resolve(exampleDir, '..', '..');
 const CHROME_BIN =
   process.env.GOORT_CHROME_BIN ||
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const SECRET_SENTINEL = 'GOORT_SYNTHETIC_SENTINEL_P1B2A_9f8e7d6c';
+const CHROME_VERSION = process.env.GOORT_CHROME_VERSION || '158.0.8127.109';
+const SECRET_SENTINEL = `GOORT_SYNTHETIC_SENTINEL_${randomUUID()}`;
 const TOKEN_ALPHA_WRITER = 'fixture-token-alpha-writer';
 const TOKEN_ALPHA_READER = 'fixture-token-alpha-reader';
 
@@ -50,18 +52,12 @@ async function waitForHttp(url, timeoutMs = 15000) {
 }
 
 async function stopChild(proc) {
-  if (!proc || proc.exitCode !== null) return;
+  if (!proc || proc.exitCode !== null || proc.signalCode !== null) return;
+  const exited = new Promise((resolve) => proc.once('exit', resolve));
+  const timer = setTimeout(() => proc.kill('SIGKILL'), 3000);
   proc.kill('SIGTERM');
-  await new Promise((resolve) => {
-    const t = setTimeout(() => {
-      if (proc.exitCode === null) proc.kill('SIGKILL');
-      resolve();
-    }, 3000);
-    proc.once('exit', () => {
-      clearTimeout(t);
-      resolve();
-    });
-  });
+  await exited;
+  clearTimeout(timer);
 }
 
 class CDPClient {
@@ -163,37 +159,43 @@ async function launchChrome(url) {
     stderr += d.toString();
   });
 
-  const wsEndpoint = await waitForCond(() => {
-    const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-    return m ? m[1] : null;
-  }, 10000, 'Chrome DevTools URL');
+  let cdp;
+  async function cleanup() {
+    cdp?.close();
+    await stopChild(chromeProc);
+    fs.rmSync(userDataDir, { recursive: true, force: true });
+  }
+  try {
+    const wsEndpoint = await waitForCond(() => {
+      const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+      return m ? m[1] : null;
+    }, 10000, 'Chrome DevTools URL');
 
-  const portMatch = wsEndpoint.match(/:(\d+)\//);
-  const debugPort = portMatch[1];
-  const pages = await waitForCond(async () => {
-    try {
-      const r = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
-      const list = await r.json();
-      return list.find((p) => p.type === 'page');
-    } catch {
-      return null;
-    }
-  }, 10000, 'Chrome page target');
+    const portMatch = wsEndpoint.match(/:(\d+)\//);
+    const debugPort = portMatch[1];
+    const pages = await waitForCond(async () => {
+      try {
+        const r = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
+        const list = await r.json();
+        return list.find((p) => p.type === 'page');
+      } catch {
+        return null;
+      }
+    }, 10000, 'Chrome page target');
 
-  const cdp = new CDPClient(pages.webSocketDebuggerUrl);
-  await cdp.connect();
-  await cdp.send('Page.enable');
-  await cdp.send('Runtime.enable');
-  await cdp.send('Network.enable');
+    cdp = new CDPClient(pages.webSocketDebuggerUrl);
+    await cdp.connect();
+    await cdp.send('Page.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Network.enable');
 
-  return {
-    cdp,
-    cleanup: async () => {
-      cdp.close();
-      await stopChild(chromeProc);
-      fs.rmSync(userDataDir, { recursive: true, force: true });
-    },
-  };
+    const version = (await cdp.send('Browser.getVersion')).product;
+    assert.equal(version, `Chrome/${CHROME_VERSION}`, 'BLOCKED: unexpected Chrome version');
+    return { cdp, cleanup, version };
+  } catch (error) {
+    await cleanup();
+    throw error;
+  }
 }
 
 async function startStack(backendBin, authMode, goLogBuf) {
@@ -214,28 +216,32 @@ async function startStack(backendBin, authMode, goLogBuf) {
   goProc.stdout.on('data', (d) => goLogBuf.push(d.toString()));
   goProc.stderr.on('data', (d) => goLogBuf.push(d.toString()));
 
-  await waitForHttp(`${backendUrl}/api/health`);
-
-  const viteBin = path.join(frontendDir, 'node_modules', '.bin', 'vite');
-  const viteProc = spawn(viteBin, ['--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
-    cwd: frontendDir,
-    env: {
-      ...process.env,
-      GOORT_BACKEND_URL: backendUrl,
-      VITE_PORT: String(vitePort),
-    },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-
-  await waitForHttp(viteUrl);
-  return {
-    backendUrl,
-    viteUrl,
-    stop: async () => {
-      await stopChild(viteProc);
-      await stopChild(goProc);
-    },
+  let viteProc;
+  const stop = async () => {
+    await Promise.all([stopChild(viteProc), stopChild(goProc)]);
   };
+  try {
+    await waitForHttp(`${backendUrl}/api/health`);
+
+    const viteBin = path.join(frontendDir, 'node_modules', '.bin', 'vite');
+    viteProc = spawn(viteBin, ['--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
+      cwd: frontendDir,
+      env: {
+        ...process.env,
+        GOORT_BACKEND_URL: backendUrl,
+        VITE_PORT: String(vitePort),
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    viteProc.stdout.on('data', (d) => goLogBuf.push(d.toString()));
+    viteProc.stderr.on('data', (d) => goLogBuf.push(d.toString()));
+
+    await waitForHttp(viteUrl);
+    return { backendUrl, viteUrl, stop };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
 }
 
 function scanDirForSecret(dir, sentinel) {
@@ -273,6 +279,30 @@ async function textOf(cdp, testId) {
   return cdp.eval(`document.querySelector('[data-testid="${testId}"]')?.textContent ?? ''`);
 }
 
+function observeApi(cdp, origin) {
+  const requests = new Map();
+  const responses = [];
+  cdp.on('Network.requestWillBeSent', ({ requestId, request }) => {
+    const url = new URL(request.url);
+    if (url.origin !== origin || !url.pathname.startsWith('/api/')) return;
+    assert.ok(!request.url.includes(TOKEN_ALPHA_WRITER) && !request.url.includes(SECRET_SENTINEL),
+      'credentials must stay out of request URLs');
+    requests.set(requestId, { path: url.pathname, method: request.method, headers: request.headers });
+  });
+  cdp.on('Network.responseReceived', ({ requestId, response }) => {
+    const request = requests.get(requestId);
+    if (request) responses.push({ ...request, status: response.status, requestId });
+  });
+  return async (method, pathname, status) => {
+    const response = await waitForCond(() => {
+      const index = responses.findIndex((r) => r.method === method && r.path === pathname);
+      return index < 0 ? null : responses.splice(index, 1)[0];
+    }, 5000, `${method} ${pathname} HTTP response`);
+    assert.equal(response.status, status);
+    return response;
+  };
+}
+
 async function main() {
   const outIdx = process.argv.indexOf('--out');
   const outPath =
@@ -307,40 +337,50 @@ async function main() {
     try {
       const chrome = await launchChrome(`${bearerStack.viteUrl}/?profile=bearer`);
       try {
-        const ver = await chrome.cdp.send('Browser.getVersion');
-        results.chromeVersion = ver.product;
-
-        const requests = [];
-        chrome.cdp.on('Network.requestWillBeSent', (p) => {
-          requests.push({ url: p.request.url, headers: p.request.headers, method: p.request.method });
-        });
+        results.chromeVersion = chrome.version;
+        const response = observeApi(chrome.cdp, bearerStack.viteUrl);
+        const taskPath = '/api/tenants/tenant-alpha/tasks';
 
         await waitForCond(async () => (await textOf(chrome.cdp, 'health-out')) === 'idle', 5000, 'UI mount');
 
         // Public health: no Authorization header
         await click(chrome.cdp, 'health-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'health-out')) === 'ok (bearer)', 5000, 'health');
-        const healthReq = requests.find((r) => r.url.endsWith('/api/health'));
-        assert.ok(healthReq, 'health request captured');
+        const healthReq = await response('GET', '/api/health', 200);
         assert.equal(healthReq.headers.Authorization || healthReq.headers.authorization, undefined);
-        results.bearerProfile.publicHealthNoAuth = true;
+        results.bearerProfile.publicHealth = { http: healthReq.status, sdk: 'ok', authorizationHeader: false };
 
         // Auth missing token -> 401
         await click(chrome.cdp, 'whoami-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'error-out')).includes('[401]'), 5000, 'unauth 401');
-        results.bearerProfile.unauthenticatedRejected = true;
+        results.bearerProfile.missingAuth = { http: (await response('GET', '/api/me', 401)).status, sdk: await textOf(chrome.cdp, 'error-out') };
+        await setInput(chrome.cdp, 'token-input', SECRET_SENTINEL);
+        await click(chrome.cdp, 'whoami-btn');
+        const denied = await response('GET', '/api/me', 401);
+        const invalidError = await waitForCond(async () => {
+          const error = await textOf(chrome.cdp, 'error-out');
+          return error.includes('[401]') && error;
+        }, 5000, 'invalid credential');
+        assert.ok(!invalidError.includes(SECRET_SENTINEL), 'rendered auth error exposed secret');
+        results.bearerProfile.invalidAuth = { http: denied.status, sdk: invalidError };
 
         // Valid bearer token -> /api/me 200 (token not in URL)
         await setInput(chrome.cdp, 'token-input', TOKEN_ALPHA_WRITER);
         await click(chrome.cdp, 'whoami-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'whoami-out')) === 'alpha-writer (bearer)', 5000, 'whoami');
-        assert.ok(!requests.some((r) => r.url.includes(TOKEN_ALPHA_WRITER)), 'token must not appear in URL');
-        results.bearerProfile.authenticatedWhoami = 'alpha-writer (bearer)';
+        results.bearerProfile.authenticatedWhoami = {
+          http: (await response('GET', '/api/me', 200)).status,
+          sdk: 'alpha-writer (bearer)',
+        };
 
         // List tenant-alpha -> exact int64 > 2^53 + optional note
         await click(chrome.cdp, 'list-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'tasks-list')).includes('9007199254740993'), 5000, 'int64 list');
-        results.bearerProfile.int64ExactString = true;
+        const list = await response('GET', taskPath, 200);
+        assert.match(await textOf(chrome.cdp, 'tasks-list'), /Seeded with int64/);
+        const listWire = await chrome.cdp.send('Network.getResponseBody', { requestId: list.requestId });
+        assert.equal(JSON.parse(listWire.body).items[0].id, '9007199254740993');
+        results.bearerProfile.list = { http: list.status, sdk: 'ok', id: '9007199254740993', notePresent: true };
 
         // Client-side validation_error before fetch (fetchCount unchanged)
         const countBeforeInvalid = Number(await textOf(chrome.cdp, 'fetch-count'));
@@ -354,21 +394,25 @@ async function main() {
         // Duplicate title -> 409 known_problem TASK_DUPLICATE
         await setInput(chrome.cdp, 'title-input', 'Verify contract snapshot');
         await click(chrome.cdp, 'create-btn');
-        await waitForCond(async () => (await textOf(chrome.cdp, 'error-out')).includes('TASK_DUPLICATE'), 5000, '409 duplicate');
-        results.bearerProfile.knownProblem409 = true;
+        await waitForCond(async () => (await textOf(chrome.cdp, 'error-out')).startsWith('known_problem [409] TASK_DUPLICATE'), 5000, '409 duplicate');
+        results.bearerProfile.knownProblem = { http: (await response('POST', taskPath, 409)).status, sdk: await textOf(chrome.cdp, 'error-out') };
 
         // Valid create without note
         await setInput(chrome.cdp, 'title-input', 'Browser created task');
         await setInput(chrome.cdp, 'note-input', '');
         await click(chrome.cdp, 'create-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'tasks-list')).includes('Browser created task'), 5000, 'create task');
-        results.bearerProfile.createTaskSuccess = true;
+        const create = await response('POST', taskPath, 201);
+        await response('GET', taskPath, 200);
+        const createWire = await chrome.cdp.send('Network.getResponseBody', { requestId: create.requestId });
+        assert.equal(Object.hasOwn(JSON.parse(createWire.body).item, 'note'), false);
+        results.bearerProfile.create = { http: create.status, sdk: 'ok', noteOmitted: true };
 
         // Cross-tenant access -> 403
         await setInput(chrome.cdp, 'tenant-input', 'tenant-beta');
         await click(chrome.cdp, 'list-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'error-out')).includes('[403]'), 5000, 'cross-tenant 403');
-        results.bearerProfile.crossTenantRejected = true;
+        results.bearerProfile.crossTenant = { http: (await response('GET', '/api/tenants/tenant-beta/tasks', 403)).status, sdk: await textOf(chrome.cdp, 'error-out') };
 
         // Insufficient permission (alpha-reader creating in tenant-alpha) -> 403
         await setInput(chrome.cdp, 'tenant-input', 'tenant-alpha');
@@ -376,7 +420,7 @@ async function main() {
         await setInput(chrome.cdp, 'title-input', 'Reader cannot write');
         await click(chrome.cdp, 'create-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'error-out')).includes('[403]'), 5000, 'insufficient perm 403');
-        results.bearerProfile.insufficientPermissionRejected = true;
+        results.bearerProfile.insufficientPermission = { http: (await response('POST', taskPath, 403)).status, sdk: await textOf(chrome.cdp, 'error-out') };
 
         // AbortSignal -> aborted
         await setInput(chrome.cdp, 'token-input', TOKEN_ALPHA_WRITER);
@@ -400,6 +444,7 @@ async function main() {
         results.bearerProfile.runtimeInvalidResponseRejected = true;
 
         // Verify sentinel absent from rendered DOM
+        await setInput(chrome.cdp, 'token-input', '');
         const domHTML = await chrome.cdp.eval('document.documentElement.outerHTML');
         assert.ok(!domHTML.includes(SECRET_SENTINEL), 'secret sentinel must not appear in DOM');
       } finally {
@@ -414,6 +459,7 @@ async function main() {
     try {
       const chrome = await launchChrome(`${cookieStack.viteUrl}/?profile=cookie`);
       try {
+        const response = observeApi(chrome.cdp, cookieStack.viteUrl);
         await waitForCond(async () => (await textOf(chrome.cdp, 'health-out')) === 'idle', 5000, 'cookie UI mount');
         await setInput(chrome.cdp, 'token-input', TOKEN_ALPHA_WRITER);
         await click(chrome.cdp, 'cookie-login-btn');
@@ -425,7 +471,10 @@ async function main() {
         await setInput(chrome.cdp, 'title-input', 'Cookie created task');
         await click(chrome.cdp, 'create-btn');
         await waitForCond(async () => (await textOf(chrome.cdp, 'tasks-list')).includes('Cookie created task'), 5000, 'cookie create');
-        results.cookieProfile.sameOriginLoginAndMutation = true;
+        const login = await response('POST', '/api/session/login', 200);
+        const identity = await response('GET', '/api/me', 200);
+        const create = await response('POST', '/api/tenants/tenant-alpha/tasks', 201);
+        results.cookieProfile.sameOrigin = { login: login.status, whoami: identity.status, create: create.status, sdk: 'ok' };
       } finally {
         await chrome.cleanup();
       }
@@ -465,8 +514,10 @@ async function main() {
         body: JSON.stringify({ title: 'Cross-site via proxy' }),
       });
       assert.equal(crossSiteResp.status, 403);
-      results.cookieProfile.hostileOriginThroughProxyRejected = true;
-      results.cookieProfile.crossSiteSecFetchRejected = true;
+      const crossSiteProblem = await crossSiteResp.json();
+      assert.equal(crossSiteProblem.code, 'CSRF_REJECTED');
+      results.cookieProfile.hostileOrigin = { http: hostileOriginResp.status, code: JSON.parse(hostileBody).code };
+      results.cookieProfile.crossSite = { http: crossSiteResp.status, code: crossSiteProblem.code };
     } finally {
       await cookieStack.stop();
     }
