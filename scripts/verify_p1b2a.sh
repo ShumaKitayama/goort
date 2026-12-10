@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "${ROOT_DIR}"
 
+# Full verification uses GOTOOLCHAIN=local for child processes.
+export PATH="$(go env GOROOT)/bin:${PATH}"
+
 OASDIFF_BIN="${GOORT_OASDIFF_BIN:-/tmp/goort-p1a2-tools/oasdiff}"
 export GOORT_OASDIFF_BIN="${OASDIFF_BIN}"
 export GOORT_OASDIFF_SHA256="${GOORT_OASDIFF_SHA256:-$(shasum -a 256 "${OASDIFF_BIN}" | awk '{print $1}')}"

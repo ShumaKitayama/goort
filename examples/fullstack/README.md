@@ -39,6 +39,7 @@ export GOORT_SDKGEN_DIR="$(mktemp -d)/sdkgen"
 cp -R tools/sdkgen "$GOORT_SDKGEN_DIR"
 (cd "$GOORT_SDKGEN_DIR" && npm ci --ignore-scripts)
 export GOWORK=off
+export PATH="$(go env GOROOT)/bin:$PATH"
 (cd tools && go build -mod=readonly -o "$GOORT_SDKGEN_DIR/goort" ./cmd/goort)
 goort_cli="$GOORT_SDKGEN_DIR/goort"
 backend=examples/fullstack/backend
