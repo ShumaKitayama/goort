@@ -37,7 +37,7 @@ From a clean checkout, provision the locked generator outside the analyzed sourc
 ```bash
 export GOORT_SDKGEN_DIR="$(mktemp -d)/sdkgen"
 cp -R tools/sdkgen "$GOORT_SDKGEN_DIR"
-npm ci --ignore-scripts --prefix "$GOORT_SDKGEN_DIR"
+(cd "$GOORT_SDKGEN_DIR" && npm ci --ignore-scripts)
 export GOWORK=off
 (cd tools && go build -mod=readonly -o "$GOORT_SDKGEN_DIR/goort" ./cmd/goort)
 goort_cli="$GOORT_SDKGEN_DIR/goort"
@@ -56,7 +56,6 @@ for profile in bearer cookie; do
   "$goort_cli" gen sdk --check --dir="$backend" "${profile_flags[@]}" --out="$example/frontend/src/gen/sdk-$profile"
 done
 "$goort_cli" snapshot --check --dir="$backend"
-
 ```
 
 For a read-only check, run the commands that include `--check` with the same profile flags. Review the generated diff after intentional contract changes.

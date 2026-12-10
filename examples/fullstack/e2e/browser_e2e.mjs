@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
+import { createServer } from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -200,10 +201,8 @@ async function launchChrome(url) {
 
 async function startStack(backendBin, authMode, goLogBuf) {
   const backendPort = await getFreePort();
-  const vitePort = await getFreePort();
   const backendAddr = `127.0.0.1:${backendPort}`;
   const backendUrl = `http://${backendAddr}`;
-  const viteUrl = `http://127.0.0.1:${vitePort}`;
 
   const goProc = spawn(backendBin, [`--addr=${backendAddr}`, `--auth-mode=${authMode}`], {
     cwd: backendDir,
@@ -216,31 +215,62 @@ async function startStack(backendBin, authMode, goLogBuf) {
   goProc.stdout.on('data', (d) => goLogBuf.push(d.toString()));
   goProc.stderr.on('data', (d) => goLogBuf.push(d.toString()));
 
-  let viteProc;
-  const stop = async () => {
-    await Promise.all([stopChild(viteProc), stopChild(goProc)]);
-  };
   try {
     await waitForHttp(`${backendUrl}/api/health`);
-
-    const viteBin = path.join(frontendDir, 'node_modules', '.bin', 'vite');
-    viteProc = spawn(viteBin, ['--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
-      cwd: frontendDir,
-      env: {
-        ...process.env,
-        GOORT_BACKEND_URL: backendUrl,
-        VITE_PORT: String(vitePort),
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    viteProc.stdout.on('data', (d) => goLogBuf.push(d.toString()));
-    viteProc.stderr.on('data', (d) => goLogBuf.push(d.toString()));
-
-    await waitForHttp(viteUrl);
-    return { backendUrl, viteUrl, stop };
+    const vite = await startVite(backendUrl, goLogBuf);
+    return { viteUrl: vite.url, stop: () => Promise.all([vite.stop(), stopChild(goProc)]) };
   } catch (error) {
-    await stop();
+    await stopChild(goProc);
     throw error;
+  }
+}
+
+async function startVite(backendUrl, logs) {
+  const vitePort = await getFreePort();
+  const url = `http://127.0.0.1:${vitePort}`;
+  const viteBin = path.join(frontendDir, 'node_modules', '.bin', 'vite');
+  const proc = spawn(viteBin, ['--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
+    cwd: frontendDir,
+    env: { ...process.env, GOORT_BACKEND_URL: backendUrl, VITE_PORT: String(vitePort) },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  proc.stdout.on('data', (d) => logs.push(d.toString()));
+  proc.stderr.on('data', (d) => logs.push(d.toString()));
+  try {
+    await waitForHttp(url);
+    return { url, stop: () => stopChild(proc) };
+  } catch (error) {
+    await stopChild(proc);
+    throw error;
+  }
+}
+
+async function checkProxy(logs) {
+  const upstream = createServer((request, response) => {
+    const { host, origin, cookie, authorization } = request.headers;
+    response.setHeader('content-type', 'application/json');
+    response.end(JSON.stringify({ target: request.url, host, origin, cookie, authorization }));
+  });
+  await new Promise((resolve, reject) => {
+    upstream.once('error', reject);
+    upstream.listen(0, '127.0.0.1', resolve);
+  });
+  let vite;
+  try {
+    vite = await startVite(`http://127.0.0.1:${upstream.address().port}`, logs);
+    const target = '/api/proxy-check?filter=a%2Fb&filter=two';
+    const origin = 'https://fixture-origin.example.test';
+    const cookie = 'fixture-probe=one';
+    const authorization = 'Bearer fixture-probe';
+    const response = await fetch(vite.url + target, { headers: { origin, cookie, authorization } });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { target, host: new URL(vite.url).host, origin, cookie, authorization });
+    assert.notEqual(response.headers.get('access-control-allow-origin'), '*');
+    return { http: response.status, target, hostPreserved: true, originPreserved: true,
+      cookiePreserved: true, authorizationPreserved: true, wildcardCors: false };
+  } finally {
+    await vite?.stop();
+    await new Promise((resolve) => upstream.close(resolve));
   }
 }
 
@@ -408,6 +438,20 @@ async function main() {
         assert.equal(Object.hasOwn(JSON.parse(createWire.body).item, 'note'), false);
         results.bearerProfile.create = { http: create.status, sdk: 'ok', noteOmitted: true };
 
+        const nullResult = await chrome.cdp.eval(`(async () => {
+          const { createApiClient } = await import('/src/gen/sdk-bearer/index.ts');
+          const client = createApiClient({
+            baseUrl: location.origin, getBearerToken: () => ${JSON.stringify(TOKEN_ALPHA_WRITER)},
+          });
+          return client.tasksCreate({
+            path: { tenantId: 'tenant-alpha' }, body: { title: 'Explicit null note', note: null },
+          });
+        })()`);
+        assert.equal(nullResult.ok, true);
+        assert.equal(Object.hasOwn(nullResult.data.item, 'note'), false);
+        results.bearerProfile.explicitNullNote = { http: (await response('POST', taskPath, 201)).status,
+          sdk: 'ok', noteOmittedOnOutput: true };
+
         // Cross-tenant access -> 403
         await setInput(chrome.cdp, 'tenant-input', 'tenant-beta');
         await click(chrome.cdp, 'list-btn');
@@ -521,6 +565,8 @@ async function main() {
     } finally {
       await cookieStack.stop();
     }
+
+    results.proxy = await checkProxy(goLogBuf);
 
     // DEV-05a: Verify synthetic secret sentinel & bearer token absent from dist, generated SDK, OpenAPI, and logs
     const distHits = scanDirForSecret(path.join(frontendDir, 'dist'), SECRET_SENTINEL);
