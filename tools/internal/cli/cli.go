@@ -52,6 +52,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return runGate(ctx, rest, stdout, stderr)
 	case "gen":
 		return runGen(ctx, rest, stdout, stderr)
+	case "verify":
+		return runVerify(ctx, rest, stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "goort: unknown command %q\nRun 'goort help' for usage.\n", sub)
 		return 2
@@ -736,6 +738,7 @@ Commands:
   diff          Compare baseline and candidate contract snapshot directories
   gate          Run Independent Outer Harness Gate verification
   gen           Generate artifacts from Fresh AGC (e.g. 'goort gen openapi')
+  verify        Run Unified Verification Harness (--fast or --full)
   version       Show CLI, AGC, Protocol, Schema IR, Rule Set, and Cache versions
   help          Show this help message
 

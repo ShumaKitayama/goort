@@ -1,0 +1,353 @@
+{
+  "target": "v0.1-P1b-1",
+  "commit": "dd2f8077571516188624d3bcee05e57cfb73e4d3",
+  "tree": "6b438fc71977df4c5742d7d79f28d49cb6f7bd5f",
+  "totalCases": 43,
+  "passedCases": 43,
+  "items": [
+    {
+      "id": "A01",
+      "group": "CLI/Plan",
+      "description": "Fast mode normal execution",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupA_PlanAndModes + tools/internal/cli/verify_e2e_test.go::TestP1b1_CLI_VerifyE2E",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "A02",
+      "group": "CLI/Plan",
+      "description": "Full mode normal execution",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupA_PlanAndModes + tools/internal/cli/verify_e2e_test.go::TestP1b1_CLI_VerifyE2E",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "A03",
+      "group": "CLI/Plan",
+      "description": "Reject missing mode and conflicting --fast --full",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupA_PlanAndModes + tools/internal/cli/verify_e2e_test.go::TestP1b1_CLI_VerifyE2E",
+      "evidence": "docs/evidence/p1b1/failure-scenarios.json"
+    },
+    {
+      "id": "A04",
+      "group": "CLI/Plan",
+      "description": "Deterministic execution plan and digest",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupA_PlanAndModes",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "A05",
+      "group": "CLI/Plan",
+      "description": "Reject unknown/duplicate stageId, cyclic dependency, mandatory exclusion",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupA_PlanAndModes",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "B01",
+      "group": "Semantics",
+      "description": "Overall PASS when required stages succeed",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "B02",
+      "group": "Semantics",
+      "description": "Overall FAIL when required stage fails",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "B03",
+      "group": "Semantics",
+      "description": "Reject PASS when required stage is NOT_RUN",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "B04",
+      "group": "Semantics",
+      "description": "Distinguish UNKNOWN and NOT_APPLICABLE",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "B05",
+      "group": "Semantics",
+      "description": "Preserve Ratchet REVIEW decision",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/failure-scenarios.json"
+    },
+    {
+      "id": "B06",
+      "group": "Semantics",
+      "description": "Preserve Ratchet BLOCK decision",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "B07",
+      "group": "Semantics",
+      "description": "Preserve Ratchet INVALID decision",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "B08",
+      "group": "Semantics",
+      "description": "Mark dependent stages BLOCKED on dependency failure",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupB_SemanticsAndRatchet",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "C01",
+      "group": "Contract/Gen",
+      "description": "Fast mode uses incremental AGC cache",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/fast-verification.json"
+    },
+    {
+      "id": "C02",
+      "group": "Contract/Gen",
+      "description": "Full mode uses Fresh AGC (nocache)",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/full-verification.json"
+    },
+    {
+      "id": "C03",
+      "group": "Contract/Gen",
+      "description": "Detect contract snapshot drift",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "C04",
+      "group": "Contract/Gen",
+      "description": "Detect OpenAPI drift",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "C05",
+      "group": "Contract/Gen",
+      "description": "Detect TypeScript SDK drift",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "C06",
+      "group": "Contract/Gen",
+      "description": "Report affected operations on contract change",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "C07",
+      "group": "Contract/Gen",
+      "description": "Cross-entrypoint violation not hidden by --entrypoint filter",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "C08",
+      "group": "Contract/Gen",
+      "description": "Detect mid-verification workspace mutation",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "D01",
+      "group": "Safety/Trust",
+      "description": "Reject Trust Tier self-promotion and self-attested flags",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust + tools/internal/cli/verify_e2e_test.go::TestP1b1_CLI_VerifyE2E",
+      "evidence": "docs/evidence/p1b1/failure-scenarios.json"
+    },
+    {
+      "id": "D02",
+      "group": "Safety/Trust",
+      "description": "External command timeout enforcement",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "D03",
+      "group": "Safety/Trust",
+      "description": "Context cancellation propagation",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "D04",
+      "group": "Safety/Trust",
+      "description": "External command non-zero exit handling",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "D05",
+      "group": "Safety/Trust",
+      "description": "Bounded stdout/stderr output capture",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "D06",
+      "group": "Safety/Trust",
+      "description": "Secret redaction in diagnostics/errors",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "D07",
+      "group": "Safety/Trust",
+      "description": "Reject unapproved external tools and tampered generate.mjs, node_modules deps, and typescript/lib/_tsc.js before process spawn (Issue #21)",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "D08",
+      "group": "Safety/Trust",
+      "description": "Refuse untrusted candidate execution without OS isolation",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupD_SafetyAndTrust",
+      "evidence": "docs/evidence/p1b1/failure-scenarios.json"
+    },
+    {
+      "id": "E01",
+      "group": "AgentInterface",
+      "description": "JSON Protocol v0.1 envelope & \u00a78 schema compatibility",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupE_AgentInterface + tools/internal/cli/verify_e2e_test.go::TestP1b1_CLI_VerifyE2E",
+      "evidence": "docs/evidence/p1b1/fast-verification.json"
+    },
+    {
+      "id": "E02",
+      "group": "AgentInterface",
+      "description": "Structured diagnostics with RuleID preserved",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupE_AgentInterface",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "E03",
+      "group": "AgentInterface",
+      "description": "Machine-actionable nextActions classification",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupE_AgentInterface",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "E04",
+      "group": "AgentInterface",
+      "description": "Affected operation identification",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupC_ContractAndGeneration",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "E05",
+      "group": "AgentInterface",
+      "description": "Explicit limitations and unverified scope reporting",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupE_AgentInterface",
+      "evidence": "docs/evidence/p1b1/limitations.md"
+    },
+    {
+      "id": "E06",
+      "group": "AgentInterface",
+      "description": "Prevent external command stdout from polluting JSON stdout",
+      "status": "PASS",
+      "test": "tools/internal/cli/verify_e2e_test.go::TestP1b1_CLI_VerifyE2E",
+      "evidence": "docs/evidence/p1b1/full-verification.json"
+    },
+    {
+      "id": "F01",
+      "group": "Regression/Perf",
+      "description": "All 3 Go modules build, vet, test, and race detector",
+      "status": "PASS",
+      "test": "scripts/verify_p1b1.sh [1/7..5/7]",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "F02",
+      "group": "Regression/Perf",
+      "description": "All 10 fuzz targets (3s each)",
+      "status": "PASS",
+      "test": "scripts/verify_p1b1.sh [6/7]",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "F03",
+      "group": "Regression/Perf",
+      "description": "Fail-closed rejection of 0-test, skip-only, and truncated streams",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupF_F03_FailClosedTestStream + scripts/verify_p1b1.sh [7/7]",
+      "evidence": "docs/evidence/p1b1/verification-after.log"
+    },
+    {
+      "id": "F04",
+      "group": "Regression/Perf",
+      "description": "Fast mode unchanged p95 <= 250ms (observed p95=30.52ms, N=20)",
+      "status": "PASS",
+      "test": "tools/internal/verify/bench_test.go::TestP1b1_Perf_FastAndFull",
+      "evidence": "docs/evidence/p1b1/benchmark-after.log"
+    },
+    {
+      "id": "F05",
+      "group": "Regression/Perf",
+      "description": "Fast mode single-file edit p95 <= 500ms (observed p95=181.41ms, N=20)",
+      "status": "PASS",
+      "test": "tools/internal/verify/bench_test.go::TestP1b1_Perf_FastAndFull",
+      "evidence": "docs/evidence/p1b1/benchmark-after.log"
+    },
+    {
+      "id": "F06",
+      "group": "Regression/Perf",
+      "description": "Full mode per-stage timings and SDK breakdown",
+      "status": "PASS",
+      "test": "tools/internal/verify/bench_test.go::TestP1b1_Perf_FastAndFull",
+      "evidence": "docs/evidence/p1b1/benchmark-after.log"
+    },
+    {
+      "id": "F07",
+      "group": "Regression/Perf",
+      "description": "HTTP runtime BenchmarkHealth & BenchmarkCreateOrder",
+      "status": "PASS",
+      "test": "go test -bench=Benchmark(Health|CreateOrder) -benchmem -count=5 .",
+      "evidence": "docs/evidence/p1b1/benchmark-after.log"
+    },
+    {
+      "id": "F08",
+      "group": "Regression/Perf",
+      "description": "P1a-4 wire contract regression (URL-escaped +42, OpenAPI ^-?[0-9]+$, live generated TS SDK E2E)",
+      "status": "PASS",
+      "test": "tools/internal/verify/p1b1_acceptance_test.go::TestP1b1_GroupF_F08_P1a4WireContractRegression",
+      "evidence": "docs/evidence/p1b1/limitations.md"
+    }
+  ]
+}

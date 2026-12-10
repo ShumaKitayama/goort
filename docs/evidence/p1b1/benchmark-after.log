@@ -1,0 +1,41 @@
+=== Root HTTP Runtime Benchmarks (-count=5) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  498205	      2386 ns/op	    7009 B/op	      33 allocs/op
+BenchmarkHealth-8        	  532104	      2285 ns/op	    7009 B/op	      33 allocs/op
+BenchmarkHealth-8        	  535768	      2291 ns/op	    7009 B/op	      33 allocs/op
+BenchmarkHealth-8        	  527786	      2298 ns/op	    7009 B/op	      33 allocs/op
+BenchmarkHealth-8        	  522184	      2295 ns/op	    7009 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	  205280	      5789 ns/op	    9732 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  208950	      5788 ns/op	    9731 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  207792	      5922 ns/op	    9732 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  181369	      6029 ns/op	    9732 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	  207822	      5775 ns/op	    9732 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	12.325s
+=== OpenAPI Projector Benchmark (-count=3) ===
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	0.381s
+=== SDKGen Benchmarks (-count=3) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/sdkgen
+cpu: Apple M1
+BenchmarkSDKGen_Small-8   	       2	 926817333 ns/op	65671856 B/op	   91022 allocs/op
+BenchmarkSDKGen_Small-8   	       2	 892000292 ns/op	63536952 B/op	   66233 allocs/op
+BenchmarkSDKGen_Small-8   	       2	 888564896 ns/op	63527380 B/op	   66185 allocs/op
+BenchmarkSDKGen_Large-8   	       2	 955620500 ns/op	70707560 B/op	  127625 allocs/op
+BenchmarkSDKGen_Large-8   	       2	 961020562 ns/op	70712532 B/op	  127647 allocs/op
+BenchmarkSDKGen_Large-8   	       2	 956022750 ns/op	70611304 B/op	  127643 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	11.564s
+=== P1b-1 Fast/Full CLI Latency (F04/F05/F06) ===
+=== RUN   TestP1b1_Perf_FastAndFull
+    bench_test.go:66: F04 Fast unchanged (N=20): median=29.67ms p95=30.52ms max=35.23ms (budget p95<=250ms)
+    bench_test.go:95: F05 Fast single-file edit (N=20): median=178.37ms p95=181.41ms max=191.87ms (budget p95<=500ms)
+    bench_test.go:129: F06 Full sequential total=12079.0ms stages=[agc_fresh=PASS(120.4ms), go_build_vet_test=PASS(9817.0ms), independent_tests=NOT_APPLICABLE(0.0ms), real_http_e2e=NOT_APPLICABLE(0.0ms), runtime_registry_parity=NOT_APPLICABLE(0.0ms), snapshot_check=PASS(2.9ms), contract_ratchet=NOT_APPLICABLE(0.0ms), static_diagnostics=PASS(0.0ms), openapi_compat=NOT_APPLICABLE(0.0ms), openapi_drift=PASS(2.8ms), sdk_drift=PASS(945.7ms), typescript_typecheck=PASS(1176.9ms)]
+--- PASS: TestP1b1_Perf_FastAndFull (18.66s)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/verify	18.856s

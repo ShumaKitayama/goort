@@ -24,3 +24,5 @@
   - `docs/rfc/v0.1-p1a2-openapi-compatibility-spec.md`
   - `docs/rfc/v0.1-p1a3-typescript-sdk-spec.md`
   - `docs/rfc/v0.1-p1a4-runtime-validation-spec.md`
+- P1b 実装委託仕様書:
+  - `docs/rfc/v0.1-p1b1-unified-verification-harness-spec.md`

@@ -1,0 +1,33 @@
+=== Root HTTP Runtime Benchmarks (-count=5) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort
+cpu: Apple M1
+BenchmarkHealth-8        	  304752	      3788 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  331668	      5685 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  199713	      5772 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  201472	      5566 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkHealth-8        	  245680	      5242 ns/op	    7010 B/op	      33 allocs/op
+BenchmarkCreateOrder-8   	   82968	     13482 ns/op	    9736 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	   81795	     21180 ns/op	    9734 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	   43776	     24316 ns/op	    9735 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	   36889	     32018 ns/op	    9732 B/op	      71 allocs/op
+BenchmarkCreateOrder-8   	   63876	     21398 ns/op	    9737 B/op	      71 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort	13.231s
+=== OpenAPI Projector Benchmark (-count=3) ===
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	0.319s
+=== SDKGen Benchmarks (-count=3) ===
+goos: darwin
+goarch: arm64
+pkg: github.com/ShumaKitayama/goort/tools/internal/sdkgen
+cpu: Apple M1
+BenchmarkSDKGen_Small-8   	       1	1806237458 ns/op	15578808 B/op	   94809 allocs/op
+BenchmarkSDKGen_Small-8   	       1	2342251292 ns/op	11378760 B/op	   45389 allocs/op
+BenchmarkSDKGen_Small-8   	       1	1807834084 ns/op	11382552 B/op	   45351 allocs/op
+BenchmarkSDKGen_Large-8   	       1	2570172041 ns/op	18466720 B/op	  106808 allocs/op
+BenchmarkSDKGen_Large-8   	       1	3617005833 ns/op	18463360 B/op	  106790 allocs/op
+BenchmarkSDKGen_Large-8   	       1	4096619166 ns/op	18751008 B/op	  106820 allocs/op
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	16.597s
