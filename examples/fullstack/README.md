@@ -82,9 +82,13 @@ cd examples/fullstack/frontend
 GOORT_BACKEND_URL=http://127.0.0.1:8080 VITE_PORT=5173 npm run dev
 ```
 
-Open `http://127.0.0.1:5173/?profile=bearer` (or `?profile=cookie`).
+Open `http://127.0.0.1:5173/?profile=bearer` (or `?profile=cookie`). Match the URL profile to the backend's `--auth-mode`.
 
-Use Public Health, Auth WhoAmI, and List Tasks to exercise the generated client. In Cookie mode, use Cookie Login before calling Auth WhoAmI. Stop both terminals with Ctrl+C before switching profiles. If a port is occupied, change the backend `--addr` and `GOORT_BACKEND_URL` together, or change `VITE_PORT` and open the corresponding browser URL. Vite exits on a port collision.
+1. Select **Public Health** to confirm the Vite proxy can reach the API.
+2. Enter the writer token for `tenant-alpha`. In Cookie mode, select **Cookie Login** to establish the fixture session. Then select **Auth WhoAmI** to confirm the identity.
+3. Use **List Tasks** or **Create Task** with `tenant-alpha`. To see a permission failure, use the reader fixture and try to create a task in the same tenant. In Cookie mode, sign in with the reader first.
+
+Stop both terminals with Ctrl+C before switching profiles. If a port is occupied, change the backend `--addr` and `GOORT_BACKEND_URL` together, or change `VITE_PORT` and open the corresponding browser URL. Vite exits on a port collision.
 
 Fixture tokens (enter at runtime in the UI; never bundled into `dist/`):
 - `fixture-token-alpha-writer` (`tenant-alpha`: `tasks:read`, `tasks:write`)
@@ -104,6 +108,8 @@ Fixture tokens (enter at runtime in the UI; never bundled into `dist/`):
   --sdk-dir=examples/fullstack/frontend/src/gen/sdk-bearer \
   --require-stage=snapshot_check,openapi_drift,sdk_drift,typescript_typecheck,go_build_vet_test
 ```
+
+These commands use the CLI and generator provisioned in [step 2](#2-build-goort-cli-and-regenerate--check-contracts). A local `PASS` applies to the stages that ran. The browser suite runs separately. See [stage statuses](../../docs/cli/reference.md#verify-a-checkout).
 
 Run `./scripts/verify_p1b2a.sh` from a disposable checkout for the baseline regressions, standalone API smoke test, build, drift checks, and both browser profiles. Export `GOORT_OASDIFF_BIN` and the independently verified `GOORT_OASDIFF_SHA256` for the provisioned oasdiff binary.
 

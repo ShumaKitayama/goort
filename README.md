@@ -6,11 +6,17 @@ Build with AI. Ship with evidence.
 
 [日本語](README.ja.md)
 
-GOort is an early-stage Go framework for building web applications whose route contracts and changes can be checked by people and automation. The current implementation covers v0.1-P0 (P0a-P0e): HTTP runtime, Application Graph Compiler (AGC), Contract Snapshots and Semantic Diff, Policy Ratchet, and Outer Harness Gate. Code generation (OpenAPI / TypeScript SDK, P1a+) and database integrations are planned work.
+GOort builds HTTP APIs from typed Go routes and uses those declarations to generate OpenAPI and TypeScript clients, review contract changes, and verify a checkout. The current development milestone on `main` is **v0.1-P1b-2a**, with a working Go and React example. The core is a standard `http.Handler` and has zero third-party Go module dependencies.
 
-- AI-Native: Typed declarations give developers and agents a common source of truth, with structured feedback and independent verification of changes.
-- SRE-by-Design: Runtime profiles apply request deadlines, size limits, and concurrency bounds, and verification commands and recorded results are part of the project.
-- Go-Native: The core uses `net/http` and `encoding/json/v2`, has zero third-party Go module dependencies, and exposes a standard `http.Handler`.
+## Start here
+
+| Goal | Where to start |
+| --- | --- |
+| Run a minimal Go endpoint | [Local Go example](#run-a-local-example) |
+| Try an API through a React UI | [Fullstack task app](examples/fullstack/README.md) |
+| Generate and typecheck a client | [TypeScript SDK example](examples/sdk-client/README.md) |
+| Inspect a contract or verify a change | [CLI reference](docs/cli/reference.md) and [contribution guide](CONTRIBUTING.md) |
+| Understand the runtime, artifacts, and CI | [Architecture and roadmap](docs/architecture.md) |
 
 ## Run a local example
 
@@ -65,47 +71,21 @@ func main() {
 
 Run `GOWORK=off go run .`. In another terminal, `curl -fsS http://127.0.0.1:8080/health` returns `{"status":"ok"}`.
 
-## Available in v0.1-P0 (P0a-P0e)
+## What you can use today
 
-- Typed routes: `Public*`, `Auth*`, and `Tenant*` builders cover GET, POST, PUT, PATCH, and DELETE. `goort.New` validates the declarations and builds binding plans. Protected routes use application-provided authentication and authorization hooks.
-- HTTP contracts: Go input structs separate `Path`, `Query`, `Headers`, and `Body`. JSON bodies receive strict validation. Declared route errors use RFC 9457 Problem Details. The `tools` module contains schema parity tests that compare static extraction with the runtime schema.
-- Runtime boundaries: Request-scoped authorization contexts, cross-origin request checks using `http.CrossOriginProtection`, and `Sensitive[string]` for reducing accidental exposure at supported output boundaries. See the [security policy](SECURITY.md) for scope and reporting.
-- Reliability controls: App-wide and profile-level concurrency limits, deadlines, and request and response size limits. Cancellation is cooperative.
-- Optional telemetry: `goort.Observer` is the core observation interface. [`adapters/otel`](adapters/otel) is a separate module that connects it to OpenTelemetry tracing and metrics.
-- Static analysis and Contract Ratchet (`tools/`): Fresh and incremental AGC (`goort check`, `goort graph`, `goort impact`), operation-scoped Contract Snapshots and Semantic Diff (`goort snapshot`, `goort diff`), Policy Evaluation (`goort policy`), and Outer Harness Gate (`goort gate`) with isolated candidate analysis and signed verification evidence.
+- **Typed HTTP routes.** `Public*`, `Auth*`, and `Tenant*` builders use separate path, query, header, and body inputs. The runtime includes strict JSON binding, RFC 9457 Problem Details, deadlines, size limits, and concurrency limits. Protected routes use the application's authentication and authorization hooks. OpenTelemetry is available through a [separate adapter](adapters/otel).
+- **Contract analysis.** The Application Graph Compiler (AGC) reads Go declarations. Use `check`, `graph`, or `impact` to inspect a change, and `snapshot` and `diff` to compare operation contracts. The Contract Ratchet evaluates those changes against policy.
+- **OpenAPI and TypeScript.** `goort gen openapi` projects OpenAPI 3.1.1 from the graph. `goort diff openapi` checks wire compatibility. `goort gen sdk` emits a Fetch client with Valibot runtime validation.
+- **Verification.** `goort verify --fast` gives incremental feedback. `--full` adds a fresh analysis, snapshot checks, Go build/vet/test, and the configured checks. Both are local Trust Tier 0. The separate `goort gate` workflow has its own [trust and GitHub setup](docs/trust/github-setup.md).
+- **Fullstack example.** The [task app](examples/fullstack/README.md) runs a standalone Go API behind a same-origin Vite proxy, with separate Bearer and Cookie contract profiles. It uses synthetic credentials and in-memory data.
 
-## Architecture and roadmap
+The [architecture and roadmap](docs/architecture.md) explains what ships in the checkout and which RFC milestones are still planned.
 
-The [RFC](docs/rfc/goort-RFC-v1.1.md) describes how GOort aims to use Go declarations as the source for an application graph, contract checks, and generated artifacts. The [architecture and roadmap](docs/architecture.md) maps those plans to the current implementation. OpenAPI / TypeScript SDK generation (P1a+) and database integrations are planned work.
+## Install and develop
 
-## Verify and contribute
+The module and import path is `github.com/ShumaKitayama/goort`. Build the CLI from the checkout as shown in the [CLI reference](docs/cli/reference.md). For the example and SDK workflows, use the [pinned Node and npm versions](examples/fullstack/README.md#prerequisites). The [contribution guide](CONTRIBUTING.md#verify-your-change) explains which checks to run for a given change.
 
-From the repository root, run `./scripts/verify_p1a0.sh`. It checks `gofmt`, zero external dependencies in root `go.mod`, builds/vets/tests the root, `adapters/otel`, and `tools` modules independently, runs race detection and fuzz targets, and enforces fail-closed selected test verification. See [CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and [ADR-032](docs/adr/ADR-032-p1a0-contract-projection-preflight.md) for the latest verification record.
-
-## Distribution and CI status
-
-The Go module path follows the GitHub repository as of the MIT-licensed revision. When updating from an earlier checkout, update the module requirement and imports together. The historical baseline tags retain the module path used when they were recorded.
-
-To use the current development version of the core module in an existing Go project, run `go get github.com/ShumaKitayama/goort@main`.
-
-The [reference GitHub Actions run](https://github.com/ShumaKitayama/goort/actions/runs/47593522122) demonstrated Trust Tier 0. See the [GitHub enforcement guide](docs/trust/github-setup.md) for the prerequisites for Trust Tier 1.
-
-## Developer CLI (`v0.1-P0c-3`)
-
-Build the static analysis CLI and `go vet` tool locally from `tools/`:
-
-```sh
-mkdir -p bin
-(
-  cd tools
-  GOWORK=off go build -o ../bin/goort ./cmd/goort
-  GOWORK=off go build -o ../bin/goort-vet ./cmd/goort-vet
-)
-./bin/goort check --format=json
-./bin/goort graph --projection=contract --format=json
-```
-
-See [CLI Reference](docs/cli/reference.md), [JSON Protocol](docs/cli/protocol.md), and [AI Workflow](docs/cli/ai-workflow.md).
+See the [security policy](SECURITY.md) for private reporting and the scope of the runtime and verification controls.
 
 ## License
 

@@ -1,4 +1,4 @@
-# GOort CLI Reference (`v0.1-P0c-3`)
+# GOort CLI reference
 
 ## 1. Local Development Build
 
@@ -26,6 +26,10 @@ mkdir -p bin
 | `goort explain <ruleId> \| --all` | Explain a canonical AGC or Ratchet rule from the Rule Catalog |
 | `goort snapshot [--check \| --write]` | Verify committed snapshots against Fresh AGC (`--check`, default) or write canonical snapshots (`--write`) |
 | `goort diff --base=<dir> [--candidate=<dir>]` | Compare two contract snapshot directories semantically (pass `--policy=builtin\|<path>` for 4-axis evaluation) |
+| `goort gen openapi --out=<file>` | Generate OpenAPI 3.1.1 from fresh analysis; add `--check` to detect drift without writing the output |
+| `goort diff openapi --base-dir=<dir> --dir=<dir>` | Compare wire compatibility with a baseline, using a pinned `oasdiff` binary and its expected SHA-256 |
+| `goort gen sdk --out=<dir>` | Generate the TypeScript Fetch SDK with Valibot schemas; add `--check` to detect drift |
+| `goort verify --fast \| --full` | Run incremental feedback or fresh verification with configured checks |
 | `goort cache status \| clear` | Inspect AGC cache size/cap or safely delete `.goort/cache/v1` |
 | `goort version` | Print CLI, AGC, Protocol, Schema IR, Rule Set, Cache, Go, and commit versions |
 | `goort help` | Show CLI usage and exit codes |
@@ -48,7 +52,23 @@ mkdir -p bin
 - `impact`: `--target=operation:<id> | package:<pkgPath> | type:<pkgPath.TypeName>`
 - `explain`: `--all`
 
-## 4. Exit codes and static scope
+## Verify a checkout
+
+From the repository root, after building `bin/goort` above:
+
+```sh
+GOWORK=off ./bin/goort verify --fast --format=json --dir=examples/fullstack/backend
+```
+
+Fast mode runs incremental analysis and provisional contract checks. Read the stage results for details. Go build/vet/test, generation drift, strict TypeScript typechecking, and real HTTP E2E are outside Fast mode's scope.
+
+Full mode runs fresh analysis, checks the snapshots, and runs Go build/vet/test for a trusted candidate. It adds checks configured by flags such as `--openapi`, `--sdk-dir`, `--base-dir`, and `--base-contracts`. To follow the complete Bearer example, including the pinned toolchain setup and exact stage IDs, see the [example verification command](../../examples/fullstack/README.md#4-unified-verification-goort-verify).
+
+- `PASS` means the stage ran and passed. `NOT_APPLICABLE` is an unconfigured optional stage. `NOT_RUN` means a stage did not execute, and requiring an unconfigured or unavailable stage makes the run fail. `BLOCKED` can indicate that a stage needs isolation or another prerequisite.
+- Fast and Full report Trust Tier 0. `--candidate-trust=untrusted` blocks candidate-code execution stages without verified OS isolation. Full mode for a trusted checkout can run its Go code, so reserve it for code you trust to execute. [Verification scope](../evidence/p1b1/limitations.md)
+- `--format=json` includes the report in `data`, with `stageResults`, `overallStatus`, and `trustTier`. Check the stage IDs and statuses relevant to your change.
+
+## Exit codes and static scope
 
 | Exit Code | Meaning |
 |---:|---|
@@ -59,7 +79,7 @@ mkdir -p bin
 
 `Exit 0` verifies only the supported static scope (`runtimeRegistryParity` remains `NOT_RUN`, `businessAuthorization` remains `UNKNOWN`). Target `main()` / `init()` / handlers are never executed.
 
-### `goort gate`
+## Independent CI gate
 Runs the Independent Outer Harness Gate verification against a Candidate workspace using a trusted `ProtectedContext`, Approved Baseline, and Protected Policy:
 
 ```sh
