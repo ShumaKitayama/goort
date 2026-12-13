@@ -18,6 +18,7 @@ import (
 type CheckRequest struct {
 	Dir        string
 	AgentsPath string
+	Patterns   []string
 	BuildFlags []string
 	MaxLines   int
 }
@@ -185,6 +186,7 @@ func Check(ctx context.Context, req CheckRequest) (CheckReport, error) {
 	svc := agc.NewService()
 	chk := svc.Check(ctx, agc.CommonRequest{
 		Dir:        dirAbs,
+		Patterns:   req.Patterns,
 		BuildFlags: req.BuildFlags,
 		NoCache:    true,
 	})

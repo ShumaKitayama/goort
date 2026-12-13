@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json/v2"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -147,6 +148,86 @@ func TestP1b2b_AGENT01_FilteredEntrypointSelfCheck(t *testing.T) {
 	}
 	t.Chdir(filepath.Dir(outPath))
 	executeFencedGoortCommands(t, lines)
+}
+
+func TestP1b2b_AGENT01_BuildTagsAndPackagePatternsFromGuide(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	goortBin, _ := buildCLIBinaries(t)
+	t.Setenv("PATH", filepath.Dir(goortBin)+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	workspace, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	backend := filepath.Join(workspace, "backend")
+	if err := os.Mkdir(backend, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const app = `package fixture
+
+import (
+	"context"
+	"github.com/ShumaKitayama/goort"
+)
+
+type HealthOut struct {
+	OK bool ` + "`json:\"ok\"`" + `
+}
+
+func health(context.Context, goort.NoInput) (HealthOut, error) {
+	return HealthOut{OK: true}, nil
+}
+
+func NewApp() (*goort.App, error) {
+	return goort.New(goort.Options{AppID: "review-api"},
+		goort.PublicGet(goort.PublicSpec{ID: "review.health", Path: "/health"}, health),
+	)
+}
+`
+	writeTestBackend(t, backend, strings.ReplaceAll(app, "review", "other"))
+	tagged := filepath.Join(backend, "tagged")
+	if err := os.Mkdir(tagged, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tagged, "app.go"), []byte("//go:build guide_scope && guide_extra\n\n"+app), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(workspace)
+	code, stdout, stderr := runCLICapture(t, "gen", "agents", "--dir=backend",
+		"--tags=guide_scope guide_extra", "--out=Review Guide.md", "--max-lines=75", "--", "./tagged")
+	if code != 0 {
+		t.Fatalf("generate scoped guide (%d): %s%s", code, stdout, stderr)
+	}
+	guide, err := os.ReadFile("Review Guide.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(guide), "review.health") || strings.Contains(string(guide), "other.health") {
+		t.Fatalf("guide did not preserve the selected package scope:\n%s", guide)
+	}
+
+	foundSelfCheck := false
+	for _, line := range strings.Split(string(guide), "\n") {
+		if !strings.HasPrefix(line, "goort ") {
+			continue
+		}
+		foundSelfCheck = foundSelfCheck || strings.HasPrefix(line, "goort gen agents --check ")
+		cmd := exec.CommandContext(t.Context(), "/bin/sh", "-c", line)
+		output, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("run generated command %q: %v\n%s", line, err, output)
+		}
+		var envelope cliEnvelope
+		if err := json.Unmarshal(output, &envelope); err != nil {
+			t.Fatalf("decode generated command %q: %v\n%s", line, err, output)
+		}
+		if envelope.Status != "PASS" || envelope.ExitCode != 0 {
+			t.Fatalf("generated command %q returned %s (%d)", line, envelope.Status, envelope.ExitCode)
+		}
+	}
+	if !foundSelfCheck {
+		t.Fatal("no generated self-check command ran")
+	}
 }
 
 func executeFencedGoortCommands(t *testing.T, lines []string) {

@@ -67,6 +67,7 @@ func runGenAgents(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		chkRep, err := agentdoc.Check(runCtx, agentdoc.CheckRequest{
 			Dir:        cf.dir,
 			AgentsPath: outPath,
+			Patterns:   fs.Args(),
 			BuildFlags: cf.buildFlags(),
 			MaxLines:   maxLines,
 		})

@@ -150,6 +150,8 @@ func Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error) 
 		AuthScheme:       strings.TrimSpace(req.AuthScheme),
 		AuthCookieName:   strings.TrimSpace(req.AuthCookieName),
 		FilterEntrypoint: strings.TrimSpace(req.Entrypoint),
+		BuildFlags:       req.BuildFlags,
+		Patterns:         req.Patterns,
 		MaxLines:         maxLines,
 		Entrypoints:      epIDs,
 		Operations:       opIDs,
@@ -209,6 +211,8 @@ type renderParams struct {
 	AuthScheme       string
 	AuthCookieName   string
 	FilterEntrypoint string
+	BuildFlags       []string
+	Patterns         []string
 	MaxLines         int
 	Entrypoints      []string
 	Operations       []string
@@ -250,62 +254,93 @@ func renderAgentsMD(p renderParams) []byte {
 	b.WriteString("2. Assess impact on shared types or operations, inspect rule details with `goort explain`, edit Go code, and regenerate.\n")
 	b.WriteString("3. Re-run `goort verify` and `goort gen agents --check` before handoff.\n\n")
 
-	b.WriteString("```sh\n")
-	b.WriteString("goort check --format=json --dir=" + p.BackendRel + "\n")
-	if p.FirstOp != "" {
-		b.WriteString("goort impact --target=operation:" + p.FirstOp)
-		if p.FirstEntry != "" {
-			b.WriteString(" --entrypoint=" + p.FirstEntry)
+	writeAnalysisCommand := func(args []string, patterns []string) {
+		args = append(args, p.BuildFlags...)
+		if len(patterns) > 0 {
+			args = append(args, "--")
+			args = append(args, patterns...)
 		}
-		b.WriteString(" --format=json --dir=" + p.BackendRel + "\n")
+		writeShellCommand(&b, args)
+	}
+
+	b.WriteString("```sh\n")
+	checkArgs := []string{"goort", "check", "--format=json", "--dir=" + p.BackendRel}
+	if p.FilterEntrypoint != "" {
+		checkArgs = append(checkArgs, "--entrypoint="+p.FilterEntrypoint)
+	}
+	writeAnalysisCommand(checkArgs, p.Patterns)
+
+	if p.FirstOp != "" {
+		args := []string{"goort", "impact", "--target=operation:" + p.FirstOp}
+		if p.FirstEntry != "" {
+			args = append(args, "--entrypoint="+p.FirstEntry)
+		}
+		args = append(args, "--format=json", "--dir="+p.BackendRel)
+		writeAnalysisCommand(args, p.Patterns)
 	}
 	b.WriteString("goort explain GOORT-AGC-001 --format=json\n")
-	b.WriteString("goort verify --fast --format=json --dir=" + p.BackendRel + "\n")
+	// Fast verification intentionally evaluates the whole module.
+	writeAnalysisCommand([]string{"goort", "verify", "--fast", "--format=json", "--dir=" + p.BackendRel}, nil)
+
 	if p.FirstOpenAPI != "" && p.FirstEntry != "" {
-		b.WriteString("goort gen openapi --check --format=json --dir=" + p.BackendRel + " --entrypoint=" + p.FirstEntry)
+		args := []string{"goort", "gen", "openapi", "--check", "--format=json", "--dir=" + p.BackendRel, "--entrypoint=" + p.FirstEntry}
 		if p.AuthScheme != "" {
-			b.WriteString(" --auth-scheme=" + p.AuthScheme)
+			args = append(args, "--auth-scheme="+p.AuthScheme)
 		}
 		if p.AuthCookieName != "" {
-			b.WriteString(" --auth-cookie-name=" + p.AuthCookieName)
+			args = append(args, "--auth-cookie-name="+p.AuthCookieName)
 		}
-		b.WriteString(" --out=" + p.FirstOpenAPI + "\n")
+		args = append(args, "--out="+p.FirstOpenAPI)
+		writeAnalysisCommand(args, p.Patterns)
 	}
-	b.WriteString("goort gen agents --check --format=json --dir=" + p.BackendRel + " --out=" + p.AgentsFileName)
-	if p.FilterEntrypoint != "" {
-		b.WriteString(" --entrypoint=" + p.FilterEntrypoint)
-	}
-	if p.ContractsRel != "" {
-		b.WriteString(" --contracts=" + p.ContractsRel)
-	}
-	if len(p.OpenAPIRels) > 0 {
-		b.WriteString(" --openapi=" + strings.Join(p.OpenAPIRels, ","))
-	}
-	if len(p.SDKRels) > 0 {
-		b.WriteString(" --sdk-dir=" + strings.Join(p.SDKRels, ","))
-	}
-	if p.WorkflowRel != "" {
-		b.WriteString(" --workflow-doc=" + p.WorkflowRel)
-	}
-	if p.ReadmeRel != "" {
-		b.WriteString(" --readme=" + p.ReadmeRel)
-	}
-	if p.AuthScheme != "" {
-		b.WriteString(" --auth-scheme=" + p.AuthScheme)
-	}
-	if p.AuthCookieName != "" {
-		b.WriteString(" --auth-cookie-name=" + p.AuthCookieName)
+	args := []string{"goort", "gen", "agents", "--check", "--format=json", "--dir=" + p.BackendRel, "--out=" + p.AgentsFileName}
+	for _, opt := range []struct {
+		name, value string
+	}{
+		{"entrypoint", p.FilterEntrypoint},
+		{"contracts", p.ContractsRel},
+		{"openapi", strings.Join(p.OpenAPIRels, ",")},
+		{"sdk-dir", strings.Join(p.SDKRels, ",")},
+		{"workflow-doc", p.WorkflowRel},
+		{"readme", p.ReadmeRel},
+		{"auth-scheme", p.AuthScheme},
+		{"auth-cookie-name", p.AuthCookieName},
+	} {
+		if opt.value != "" {
+			args = append(args, "--"+opt.name+"="+opt.value)
+		}
 	}
 	if p.MaxLines > 0 && p.MaxLines != DefaultMaxLines {
-		fmt.Fprintf(&b, " --max-lines=%d", p.MaxLines)
+		args = append(args, fmt.Sprintf("--max-lines=%d", p.MaxLines))
 	}
-	b.WriteString("\n```\n\n")
+	writeAnalysisCommand(args, p.Patterns)
+	b.WriteString("```\n\n")
 
 	b.WriteString("## Boundaries\n\n")
 	b.WriteString("- Local CLI checks run at Trust Tier 0 and cannot approve merges or releases.\n")
 	b.WriteString("- Escalate `ESCALATE_TO_HUMAN` findings and Ratchet `REVIEW` decisions to a human reviewer.\n")
 
 	return []byte(b.String())
+}
+
+// writeShellCommand quotes each argument for the guide's POSIX shell examples.
+func writeShellCommand(b *strings.Builder, args []string) {
+	for i, arg := range args {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		if arg == "" || strings.ContainsFunc(arg, func(c rune) bool {
+			return !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' ||
+				strings.ContainsRune("_./=,+:@-", c))
+		}) {
+			b.WriteByte('\'')
+			b.WriteString(strings.ReplaceAll(arg, "'", `'\''`))
+			b.WriteByte('\'')
+		} else {
+			b.WriteString(arg)
+		}
+	}
+	b.WriteByte('\n')
 }
 
 func collectGraphTargets(graph agc.CanonicalGraph, filterEntrypoint string) ([]string, []string, error) {
