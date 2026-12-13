@@ -4,7 +4,7 @@
 - **Issue:** [#23](https://github.com/ShumaKitayama/goort/issues/23)
 - **Specification:** [P1b-2b specification](../rfc/v0.1-p1b2b-agent-repair-workflow-spec.md)
 - **Baseline Commit:** `726e69f8857ef2ab2c8e584fefdfcae12c5e7b94` (tree `932b6689047a9e11f64f2017dc79d747d235a428`)
-- **Implementation Commit:** `c739b06d9b9801e0f0d65749e246d0fa15ef298c` (tree `3f9c01c441641515ee8e288948988857b5eeb31e`)
+- **Implementation Commit:** `2174fa58c2ba57c836fd085cff8f21547fbbb217` (tree `3423a2a7fba94a45c61d42d986d7622a7caf97e9`)
 
 ## Context
 
@@ -15,6 +15,7 @@ Coding agents working on GOort applications need a concise, accurate navigation 
 1. **Thin `AGENTS.md` Generator and Checker (`tools/internal/agentdoc`, `goort gen agents`):**
    - `goort gen agents` uses Fresh AGC (`NoCache: true`) to render a deterministic `AGENTS.md` strictly capped at `<= 100` lines (default `DefaultMaxLines = 100`, 39 lines for `examples/fullstack/AGENTS.md`) linking to canonical contract snapshots, OpenAPI specs, generated TypeScript SDKs, README, and [AI repair workflow](../cli/ai-workflow.md).
    - `goort gen agents --check` performs read-only validation of line count, local Markdown references, fenced `goort` subcommands and flags, concrete path/entrypoint/operation/rule targets against Fresh AGC, and forbids self-approval/trust-escalation flags.
+   - Generated commands carry the build tags and package patterns needed to reproduce the guide. The guide’s Fast check still evaluates the whole module with the same build tags.
 2. **Canonical Agent Doc Rules (`tools/internal/agc/catalog.go`):**
    - Added `GOORT-AGENT-001` through `GOORT-AGENT-005` so `goort explain <ruleId> --format=json` and `goort explain --all` describe line-budget, stale-link, CLI-syntax, stale-target, and self-approval-flag violations with actionable `sourceLocation` (`file`, `line`, `column`) and `nextAction: FIX`.
 3. **Structured Repair Loop and Approval Boundary (`docs/cli/ai-workflow.md`, `docs/cli/reference.md`):**
