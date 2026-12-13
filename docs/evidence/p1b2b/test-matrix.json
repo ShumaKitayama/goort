@@ -1,0 +1,65 @@
+{
+  "phase": "P1b-2b",
+  "issue": 23,
+  "baselineCommit": "726e69f8857ef2ab2c8e584fefdfcae12c5e7b94",
+  "baselineTree": "932b6689047a9e11f64f2017dc79d747d235a428",
+  "implementationCommit": "88f173df1e16249e7b6ee37f044652001469bf69",
+  "implementationTree": "1c009463a75f1f01f91a6999b515898a76c0ef7e",
+  "requirements": [
+    {
+      "id": "AGENT-01",
+      "description": "Count lines in examples/fullstack/AGENTS.md (<= 100), verify all references exist, and execute all example goort commands through the CLI.",
+      "testName": "TestP1b2b_AGENT01_ExampleAgentsMD",
+      "entryPoint": "tools/internal/cli/p1b2b_acceptance_test.go",
+      "expectedResult": "Line count <= 100 (actual 39), all links exist, goort gen agents --check and all fenced goort commands exit 0 with PASS.",
+      "actualResult": "PASS (39/100 lines; gen agents --check and all 6 fenced goort commands exited 0 with PASS).",
+      "exitCode": 0,
+      "status": "PASS",
+      "evidencePath": "docs/evidence/p1b2b/verification-after.log"
+    },
+    {
+      "id": "AGENT-02",
+      "description": "Run CLI on clean and violating fixtures; verify JSON contains operationId, ruleId, sourceLocation, scope, and nextAction, and exit status distinguishes violation from clean.",
+      "testName": "TestP1b2b_AGENT02_StructuredDiagnostics",
+      "entryPoint": "tools/internal/cli/p1b2b_acceptance_test.go",
+      "expectedResult": "Clean check exits 0 (PASS); violation check and verify --fast exit 1 (VIOLATED/FAIL) with operationId, ruleId, sourceLocation, scope, and nextAction.",
+      "actualResult": "PASS (clean exited 0; violation exited 1 with tasks.list, ruleId, sourceLocation, scope, and nextAction=FIX).",
+      "exitCode": 0,
+      "status": "PASS",
+      "evidencePath": "docs/evidence/p1b2b/verification-after.log"
+    },
+    {
+      "id": "AGENT-03",
+      "description": "Verify FIX, ESCALATE_TO_HUMAN, and RETRY_ENVIRONMENT fixtures; confirm skipped required work cannot PASS and workflow cannot grant approval.",
+      "testName": "TestP1b2b_AGENT03_NextActionsAndApprovalBoundary",
+      "entryPoint": "tools/internal/cli/p1b2b_acceptance_test.go",
+      "expectedResult": "GOORT-PRIV-003 emits ESCALATE_TO_HUMAN; in-flight mutation emits RETRY_ENVIRONMENT and non-zero exit; --exclude-stage on mandatory stage and self-approval flags exit 2; trustTier=0.",
+      "actualResult": "PASS (all three nextActions verified, mandatory stage exclusion and self-approval flags rejected with exit 2, trustTier=0).",
+      "exitCode": 0,
+      "status": "PASS",
+      "evidencePath": "docs/evidence/p1b2b/verification-after.log"
+    },
+    {
+      "id": "AGENT-04",
+      "description": "Mutate AGENTS.md with stale references, unknown CLI flags, stale operation targets, >100 lines, and self-approval flags; confirm check fails with actionable sourceLocation.",
+      "testName": "TestP1b2b_AGENT04_StaleReferenceAndCommandDetection",
+      "entryPoint": "tools/internal/cli/p1b2b_acceptance_test.go",
+      "expectedResult": "goort gen agents --check exits 1 (VIOLATED) with GOORT-AGENT-001..005 diagnostics, non-empty file/line/column, and nextAction=FIX.",
+      "actualResult": "PASS (exited 1 with VIOLATED and actionable sourceLocation + nextAction=FIX; unit test TestCheck_DetectsLineLimitStaleRefsAndCommands also verified all 5 rules).",
+      "exitCode": 0,
+      "status": "PASS",
+      "evidencePath": "docs/evidence/p1b2b/verification-after.log"
+    },
+    {
+      "id": "AGENT-05",
+      "description": "In a separate work session, use docs and CLI to locate, explain, fix a seeded violation, and re-verify.",
+      "testName": "Independent Repair Subagent Session + Post-Repair CLI Verification",
+      "entryPoint": "docs/evidence/p1b2b/agent05-repair-session.log",
+      "expectedResult": "Subagent detects GOORT-AUTH-001 on tasks.create, explains rule, restores Permission: \"tasks:write\", and re-runs check, verify --fast, gen agents --check, and go test -race to PASS.",
+      "actualResult": "PASS (diagnosed GOORT-AUTH-001 at routes.go:96:20, restored Permission: \"tasks:write\", post-repair check/verify/gen agents --check/go test -race all exited 0).",
+      "exitCode": 0,
+      "status": "PASS",
+      "evidencePath": "docs/evidence/p1b2b/agent05-repair-session.log"
+    }
+  ]
+}
