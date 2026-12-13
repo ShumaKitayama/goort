@@ -3,8 +3,8 @@
   "issue": 23,
   "baselineCommit": "726e69f8857ef2ab2c8e584fefdfcae12c5e7b94",
   "baselineTree": "932b6689047a9e11f64f2017dc79d747d235a428",
-  "implementationCommit": "88f173df1e16249e7b6ee37f044652001469bf69",
-  "implementationTree": "1c009463a75f1f01f91a6999b515898a76c0ef7e",
+  "implementationCommit": "c739b06d9b9801e0f0d65749e246d0fa15ef298c",
+  "implementationTree": "3f9c01c441641515ee8e288948988857b5eeb31e",
   "environment": {
     "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "arch": "arm64",
@@ -20,12 +20,12 @@
       "log": "docs/evidence/p1b2b/verification-before.log"
     },
     {
-      "command": "./scripts/verify_p1b2b.sh (on implementation 88f173d)",
+      "command": "./scripts/verify_p1b2b.sh (on implementation c739b06)",
       "exitCode": 0,
       "log": "docs/evidence/p1b2b/verification-after.log"
     },
     {
-      "command": "AGENT-05 independent repair subagent + post-repair CLI verification",
+      "command": "AGENT-05 complete discovery, diagnosis, repair, and post-repair verification (c739b06)",
       "exitCode": 0,
       "log": "docs/evidence/p1b2b/agent05-repair-session.log"
     }
@@ -38,15 +38,15 @@
   "artifacts": [
     {
       "path": "docs/adr/ADR-039-p1b2b-agent-interface-and-repair-workflow.md",
-      "sha256": "2d11bd99b43e388fb285615f0dffa94d5333f806210eaa433d6f41098291ac33"
+      "sha256": "932a150cb8f466e6a3ccad4782afa8ff860774618a4df5b2b1fe9779bf1eb6f7"
     },
     {
       "path": "docs/evidence/p1b2b/review-handoff.md",
-      "sha256": "c9a1a15675b6b16f0e053163513ef1acd2449cc9de872f7aa428d10b6dfe9101"
+      "sha256": "3668ed67e140500921a2ddfe34ab62297d133c773a1600a79e934f5031058686"
     },
     {
       "path": "docs/evidence/p1b2b/test-matrix.json",
-      "sha256": "03cd450c8266eb69e47c72b58c7e65074cc867a76d804133fd240f9b1e819cdb"
+      "sha256": "3ede17868fdcf5db1f51510f72877a124a95ed57ec7bac0df3de3c3a775a3986"
     },
     {
       "path": "docs/evidence/p1b2b/limitations.md",
@@ -58,15 +58,15 @@
     },
     {
       "path": "docs/evidence/p1b2b/verification-after.log",
-      "sha256": "6dc94bdee752ce2b6255acfcc36343257dce72b113860f0c11caeb2b928fa046"
+      "sha256": "648fc68cd102461bfb9e49aeb5c9e06f0b58019b0745794ec1ba8219a03bb1a2"
     },
     {
       "path": "docs/evidence/p1b2b/agent01-agents-check.json",
-      "sha256": "3fef07f302ad13593cc6bfaf103dd4ab530063eb853a657129237b014c02d9c8"
+      "sha256": "056d1abf8b4c74aafb104cc607e4e26520e99c96dd30eb11dde201c90d3802b3"
     },
     {
       "path": "docs/evidence/p1b2b/agent05-repair-session.log",
-      "sha256": "a4cdbf3ef673493b189c88a23f6978ac9ba61de1628a0ae6fb9bcc49eaa15690"
+      "sha256": "e6c249cd399a95fa8005d29df59772fd879c4eaf5bf6036518222ccf15ebc95b"
     }
   ]
 }

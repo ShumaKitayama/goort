@@ -3,16 +3,16 @@
   "issue": 23,
   "baselineCommit": "726e69f8857ef2ab2c8e584fefdfcae12c5e7b94",
   "baselineTree": "932b6689047a9e11f64f2017dc79d747d235a428",
-  "implementationCommit": "88f173df1e16249e7b6ee37f044652001469bf69",
-  "implementationTree": "1c009463a75f1f01f91a6999b515898a76c0ef7e",
+  "implementationCommit": "c739b06d9b9801e0f0d65749e246d0fa15ef298c",
+  "implementationTree": "3f9c01c441641515ee8e288948988857b5eeb31e",
   "requirements": [
     {
       "id": "AGENT-01",
       "description": "Count lines in examples/fullstack/AGENTS.md (<= 100), verify all references exist, and execute all example goort commands through the CLI.",
-      "testName": "TestP1b2b_AGENT01_ExampleAgentsMD",
+      "testName": "TestP1b2b_AGENT01_ExampleAgentsMD, TestP1b2b_AGENT01_FilteredEntrypointSelfCheck",
       "entryPoint": "tools/internal/cli/p1b2b_acceptance_test.go",
-      "expectedResult": "Line count <= 100 (actual 39), all links exist, goort gen agents --check and all fenced goort commands exit 0 with PASS.",
-      "actualResult": "PASS (39/100 lines; gen agents --check and all 6 fenced goort commands exited 0 with PASS).",
+      "expectedResult": "Line count <= 100 (actual 39), all links exist, goort gen agents --check and all fenced goort commands (including filtered --entrypoint runs) exit 0 with PASS.",
+      "actualResult": "PASS (39/100 lines; both standard and --entrypoint=tasks-bearer-api self-check commands exited 0 with PASS).",
       "exitCode": 0,
       "status": "PASS",
       "evidencePath": "docs/evidence/p1b2b/verification-after.log"
