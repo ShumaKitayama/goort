@@ -1,34 +1,51 @@
 # AI agent workflow guide
 
-GOort provides a deterministic, read-only CLI feedback loop for any coding agent (Codex, Cursor, Claude Code, Antigravity, or CI scripts) without requiring an IDE plugin or MCP server.
+GOort gives coding agents (Codex, Cursor, Claude Code, Antigravity, or CI scripts) a deterministic, read-only CLI loop. No IDE plugin or MCP server is needed.
 
-## Standard feedback loop
+## Repair loop
 
 ```text
-Understand (graph) -> Assess Impact (impact) -> Modify -> Check (check) -> Explain (explain) -> Repair -> Recheck (check)
+check / verify --fast -> impact -> explain -> edit Go -> regenerate -> verify --full & gen agents --check
 ```
 
-1. Understand a single operation with minimal context:
-   ```sh
-   goort graph --entrypoint=public-api --operation=orders.create --format=json
-   ```
-2. Assess static impact before editing a shared DTO or package:
-   ```sh
-   goort impact --target=type:example.com/app/shared/dto.ContactIn --format=json
-   ```
-3. Verify changes statically:
+1. Inspect contracts and diagnostics:
    ```sh
    goort check --format=json
+   goort verify --fast --format=json
    ```
-   Inspect `diagnostics[].nextAction`:
+   Read `diagnostics[].ruleId`, `diagnostics[].sourceLocation`, `scope`, and `diagnostics[].nextAction` (or `nextActions[]` in `verify`):
    - `FIX`: fixable in code using `remediation` and `goort explain <ruleId> --format=json`.
-   - `ESCALATE_TO_HUMAN`: requires human security or architecture review (e.g., `GOORT-PRIV-003`).
-   - `RETRY_ENVIRONMENT`: transient environment or in-flight mutation.
-4. Confirm without AGC cache during final verification:
+   - `ESCALATE_TO_HUMAN`: requires human security or architecture approval (for example, `GOORT-PRIV-003` or Ratchet `REVIEW`). Do not work around it.
+   - `RETRY_ENVIRONMENT`: transient environment or in-flight file mutation. Re-run once the workspace settles.
+   - `NONE`: no action needed.
+
+2. Check blast radius before editing a shared type or operation:
    ```sh
-   goort check --no-cache --format=json
+   goort impact --target=operation:<operationId> --format=json
+   goort impact --target=type:<pkgPath.TypeName> --format=json
    ```
-5. Integrate with standard Go tooling:
+
+3. Read rule details and safe patterns:
    ```sh
-   go vet -vettool=bin/goort-vet ./...
+   goort explain <ruleId> --format=json
    ```
+
+4. Edit Go code, then regenerate downstream contracts if needed:
+   ```sh
+   goort snapshot --write
+   goort gen openapi --out=<openapi.json>
+   goort gen sdk --out=<sdk-dir>
+   goort gen agents --out=AGENTS.md
+   ```
+
+5. Run final read-only checks before handoff:
+   ```sh
+   goort verify --full --sequential --format=json
+   goort gen agents --check --format=json --out=AGENTS.md
+   ```
+
+## Limits and approval boundary
+
+- `goort check` and `goort verify --fast` run static and provisional checks only. They report `runtimeRegistryParity: NOT_RUN` and `businessAuthorization: UNKNOWN`.
+- `goort verify --full` marks unconfigured stages as `NOT_RUN` or `NOT_APPLICABLE`. Required stages that are `NOT_RUN`, `UNKNOWN`, `FAIL`, `ERROR`, or `BLOCKED` prevent `PASS`.
+- Local CLI runs stay at Trust Tier 0. Never pass self-approval flags (`--approved`, `--trusted`, `--trust-tier`, `--skip-required-verification`); the CLI rejects them with exit code `2`. Merge and release approval belongs to the independent reviewer and project owner.

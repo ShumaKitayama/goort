@@ -1,0 +1,72 @@
+{
+  "phase": "P1b-2b",
+  "issue": 23,
+  "baselineCommit": "726e69f8857ef2ab2c8e584fefdfcae12c5e7b94",
+  "baselineTree": "932b6689047a9e11f64f2017dc79d747d235a428",
+  "implementationCommit": "585c6af2a1648a25937b3d423ef84815e2b256f2",
+  "implementationTree": "eb60dce9d54fb2bc4de46a1ef8e40356bb5504f0",
+  "environment": {
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "arch": "arm64",
+    "go": "go version go1.27.4 darwin/arm64",
+    "node": "v26.12.0",
+    "npm": "11.20.0",
+    "oasdiff": "v1.42.0"
+  },
+  "commands": [
+    {
+      "command": "./scripts/verify_p1b1.sh (on baseline 726e69f)",
+      "exitCode": 0,
+      "log": "docs/evidence/p1b2b/verification-before.log"
+    },
+    {
+      "command": "./scripts/verify_p1b2b.sh (on implementation 585c6af)",
+      "exitCode": 0,
+      "log": "docs/evidence/p1b2b/verification-after.log"
+    },
+    {
+      "command": "AGENT-05 separate repair and verification session (on implementation 585c6af)",
+      "exitCode": 0,
+      "log": "docs/evidence/p1b2b/agent05-repair-session.log"
+    }
+  ],
+  "notRun": [],
+  "reproduceForIndependentReview": [
+    "export PATH=\"$(go env GOROOT)/bin:${PATH}\"",
+    "./scripts/verify_p1b2b.sh"
+  ],
+  "artifacts": [
+    {
+      "path": "docs/adr/ADR-039-p1b2b-agent-interface-and-repair-workflow.md",
+      "sha256": "c95af97b5d587a49e17c7a1e52bb577e2bcb53cfb09253f94b54d80b27abdf20"
+    },
+    {
+      "path": "docs/evidence/p1b2b/review-handoff.md",
+      "sha256": "3f89f8f622833f0a6acf0e64c30b77f511218784def1a7d1fe8710a4e8570c77"
+    },
+    {
+      "path": "docs/evidence/p1b2b/test-matrix.json",
+      "sha256": "270db0325b8ef158eb2faf3d0149f84e5a8f10078fb9c773405f3c248663fefe"
+    },
+    {
+      "path": "docs/evidence/p1b2b/limitations.md",
+      "sha256": "370dac6161a4e7a99e16f0dacf9522e20d77c96cd5a0b7146061d1aac73ca51c"
+    },
+    {
+      "path": "docs/evidence/p1b2b/verification-before.log",
+      "sha256": "538f2943bef723271588bc4c6faada14e815bad023931741bba40b37620e5e1f"
+    },
+    {
+      "path": "docs/evidence/p1b2b/verification-after.log",
+      "sha256": "128c2d12da4141617cc250f6e0b8a26a8da8f4c59b59653262545e7f66c3a76c"
+    },
+    {
+      "path": "docs/evidence/p1b2b/agent01-agents-check.json",
+      "sha256": "f551ee26c431cd83398456b2ee0e7c0c0b0f8388d02b92dfacc64358576e4616"
+    },
+    {
+      "path": "docs/evidence/p1b2b/agent05-repair-session.log",
+      "sha256": "e3a9b0aed586d038b739e4df8a2bd979edbd38280cc192b7bbea83d986224077"
+    }
+  ]
+}
