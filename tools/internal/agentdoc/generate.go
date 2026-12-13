@@ -102,7 +102,7 @@ func Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error) 
 		return out, errors.New("static analysis reported mandatory UNKNOWN items")
 	}
 
-	epIDs, opIDs, err := collectGraphTargets(chk.Analysis.Graph, req.Entrypoint)
+	epIDs, opIDs, impact, err := collectGraphTargets(chk.Analysis.Graph, req.Entrypoint)
 	if err != nil {
 		return out, err
 	}
@@ -157,7 +157,7 @@ func Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error) 
 		Operations:       opIDs,
 		FirstOpenAPI:     firstOrEmpty(relOpenAPI),
 		FirstEntry:       firstOrEmpty(epIDs),
-		FirstOp:          firstOrEmpty(opIDs),
+		Impact:           impact,
 	})
 
 	lineCount := countLines(content)
@@ -218,7 +218,7 @@ type renderParams struct {
 	Operations       []string
 	FirstOpenAPI     string
 	FirstEntry       string
-	FirstOp          string
+	Impact           agc.ContractOperation
 }
 
 func renderAgentsMD(p renderParams) []byte {
@@ -270,10 +270,10 @@ func renderAgentsMD(p renderParams) []byte {
 	}
 	writeAnalysisCommand(checkArgs, p.Patterns)
 
-	if p.FirstOp != "" {
-		args := []string{"goort", "impact", "--target=operation:" + p.FirstOp}
-		if p.FirstEntry != "" {
-			args = append(args, "--entrypoint="+p.FirstEntry)
+	if p.Impact.OperationID != "" {
+		args := []string{"goort", "impact", "--target=operation:" + p.Impact.OperationID}
+		if p.Impact.EntrypointID != "" {
+			args = append(args, "--entrypoint="+p.Impact.EntrypointID)
 		}
 		args = append(args, "--format=json", "--dir="+p.BackendRel)
 		writeAnalysisCommand(args, p.Patterns)
@@ -343,7 +343,8 @@ func writeShellCommand(b *strings.Builder, args []string) {
 	b.WriteByte('\n')
 }
 
-func collectGraphTargets(graph agc.CanonicalGraph, filterEntrypoint string) ([]string, []string, error) {
+func collectGraphTargets(graph agc.CanonicalGraph, filterEntrypoint string) ([]string, []string, agc.ContractOperation, error) {
+	var impact agc.ContractOperation
 	epSet := make(map[string]struct{})
 	opSet := make(map[string]struct{})
 	for _, ep := range graph.ContractEntrypoints {
@@ -353,13 +354,17 @@ func collectGraphTargets(graph agc.CanonicalGraph, filterEntrypoint string) ([]s
 		epSet[ep.EntrypointID] = struct{}{}
 	}
 	if filterEntrypoint != "" && len(epSet) == 0 {
-		return nil, nil, fmt.Errorf("entrypoint %q not found", filterEntrypoint)
+		return nil, nil, impact, fmt.Errorf("entrypoint %q not found", filterEntrypoint)
 	}
 	for _, op := range graph.ContractOperations {
 		if filterEntrypoint != "" && op.EntrypointID != filterEntrypoint {
 			continue
 		}
 		opSet[op.OperationID] = struct{}{}
+		if impact.OperationID == "" || op.OperationID < impact.OperationID ||
+			(op.OperationID == impact.OperationID && op.EntrypointID < impact.EntrypointID) {
+			impact = op
+		}
 	}
 	eps := make([]string, 0, len(epSet))
 	for id := range epSet {
@@ -371,7 +376,7 @@ func collectGraphTargets(graph agc.CanonicalGraph, filterEntrypoint string) ([]s
 		ops = append(ops, id)
 	}
 	slices.Sort(ops)
-	return eps, ops, nil
+	return eps, ops, impact, nil
 }
 
 func slashRelAbs(baseDir, target string) string {

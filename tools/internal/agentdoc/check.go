@@ -195,12 +195,15 @@ func Check(ctx context.Context, req CheckRequest) (CheckReport, error) {
 		return rep, chk.Analysis.LoadErr
 	}
 	epSet := make(map[string]struct{})
-	opSet := make(map[string]struct{})
+	opEntrypoints := make(map[string]map[string]struct{})
 	for _, ep := range chk.Analysis.Graph.ContractEntrypoints {
 		epSet[ep.EntrypointID] = struct{}{}
 	}
 	for _, op := range chk.Analysis.Graph.ContractOperations {
-		opSet[op.OperationID] = struct{}{}
+		if opEntrypoints[op.OperationID] == nil {
+			opEntrypoints[op.OperationID] = make(map[string]struct{})
+		}
+		opEntrypoints[op.OperationID][op.EntrypointID] = struct{}{}
 	}
 	for id := range epSet {
 		rep.Entrypoints = append(rep.Entrypoints, id)
@@ -225,7 +228,7 @@ func Check(ctx context.Context, req CheckRequest) (CheckReport, error) {
 		trimmed := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmed, "```") {
 			if inFence {
-				checked := validateCodeBlock(fenceLines, relFile, agentsDir, epSet, opSet, &rep.Diagnostics)
+				checked := validateCodeBlock(fenceLines, relFile, agentsDir, epSet, opEntrypoints, &rep.Diagnostics)
 				rep.CheckedCommands += checked
 				fenceLines = nil
 				inFence = false
@@ -271,7 +274,7 @@ type codeLine struct {
 	text    string
 }
 
-func validateCodeBlock(lines []codeLine, relFile, agentsDir string, epSet, opSet map[string]struct{}, diags *[]agc.Diagnostic) int {
+func validateCodeBlock(lines []codeLine, relFile, agentsDir string, epSet map[string]struct{}, opEntrypoints map[string]map[string]struct{}, diags *[]agc.Diagnostic) int {
 	checked := 0
 	for i := 0; i < len(lines); i++ {
 		trimmed := strings.TrimSpace(lines[i].text)
@@ -299,12 +302,12 @@ func validateCodeBlock(lines []codeLine, relFile, agentsDir string, epSet, opSet
 			continue
 		}
 		checked++
-		validateGoortCommand(tokens, startLine, 1, relFile, agentsDir, epSet, opSet, diags)
+		validateGoortCommand(tokens, startLine, 1, relFile, agentsDir, epSet, opEntrypoints, diags)
 	}
 	return checked
 }
 
-func validateGoortCommand(tokens []string, lineNum, col int, relFile, agentsDir string, epSet, opSet map[string]struct{}, diags *[]agc.Diagnostic) {
+func validateGoortCommand(tokens []string, lineNum, col int, relFile, agentsDir string, epSet map[string]struct{}, opEntrypoints map[string]map[string]struct{}, diags *[]agc.Diagnostic) {
 	if len(tokens) < 2 {
 		return
 	}
@@ -337,6 +340,7 @@ func validateGoortCommand(tokens []string, lineNum, col int, relFile, agentsDir 
 	}
 
 	var positional []string
+	var entrypoint, target string
 	for i := argStart; i < len(tokens); i++ {
 		tok := tokens[i]
 		if tok == "--" {
@@ -382,6 +386,12 @@ func validateGoortCommand(tokens []string, lineNum, col int, relFile, agentsDir 
 			i++
 			val = tokens[i]
 		}
+		switch name {
+		case "entrypoint":
+			entrypoint = val
+		case "target":
+			target = val
+		}
 		if isPlaceholder(val) {
 			continue
 		}
@@ -417,7 +427,7 @@ func validateGoortCommand(tokens []string, lineNum, col int, relFile, agentsDir 
 		}
 		if name == "target" && val != "" {
 			if opID, ok := strings.CutPrefix(val, "operation:"); ok && !isPlaceholder(opID) {
-				if _, exists := opSet[opID]; !exists {
+				if _, exists := opEntrypoints[opID]; !exists {
 					*diags = append(*diags, agentDiag(
 						"GOORT-AGENT-004",
 						relFile, lineNum, col,
@@ -426,6 +436,21 @@ func validateGoortCommand(tokens []string, lineNum, col int, relFile, agentsDir 
 					))
 				}
 			}
+		}
+	}
+
+	if cmdKey == "impact" {
+		opID, isOperation := strings.CutPrefix(target, "operation:")
+		owners := opEntrypoints[opID]
+		_, knownEntrypoint := epSet[entrypoint]
+		_, owns := owners[entrypoint]
+		if isOperation && len(owners) > 0 && knownEntrypoint && !owns {
+			*diags = append(*diags, agentDiag(
+				"GOORT-AGENT-004",
+				relFile, lineNum, col,
+				fmt.Sprintf("operation %q is not declared by entrypoint %q", opID, entrypoint),
+				"Select an entrypoint that declares the operation or regenerate AGENTS.md with `goort gen agents`.",
+			))
 		}
 	}
 

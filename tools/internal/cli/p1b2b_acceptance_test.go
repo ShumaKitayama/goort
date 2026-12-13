@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"encoding/json/v2"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -179,12 +180,12 @@ func health(context.Context, goort.NoInput) (HealthOut, error) {
 }
 
 func NewApp() (*goort.App, error) {
-	return goort.New(goort.Options{AppID: "review-api"},
-		goort.PublicGet(goort.PublicSpec{ID: "review.health", Path: "/health"}, health),
+	return goort.New(goort.Options{AppID: "beta-api"},
+		goort.PublicGet(goort.PublicSpec{ID: "alpha.health", Path: "/health"}, health),
 	)
 }
 `
-	writeTestBackend(t, backend, strings.ReplaceAll(app, "review", "other"))
+	writeTestBackend(t, backend, strings.NewReplacer("beta-api", "outside-api", "alpha.health", "outside.health").Replace(app))
 	tagged := filepath.Join(backend, "tagged")
 	if err := os.Mkdir(tagged, 0o755); err != nil {
 		t.Fatal(err)
@@ -192,9 +193,17 @@ func NewApp() (*goort.App, error) {
 	if err := os.WriteFile(filepath.Join(tagged, "app.go"), []byte("//go:build guide_scope && guide_extra\n\n"+app), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	second := filepath.Join(tagged, "second")
+	if err := os.Mkdir(second, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	secondApp := strings.NewReplacer("beta-api", "alpha-api", "alpha.health", "zeta.health").Replace(app)
+	if err := os.WriteFile(filepath.Join(second, "app.go"), []byte("//go:build guide_scope && guide_extra\n\n"+secondApp), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	t.Chdir(workspace)
 	code, stdout, stderr := runCLICapture(t, "gen", "agents", "--dir=backend",
-		"--tags=guide_scope guide_extra", "--out=Review Guide.md", "--max-lines=75", "--", "./tagged")
+		"--tags=guide_scope guide_extra", "--out=Review Guide.md", "--max-lines=75", "--", "./tagged/...")
 	if code != 0 {
 		t.Fatalf("generate scoped guide (%d): %s%s", code, stdout, stderr)
 	}
@@ -202,9 +211,50 @@ func NewApp() (*goort.App, error) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(guide), "review.health") || strings.Contains(string(guide), "other.health") {
+	if !strings.Contains(string(guide), "alpha.health") || !strings.Contains(string(guide), "zeta.health") || strings.Contains(string(guide), "outside.health") {
 		t.Fatalf("guide did not preserve the selected package scope:\n%s", guide)
 	}
+
+	t.Run("reject mismatched impact target", func(t *testing.T) {
+		lines := strings.Split(string(guide), "\n")
+		var checkLine string
+		for i, line := range lines {
+			if strings.HasPrefix(line, "goort impact ") {
+				lines[i] = "goort impact --entrypoint alpha-api --target=operation:alpha.health --format=json --dir=backend"
+			}
+			if strings.HasPrefix(line, "goort gen agents --check ") {
+				checkLine = line
+			}
+		}
+		if checkLine == "" {
+			t.Fatal("missing generated self-check")
+		}
+		if err := os.WriteFile("Review Guide.md", []byte(strings.Join(lines, "\n")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := os.WriteFile("Review Guide.md", guide, 0o644); err != nil {
+				t.Error(err)
+			}
+		})
+		cmd := exec.CommandContext(t.Context(), "/bin/sh", "-c", checkLine)
+		output, err := cmd.CombinedOutput()
+		exitErr, ok := errors.AsType[*exec.ExitError](err)
+		if !ok || exitErr.ExitCode() != 1 {
+			t.Fatalf("mismatched impact check: %v\n%s", err, output)
+		}
+		var envelope cliEnvelope
+		if err := json.Unmarshal(output, &envelope); err != nil {
+			t.Fatalf("decode mismatched impact check: %v\n%s", err, output)
+		}
+		if envelope.Status != "VIOLATED" || len(envelope.Diagnostics) != 1 {
+			t.Fatalf("expected one violation: %s", output)
+		}
+		diag := envelope.Diagnostics[0]
+		if diag.RuleID != "GOORT-AGENT-004" || diag.SourceLocation.Line == 0 || diag.NextAction != "FIX" {
+			t.Fatalf("expected actionable target diagnostic: %+v", diag)
+		}
+	})
 
 	foundSelfCheck := false
 	for _, line := range strings.Split(string(guide), "\n") {
