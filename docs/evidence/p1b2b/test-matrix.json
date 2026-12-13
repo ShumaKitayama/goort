@@ -3,16 +3,16 @@
   "issue": 23,
   "baselineCommit": "726e69f8857ef2ab2c8e584fefdfcae12c5e7b94",
   "baselineTree": "932b6689047a9e11f64f2017dc79d747d235a428",
-  "implementationCommit": "2174fa58c2ba57c836fd085cff8f21547fbbb217",
-  "implementationTree": "3423a2a7fba94a45c61d42d986d7622a7caf97e9",
+  "implementationCommit": "585c6af2a1648a25937b3d423ef84815e2b256f2",
+  "implementationTree": "eb60dce9d54fb2bc4de46a1ef8e40356bb5504f0",
   "requirements": [
     {
       "id": "AGENT-01",
       "description": "Count lines in examples/fullstack/AGENTS.md (<= 100), verify all references exist, and execute all example goort commands through the CLI.",
       "testName": "TestP1b2b_AGENT01_ExampleAgentsMD, TestP1b2b_AGENT01_FilteredEntrypointSelfCheck, TestP1b2b_AGENT01_BuildTagsAndPackagePatternsFromGuide",
       "entryPoint": "tools/internal/cli/p1b2b_acceptance_test.go",
-      "expectedResult": "The example guide stays within 100 lines and its links resolve. Default, entrypoint-filtered, and build-tag and package-filtered guide commands run verbatim and report PASS.",
-      "actualResult": "PASS (39/100 lines in the default guide; default and entrypoint-filtered commands passed; every command in the guide generated with two build tags, one package, a 75-line limit, and an output name containing a space exited 0 with PASS).",
+      "expectedResult": "The example guide stays within 100 lines and its links resolve. Run each generated command verbatim, including when entrypoint and operation IDs sort in different orders. All commands report PASS.",
+      "actualResult": "PASS (39/100 lines in the example guide). The real shell ran every command from the scoped guide with two build tags, two entrypoints with crossed IDs, a 75-line limit, and a space in the output name.",
       "exitCode": 0,
       "status": "PASS",
       "evidencePath": "docs/evidence/p1b2b/verification-after.log"
@@ -41,11 +41,11 @@
     },
     {
       "id": "AGENT-04",
-      "description": "Mutate AGENTS.md with stale references, unknown CLI flags, stale operation targets, >100 lines, and self-approval flags; confirm check fails with actionable sourceLocation.",
-      "testName": "TestP1b2b_AGENT04_StaleReferenceAndCommandDetection",
+      "description": "Mutate AGENTS.md with stale references, unknown CLI flags, stale operation targets, >100 lines, and self-approval flags; confirm check fails with actionable sourceLocation. Check that a real operation paired with a different real entrypoint is rejected.",
+      "testName": "TestP1b2b_AGENT04_StaleReferenceAndCommandDetection, TestP1b2b_AGENT01_BuildTagsAndPackagePatternsFromGuide/reject_mismatched_impact_target",
       "entryPoint": "tools/internal/cli/p1b2b_acceptance_test.go",
       "expectedResult": "goort gen agents --check exits 1 (VIOLATED) with GOORT-AGENT-001..005 diagnostics, non-empty file/line/column, and nextAction=FIX.",
-      "actualResult": "PASS (exited 1 with VIOLATED and actionable sourceLocation + nextAction=FIX; unit test TestCheck_DetectsLineLimitStaleRefsAndCommands also verified all 5 rules).",
+      "actualResult": "PASS (exited 1 with VIOLATED and actionable sourceLocation + nextAction=FIX; unit test TestCheck_DetectsLineLimitStaleRefsAndCommands also verified all 5 rules). The mismatched pair returned GOORT-AGENT-004 with a source line and nextAction=FIX.",
       "exitCode": 0,
       "status": "PASS",
       "evidencePath": "docs/evidence/p1b2b/verification-after.log"
@@ -56,11 +56,11 @@
       "testName": "Independent Repair Subagent Session + Post-Repair CLI Verification",
       "entryPoint": "docs/evidence/p1b2b/agent05-repair-session.log",
       "expectedResult": "Subagent detects GOORT-AUTH-001 on tasks.create, explains rule, restores Permission: \"tasks:write\", and re-runs check, verify --fast, gen agents --check, and go test -race to PASS.",
-      "actualResult": "PASS (diagnosed GOORT-AUTH-001 at routes.go:96:20, restored Permission: \"tasks:write\", post-repair check/verify/gen agents --check/go test -race all exited 0).",
+      "actualResult": "PASS in a separate session on the implementation commit. The CLI located GOORT-AUTH-001 on tasks.create. The agent restored tasks:write and check, verify --fast, gen agents --check, and backend go test -race all exited 0.",
       "exitCode": 0,
       "status": "PASS",
       "evidencePath": "docs/evidence/p1b2b/agent05-repair-session.log",
-      "evidenceCommit": "c739b06d9b9801e0f0d65749e246d0fa15ef298c"
+      "evidenceCommit": "585c6af2a1648a25937b3d423ef84815e2b256f2"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 - Issue [#23](https://github.com/ShumaKitayama/goort/issues/23)
 - Baseline commit `726e69f8857ef2ab2c8e584fefdfcae12c5e7b94`, tree `932b6689047a9e11f64f2017dc79d747d235a428`
-- Implementation commit `2174fa58c2ba57c836fd085cff8f21547fbbb217`, tree `3423a2a7fba94a45c61d42d986d7622a7caf97e9`
+- Implementation commit `585c6af2a1648a25937b3d423ef84815e2b256f2`, tree `eb60dce9d54fb2bc4de46a1ef8e40356bb5504f0`
 - [ADR-039](../../adr/ADR-039-p1b2b-agent-interface-and-repair-workflow.md)
 - [Test matrix](test-matrix.json), [evidence manifest](evidence-manifest.json), [limitations](limitations.md)
 
@@ -19,7 +19,9 @@ export PATH="$(go env GOROOT)/bin:${PATH}"
 ./scripts/verify_p1b1.sh
 ```
 
-The `AGENT-01` suite runs the generated commands verbatim with multiple build tags and a package filter. The saved `AGENT-05` repair session was recorded on `c739b06`. To reproduce it independently on the current implementation:
+The `AGENT-01` suite runs the generated commands verbatim with two build tags and a package filter that includes two entrypoints. It also checks that changing the impact command to name the wrong entrypoint produces `GOORT-AGENT-004`.
+
+The [separate repair session](agent05-repair-session.log) ran on `585c6af`. To repeat `AGENT-05`:
 
 1. Copy `examples/fullstack` and `docs/cli/ai-workflow.md` to a disposable directory with `backend/go.mod` pointing to the local repository root.
 2. Remove `Permission: "tasks:write",` from `tasks.create` in `backend/internal/tasks/routes.go`.

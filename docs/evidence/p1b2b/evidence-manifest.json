@@ -3,8 +3,8 @@
   "issue": 23,
   "baselineCommit": "726e69f8857ef2ab2c8e584fefdfcae12c5e7b94",
   "baselineTree": "932b6689047a9e11f64f2017dc79d747d235a428",
-  "implementationCommit": "2174fa58c2ba57c836fd085cff8f21547fbbb217",
-  "implementationTree": "3423a2a7fba94a45c61d42d986d7622a7caf97e9",
+  "implementationCommit": "585c6af2a1648a25937b3d423ef84815e2b256f2",
+  "implementationTree": "eb60dce9d54fb2bc4de46a1ef8e40356bb5504f0",
   "environment": {
     "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "arch": "arm64",
@@ -20,19 +20,17 @@
       "log": "docs/evidence/p1b2b/verification-before.log"
     },
     {
-      "command": "./scripts/verify_p1b2b.sh (on implementation 2174fa5)",
+      "command": "./scripts/verify_p1b2b.sh (on implementation 585c6af)",
       "exitCode": 0,
       "log": "docs/evidence/p1b2b/verification-after.log"
     },
     {
-      "command": "AGENT-05 complete discovery, diagnosis, repair, and post-repair verification (c739b06)",
+      "command": "AGENT-05 separate repair and verification session (on implementation 585c6af)",
       "exitCode": 0,
       "log": "docs/evidence/p1b2b/agent05-repair-session.log"
     }
   ],
-  "notRun": [
-    "AGENT-05 independent repair session on 2174fa5; see the recorded run on c739b06."
-  ],
+  "notRun": [],
   "reproduceForIndependentReview": [
     "export PATH=\"$(go env GOROOT)/bin:${PATH}\"",
     "./scripts/verify_p1b2b.sh"
@@ -40,15 +38,15 @@
   "artifacts": [
     {
       "path": "docs/adr/ADR-039-p1b2b-agent-interface-and-repair-workflow.md",
-      "sha256": "0b7c9b18ef30324b6c20b57536277e506222b562bf9617f5b92a18f89f826fb9"
+      "sha256": "c95af97b5d587a49e17c7a1e52bb577e2bcb53cfb09253f94b54d80b27abdf20"
     },
     {
       "path": "docs/evidence/p1b2b/review-handoff.md",
-      "sha256": "69f6185cae2c33f5321dfb1b899c4270962cf6f7da85d046d3c7fdde7feb1615"
+      "sha256": "3f89f8f622833f0a6acf0e64c30b77f511218784def1a7d1fe8710a4e8570c77"
     },
     {
       "path": "docs/evidence/p1b2b/test-matrix.json",
-      "sha256": "bc8f7fa9e168d53aca10887339e46e6748db771a8e86216c047ff6d1ce33aa7a"
+      "sha256": "270db0325b8ef158eb2faf3d0149f84e5a8f10078fb9c773405f3c248663fefe"
     },
     {
       "path": "docs/evidence/p1b2b/limitations.md",
@@ -60,15 +58,15 @@
     },
     {
       "path": "docs/evidence/p1b2b/verification-after.log",
-      "sha256": "31a365ff8f5d323d704c220e1567a6758a07b838795ce95e07966e8d50c0295f"
+      "sha256": "128c2d12da4141617cc250f6e0b8a26a8da8f4c59b59653262545e7f66c3a76c"
     },
     {
       "path": "docs/evidence/p1b2b/agent01-agents-check.json",
-      "sha256": "af0a1d905c55722cb3435ce2a7cf32662f246b3e9255a427c1462b6222b151f4"
+      "sha256": "f551ee26c431cd83398456b2ee0e7c0c0b0f8388d02b92dfacc64358576e4616"
     },
     {
       "path": "docs/evidence/p1b2b/agent05-repair-session.log",
-      "sha256": "e6c249cd399a95fa8005d29df59772fd879c4eaf5bf6036518222ccf15ebc95b"
+      "sha256": "e3a9b0aed586d038b739e4df8a2bd979edbd38280cc192b7bbea83d986224077"
     }
   ]
 }
