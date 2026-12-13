@@ -1,0 +1,407 @@
+package cli_test
+
+import (
+	"bytes"
+	"encoding/json/v2"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/ShumaKitayama/goort/tools/internal/agentdoc"
+	"github.com/ShumaKitayama/goort/tools/internal/cli"
+	"github.com/ShumaKitayama/goort/tools/internal/verify"
+)
+
+type cliEnvelope struct {
+	ProtocolVersion string `json:"protocolVersion"`
+	Command         string `json:"command"`
+	Status          string `json:"status"`
+	ExitCode        int    `json:"exitCode"`
+	Scope           *struct {
+		Kind        string   `json:"kind"`
+		Entrypoints []string `json:"entrypoints"`
+		Projection  string   `json:"projection"`
+	} `json:"scope"`
+	Diagnostics []struct {
+		RuleID         string `json:"ruleId"`
+		Severity       string `json:"severity"`
+		OperationID    string `json:"operationId"`
+		NextAction     string `json:"nextAction"`
+		SourceLocation struct {
+			File   string `json:"file"`
+			Line   int    `json:"line"`
+			Column int    `json:"column"`
+		} `json:"sourceLocation"`
+	} `json:"diagnostics"`
+}
+
+func runCLICapture(t *testing.T, args ...string) (int, string, string) {
+	t.Helper()
+	var stdout, stderr bytes.Buffer
+	code := cli.Run(t.Context(), args, &stdout, &stderr)
+	return code, stdout.String(), stderr.String()
+}
+
+func writeTestBackend(t *testing.T, dir, extraGo string) {
+	t.Helper()
+	repoRoot, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	goMod := "module example.com/p1b2btest\n\ngo 1.27.4\n\nrequire github.com/ShumaKitayama/goort v0.0.0\n\nreplace github.com/ShumaKitayama/goort => " + repoRoot + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(extraGo), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestP1b2b_AGENT01_ExampleAgentsMD(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	exampleDir, err := filepath.Abs(filepath.Join("..", "..", "..", "examples", "fullstack"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	agentsPath := filepath.Join(exampleDir, "AGENTS.md")
+	raw, err := os.ReadFile(agentsPath)
+	if err != nil {
+		t.Fatalf("read AGENTS.md: %v", err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
+	if len(lines) > agentdoc.DefaultMaxLines {
+		t.Fatalf("AGENTS.md has %d lines, want <= %d", len(lines), agentdoc.DefaultMaxLines)
+	}
+
+	// Verify all relative Markdown links exist on disk.
+	linkRe := regexp.MustCompile(`\[[^\]]+\]\(([^)]+)\)`)
+	for _, m := range linkRe.FindAllStringSubmatch(string(raw), -1) {
+		target := strings.TrimSpace(m[1])
+		if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
+			continue
+		}
+		pathPart, _, _ := strings.Cut(target, "#")
+		if _, statErr := os.Stat(filepath.Join(exampleDir, filepath.FromSlash(pathPart))); statErr != nil {
+			t.Fatalf("broken link in AGENTS.md: %s (%v)", target, statErr)
+		}
+	}
+
+	// Run commands from examples/fullstack as instructed in AGENTS.md.
+	t.Chdir(exampleDir)
+
+	code, out, errOut := runCLICapture(t,
+		"gen", "agents", "--check", "--format=json",
+		"--dir=backend", "--out=AGENTS.md",
+		"--contracts=backend/.goort/contracts",
+		"--openapi=contracts/openapi-bearer.json,contracts/openapi-cookie.json",
+		"--sdk-dir=frontend/src/gen/sdk-bearer,frontend/src/gen/sdk-cookie",
+		"--workflow-doc=../../docs/cli/ai-workflow.md",
+		"--readme=README.md",
+		"--auth-scheme=bearer",
+	)
+	if code != 0 {
+		t.Fatalf("gen agents --check exited %d: out=%s err=%s", code, out, errOut)
+	}
+
+	// Execute every goort command inside fenced code blocks in AGENTS.md.
+	inFence := false
+	executed := 0
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "```") {
+			inFence = !inFence
+			continue
+		}
+		if !inFence || trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		fields := strings.Fields(trimmed)
+		if len(fields) < 2 || fields[0] != "goort" {
+			continue
+		}
+		executed++
+		c, stdout, stderr := runCLICapture(t, fields[1:]...)
+		if c != 0 {
+			t.Fatalf("example command %q failed with %d: out=%s err=%s", trimmed, c, stdout, stderr)
+		}
+		var env cliEnvelope
+		if jsonErr := json.Unmarshal([]byte(stdout), &env); jsonErr != nil {
+			t.Fatalf("example command %q did not return valid JSON: %v\nout=%s", trimmed, jsonErr, stdout)
+		}
+		if env.Status != "PASS" {
+			t.Fatalf("example command %q status=%s, want PASS", trimmed, env.Status)
+		}
+	}
+	if executed == 0 {
+		t.Fatal("no example goort commands found in AGENTS.md")
+	}
+}
+
+func TestP1b2b_AGENT02_StructuredDiagnostics(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	cleanDir := t.TempDir()
+	cleanSrc := `package main
+
+import (
+	"context"
+	"github.com/ShumaKitayama/goort"
+)
+
+type HealthOut struct {
+	Status string ` + "`json:\"status\"`" + `
+}
+
+func health(context.Context, goort.NoInput) (HealthOut, error) {
+	return HealthOut{Status: "ok"}, nil
+}
+
+func NewApp() (*goort.App, error) {
+	return goort.New(goort.Options{AppID: "public-api"},
+		goort.PublicGet(goort.PublicSpec{ID: "system.health", Path: "/api/health"}, health),
+	)
+}
+`
+	writeTestBackend(t, cleanDir, cleanSrc)
+
+	codeClean, outClean, errClean := runCLICapture(t, "check", "--format=json", "--dir="+cleanDir)
+	if codeClean != 0 {
+		t.Fatalf("clean check exited %d: out=%s err=%s", codeClean, outClean, errClean)
+	}
+	var envClean cliEnvelope
+	if err := json.Unmarshal([]byte(outClean), &envClean); err != nil {
+		t.Fatal(err)
+	}
+	if envClean.Status != "PASS" || len(envClean.Diagnostics) != 0 {
+		t.Fatalf("unexpected clean result: %+v", envClean)
+	}
+
+	violDir := t.TempDir()
+	violSrc := `package main
+
+import (
+	"github.com/ShumaKitayama/goort"
+)
+
+type TaskIn struct {
+	Path struct {
+		TenantID string ` + "`path:\"tenantId\" goort:\"required\"`" + `
+	}
+}
+type TaskOut struct {
+	OK bool ` + "`json:\"ok\"`" + `
+}
+
+func listTasks(goort.TenantContext, TaskIn) (TaskOut, error) {
+	return TaskOut{OK: true}, nil
+}
+
+func NewApp() (*goort.App, error) {
+	return goort.New(goort.Options{AppID: "tenant-api"},
+		goort.TenantGet(goort.TenantSpec{ID: "tasks.list", Path: "/tenants/{tenantId}/tasks"}, listTasks),
+	)
+}
+`
+	writeTestBackend(t, violDir, violSrc)
+
+	codeViol, outViol, _ := runCLICapture(t, "check", "--format=json", "--dir="+violDir)
+	if codeViol != 1 {
+		t.Fatalf("violation check exited %d, want 1: %s", codeViol, outViol)
+	}
+	var envViol cliEnvelope
+	if err := json.Unmarshal([]byte(outViol), &envViol); err != nil {
+		t.Fatal(err)
+	}
+	if envViol.Status != "VIOLATED" || envViol.Scope == nil || envViol.Scope.Kind == "" || len(envViol.Scope.Entrypoints) == 0 {
+		t.Fatalf("expected VIOLATED with scope, got %+v", envViol)
+	}
+	foundOp := false
+	for _, d := range envViol.Diagnostics {
+		if d.OperationID == "tasks.list" && d.RuleID != "" && d.SourceLocation.File != "" && d.SourceLocation.Line > 0 && d.NextAction == "FIX" {
+			foundOp = true
+		}
+	}
+	if !foundOp {
+		t.Fatalf("expected structured diagnostic for tasks.list with ruleId, sourceLocation, and FIX nextAction, got %+v", envViol.Diagnostics)
+	}
+
+	codeVFast, outVFast, _ := runCLICapture(t, "verify", "--fast", "--format=json", "--dir="+violDir)
+	if codeVFast != 1 {
+		t.Fatalf("verify --fast on violation exited %d, want 1: %s", codeVFast, outVFast)
+	}
+}
+
+func TestP1b2b_AGENT03_NextActionsAndApprovalBoundary(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+
+	// 1. Human escalation case (GOORT-PRIV-003: Sensitive[T] in package importing unsafe).
+	escDir := t.TempDir()
+	escSrc := `package main
+
+import (
+	"context"
+	"unsafe"
+
+	"github.com/ShumaKitayama/goort"
+)
+
+var _ = unsafe.Sizeof(0)
+
+type SecretIn struct {
+	Body struct {
+		Token goort.Sensitive[string] ` + "`json:\"token\"`" + `
+	}
+}
+type SecretOut struct {
+	OK bool ` + "`json:\"ok\"`" + `
+}
+
+func submit(context.Context, SecretIn) (SecretOut, error) {
+	return SecretOut{OK: true}, nil
+}
+
+func NewApp() (*goort.App, error) {
+	return goort.New(goort.Options{AppID: "secret-api"},
+		goort.PublicPost(goort.PublicSpec{ID: "secret.submit", Path: "/secret"}, submit),
+	)
+}
+`
+	writeTestBackend(t, escDir, escSrc)
+	codeEsc, outEsc, _ := runCLICapture(t, "check", "--format=json", "--dir="+escDir)
+	var envEsc cliEnvelope
+	if err := json.Unmarshal([]byte(outEsc), &envEsc); err != nil {
+		t.Fatalf("unmarshal check output (code=%d): %v\nout=%s", codeEsc, err, outEsc)
+	}
+	hasEsc := false
+	for _, d := range envEsc.Diagnostics {
+		if d.RuleID == "GOORT-PRIV-003" && d.NextAction == "ESCALATE_TO_HUMAN" {
+			hasEsc = true
+		}
+	}
+	if !hasEsc {
+		t.Fatalf("expected GOORT-PRIV-003 with ESCALATE_TO_HUMAN, got %+v", envEsc.Diagnostics)
+	}
+
+	// 2. Environment failure (in-flight source mutation -> RETRY_ENVIRONMENT).
+	envDir := t.TempDir()
+	cleanSrc := `package main
+
+import (
+	"context"
+	"github.com/ShumaKitayama/goort"
+)
+
+type HealthOut struct {
+	Status string ` + "`json:\"status\"`" + `
+}
+
+func health(context.Context, goort.NoInput) (HealthOut, error) {
+	return HealthOut{Status: "ok"}, nil
+}
+
+func NewApp() (*goort.App, error) {
+	return goort.New(goort.Options{AppID: "public-api"},
+		goort.PublicGet(goort.PublicSpec{ID: "system.health", Path: "/api/health"}, health),
+	)
+}
+`
+	writeTestBackend(t, envDir, cleanSrc)
+	repMut, exitMut := verify.Run(t.Context(), verify.Request{
+		Dir:  envDir,
+		Mode: verify.ModeFast,
+		AfterPreDigest: func(dir string) error {
+			return os.WriteFile(filepath.Join(dir, "mutated.go"), []byte("package main\n"), 0o644)
+		},
+	})
+	if exitMut == 0 || repMut.OverallStatus == "PASS" {
+		t.Fatalf("expected non-PASS on in-flight mutation, got status=%s exit=%d", repMut.OverallStatus, exitMut)
+	}
+	hasRetry := false
+	for _, na := range repMut.NextActions {
+		if na.Action == "RETRY_ENVIRONMENT" {
+			hasRetry = true
+		}
+	}
+	if !hasRetry {
+		t.Fatalf("expected RETRY_ENVIRONMENT nextAction on in-flight mutation, got %+v", repMut.NextActions)
+	}
+
+	// 3. Skipped required stage cannot produce PASS, and self-approval flags are rejected with exit 2.
+	codeExcl, _, _ := runCLICapture(t, "verify", "--full", "--format=json", "--dir="+envDir, "--exclude-stage=snapshot_check")
+	if codeExcl != 2 {
+		t.Fatalf("excluding mandatory stage exited %d, want 2", codeExcl)
+	}
+	for _, flag := range []string{"--approved", "--trusted", "--trust-tier=1", "--skip-required-verification"} {
+		c, _, _ := runCLICapture(t, "verify", "--fast", "--format=json", "--dir="+envDir, flag)
+		if c != 2 {
+			t.Fatalf("forbidden flag %s exited %d, want 2", flag, c)
+		}
+	}
+	repFast, exitFast := verify.Run(t.Context(), verify.Request{Dir: envDir, Mode: verify.ModeFast})
+	if exitFast != 0 || repFast.TrustTier != 0 {
+		t.Fatalf("expected clean fast verify trustTier=0 exit=0, got tier=%d exit=%d", repFast.TrustTier, exitFast)
+	}
+}
+
+func TestP1b2b_AGENT04_StaleReferenceAndCommandDetection(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	root := t.TempDir()
+	backendDir := filepath.Join(root, "backend")
+	if err := os.MkdirAll(backendDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cleanSrc := `package main
+
+import (
+	"context"
+	"github.com/ShumaKitayama/goort"
+)
+
+type HealthOut struct {
+	Status string ` + "`json:\"status\"`" + `
+}
+
+func health(context.Context, goort.NoInput) (HealthOut, error) {
+	return HealthOut{Status: "ok"}, nil
+}
+
+func NewApp() (*goort.App, error) {
+	return goort.New(goort.Options{AppID: "public-api"},
+		goort.PublicGet(goort.PublicSpec{ID: "system.health", Path: "/api/health"}, health),
+	)
+}
+`
+	writeTestBackend(t, backendDir, cleanSrc)
+
+	staleDoc := `# Stale Agent Guide
+
+- [Removed Contract](contracts/removed.json)
+
+` + "```sh\n" +
+		"goort check --bogus-flag --dir=backend\n" +
+		"goort impact --target=operation:tasks.removed --dir=backend\n" +
+		"goort verify --fast --approved --dir=backend\n" +
+		"```\n"
+	agentsPath := filepath.Join(root, "AGENTS.md")
+	if err := os.WriteFile(agentsPath, []byte(staleDoc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, _ := runCLICapture(t, "gen", "agents", "--check", "--format=json", "--dir="+backendDir, "--out="+agentsPath)
+	if code != 1 {
+		t.Fatalf("stale AGENTS.md check exited %d, want 1: %s", code, out)
+	}
+	var env cliEnvelope
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatal(err)
+	}
+	if env.Status != "VIOLATED" || len(env.Diagnostics) < 4 {
+		t.Fatalf("expected VIOLATED with >=4 diagnostics, got %+v", env)
+	}
+	for _, d := range env.Diagnostics {
+		if d.SourceLocation.File == "" || d.SourceLocation.Line <= 0 || d.SourceLocation.Column <= 0 || d.NextAction != "FIX" {
+			t.Fatalf("diagnostic missing actionable location or FIX nextAction: %+v", d)
+		}
+	}
+}

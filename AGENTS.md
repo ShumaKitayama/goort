@@ -27,3 +27,4 @@
 - P1b 実装委託仕様書:
   - `docs/rfc/v0.1-p1b1-unified-verification-harness-spec.md`
   - `docs/rfc/v0.1-p1b2a-fullstack-developer-example-spec.md`
+  - `docs/rfc/v0.1-p1b2b-agent-repair-workflow-spec.md`

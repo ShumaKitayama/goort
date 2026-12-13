@@ -25,6 +25,8 @@ func runGen(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return runGenOpenAPI(ctx, rest, stdout, stderr)
 	case "sdk":
 		return runGenSDK(ctx, rest, stdout, stderr)
+	case "agents":
+		return runGenAgents(ctx, rest, stdout, stderr)
 	case "-h", "--help", "help":
 		printGenHelp(stdout)
 		return 0
@@ -38,7 +40,8 @@ func printGenHelp(w io.Writer) {
 
 Subcommands:
   openapi    Generate deterministic OpenAPI 3.1.1 specification from Fresh AGC
-  sdk        Generate deterministic TypeScript SDK from Fresh AGC and OpenAPI 3.1.1`)
+  sdk        Generate deterministic TypeScript SDK from Fresh AGC and OpenAPI 3.1.1
+  agents     Generate or verify thin AGENTS.md navigation guide (<= 100 lines)`)
 }
 
 func runGenOpenAPI(ctx context.Context, args []string, stdout, stderr io.Writer) int {
