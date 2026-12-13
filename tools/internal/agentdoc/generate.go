@@ -140,20 +140,22 @@ func Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error) 
 	}
 
 	content := renderAgentsMD(renderParams{
-		AgentsFileName: filepath.Base(outAbs),
-		BackendRel:     relBackend,
-		ContractsRel:   relContracts,
-		OpenAPIRels:    relOpenAPI,
-		SDKRels:        relSDKs,
-		WorkflowRel:    relWorkflow,
-		ReadmeRel:      relReadme,
-		AuthScheme:     strings.TrimSpace(req.AuthScheme),
-		AuthCookieName: strings.TrimSpace(req.AuthCookieName),
-		Entrypoints:    epIDs,
-		Operations:     opIDs,
-		FirstOpenAPI:   firstOrEmpty(relOpenAPI),
-		FirstEntry:     firstOrEmpty(epIDs),
-		FirstOp:        firstOrEmpty(opIDs),
+		AgentsFileName:   filepath.Base(outAbs),
+		BackendRel:       relBackend,
+		ContractsRel:     relContracts,
+		OpenAPIRels:      relOpenAPI,
+		SDKRels:          relSDKs,
+		WorkflowRel:      relWorkflow,
+		ReadmeRel:        relReadme,
+		AuthScheme:       strings.TrimSpace(req.AuthScheme),
+		AuthCookieName:   strings.TrimSpace(req.AuthCookieName),
+		FilterEntrypoint: strings.TrimSpace(req.Entrypoint),
+		MaxLines:         maxLines,
+		Entrypoints:      epIDs,
+		Operations:       opIDs,
+		FirstOpenAPI:     firstOrEmpty(relOpenAPI),
+		FirstEntry:       firstOrEmpty(epIDs),
+		FirstOp:          firstOrEmpty(opIDs),
 	})
 
 	lineCount := countLines(content)
@@ -197,20 +199,22 @@ func Generate(ctx context.Context, req GenerateRequest) (GenerateResult, error) 
 }
 
 type renderParams struct {
-	AgentsFileName string
-	BackendRel     string
-	ContractsRel   string
-	OpenAPIRels    []string
-	SDKRels        []string
-	WorkflowRel    string
-	ReadmeRel      string
-	AuthScheme     string
-	AuthCookieName string
-	Entrypoints    []string
-	Operations     []string
-	FirstOpenAPI   string
-	FirstEntry     string
-	FirstOp        string
+	AgentsFileName   string
+	BackendRel       string
+	ContractsRel     string
+	OpenAPIRels      []string
+	SDKRels          []string
+	WorkflowRel      string
+	ReadmeRel        string
+	AuthScheme       string
+	AuthCookieName   string
+	FilterEntrypoint string
+	MaxLines         int
+	Entrypoints      []string
+	Operations       []string
+	FirstOpenAPI     string
+	FirstEntry       string
+	FirstOp          string
 }
 
 func renderAgentsMD(p renderParams) []byte {
@@ -268,6 +272,9 @@ func renderAgentsMD(p renderParams) []byte {
 		b.WriteString(" --out=" + p.FirstOpenAPI + "\n")
 	}
 	b.WriteString("goort gen agents --check --format=json --dir=" + p.BackendRel + " --out=" + p.AgentsFileName)
+	if p.FilterEntrypoint != "" {
+		b.WriteString(" --entrypoint=" + p.FilterEntrypoint)
+	}
 	if p.ContractsRel != "" {
 		b.WriteString(" --contracts=" + p.ContractsRel)
 	}
@@ -288,6 +295,9 @@ func renderAgentsMD(p renderParams) []byte {
 	}
 	if p.AuthCookieName != "" {
 		b.WriteString(" --auth-cookie-name=" + p.AuthCookieName)
+	}
+	if p.MaxLines > 0 && p.MaxLines != DefaultMaxLines {
+		fmt.Fprintf(&b, " --max-lines=%d", p.MaxLines)
 	}
 	b.WriteString("\n```\n\n")
 

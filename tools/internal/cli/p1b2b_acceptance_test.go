@@ -106,6 +106,51 @@ func TestP1b2b_AGENT01_ExampleAgentsMD(t *testing.T) {
 	}
 
 	// Execute every goort command inside fenced code blocks in AGENTS.md.
+	executeFencedGoortCommands(t, lines)
+}
+
+func TestP1b2b_AGENT01_FilteredEntrypointSelfCheck(t *testing.T) {
+	t.Setenv("GOWORK", "off")
+	exampleDir, err := filepath.Abs(filepath.Join("..", "..", "..", "examples", "fullstack"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(exampleDir)
+
+	tmpDir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	outPath := filepath.Join(tmpDir, "AGENTS.md")
+	code, out, errOut := runCLICapture(t,
+		"gen", "agents",
+		"--dir=backend",
+		"--out="+outPath,
+		"--entrypoint=tasks-bearer-api",
+		"--auth-scheme=bearer",
+		"--contracts=backend/.goort/contracts",
+		"--openapi=contracts/openapi-bearer.json",
+		"--sdk-dir=frontend/src/gen/sdk-bearer",
+		"--workflow-doc=../../docs/cli/ai-workflow.md",
+		"--readme=README.md",
+	)
+	if code != 0 {
+		t.Fatalf("filtered gen agents exited %d: out=%s err=%s", code, out, errOut)
+	}
+	raw, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatalf("read generated AGENTS.md: %v", err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
+	if len(lines) > agentdoc.DefaultMaxLines {
+		t.Fatalf("filtered AGENTS.md has %d lines, want <= %d", len(lines), agentdoc.DefaultMaxLines)
+	}
+	t.Chdir(filepath.Dir(outPath))
+	executeFencedGoortCommands(t, lines)
+}
+
+func executeFencedGoortCommands(t *testing.T, lines []string) {
+	t.Helper()
 	inFence := false
 	executed := 0
 	for _, line := range lines {

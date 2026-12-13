@@ -170,3 +170,32 @@ func TestCheck_DetectsLineLimitStaleRefsAndCommands(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateAndCheck_PreservesEntrypointAndMaxLines(t *testing.T) {
+	root := t.TempDir()
+	backendDir := filepath.Join(root, "backend")
+	if err := os.MkdirAll(backendDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeMinimalGoModule(t, backendDir)
+	agentsPath := filepath.Join(root, "AGENTS.md")
+
+	req := agentdoc.GenerateRequest{
+		Dir:        backendDir,
+		OutPath:    agentsPath,
+		Entrypoint: "public-api",
+		MaxLines:   80,
+	}
+	res, err := agentdoc.Generate(t.Context(), req)
+	if err != nil {
+		t.Fatalf("Generate failed: %v", err)
+	}
+	text := string(res.Content)
+	if !strings.Contains(text, "--entrypoint=public-api") || !strings.Contains(text, "--max-lines=80") {
+		t.Fatalf("expected --entrypoint=public-api and --max-lines=80 in generated AGENTS.md:\n%s", text)
+	}
+	req.Check = true
+	if _, err := agentdoc.Generate(t.Context(), req); err != nil {
+		t.Fatalf("Generate --check failed: %v", err)
+	}
+}
