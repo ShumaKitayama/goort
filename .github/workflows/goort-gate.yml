@@ -64,7 +64,7 @@ jobs:
           GOORT_PR_AUTHOR_ID: ${{ github.event.pull_request.user.id || 0 }}
           GOORT_REPO_ID: ${{ github.repository_id }}
           GOORT_REPO_NAME: ${{ github.repository }}
-          GOORT_TARGET_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
+          GOORT_TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.event.merge_group.base_ref || github.ref_name }}
         run: |
           set -euo pipefail
           python3 -c '

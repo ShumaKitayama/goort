@@ -35,6 +35,26 @@ func extractWorkflowPythonScript(t *testing.T) string {
 	return strings.Join(lines, "\n")
 }
 
+func TestWorkflowTargetBranchUsesPRPayload(t *testing.T) {
+	// github.base_ref can be empty for pull_request_review, whose ref name is
+	// the synthetic PR merge ref. PR events must use the base in the payload.
+	wfPath := filepath.Join("..", "..", "..", ".github", "workflows", "goort-gate.yml")
+	raw, err := os.ReadFile(wfPath)
+	if err != nil {
+		t.Fatalf("read workflow: %v", err)
+	}
+	const want = "GOORT_TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.event.merge_group.base_ref || github.ref_name }}"
+	for line := range strings.SplitSeq(string(raw), "\n") {
+		if got := strings.TrimSpace(line); strings.HasPrefix(got, "GOORT_TARGET_BRANCH:") {
+			if got != want {
+				t.Fatalf("target branch expression = %q, want %q", got, want)
+			}
+			return
+		}
+	}
+	t.Fatal("GOORT_TARGET_BRANCH is missing from the workflow")
+}
+
 func TestAuditA10_A11_WorkflowContextScriptExecution(t *testing.T) {
 	if _, err := exec.LookPath("python3"); err != nil {
 		t.Skip("python3 not available")
