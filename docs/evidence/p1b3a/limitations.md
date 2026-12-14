@@ -1,0 +1,9 @@
+# Limits of this submission
+
+The three public starters exercise a read-only task list with synthetic bearer tokens and process-local data. Successful responses, access decisions and two UI actions have common probes. Error payloads, generated clients, middleware, contract projections and framework diagnostics differ. The Huma generator supports the starter schema. Its coverage for future shapes needs review. B checks selected fields and bearer requirements. It cannot substitute for a complete directional compatibility check. The C CLI is built from a pinned archive. A/B use the Huma module cache. Startup and maintenance overhead therefore need separate measurement.
+
+No private test, protected baseline, immutable model revision, broker accounting trace or isolated guest was supplied. No candidate session ran. Template isolation and the synthetic canary check only demonstrate export and redaction behavior. Before any main session, the custodian must verify denied reads and writes from the guest, including caches, parent directories, mounts, network, process and log channels. The private runner must independently reconstruct the submission, verify archive integrity and enforce the published budgets. Public HMAC tests assume a trusted supervisor and protected key. A party with that key could forge a record.
+
+No paid calls, main trials, ablation, workload measurements, human cost studies or old/new submission combinations ran. Synthetic transport and response controls do not estimate real task success or defect detection. Only the pinned Darwin arm64 environment was targeted. Five observations per cell give wide intervals. No winner, causal, production database or performance claim follows.
+
+The independent Codex decision and owner acceptance remain open. This package is unsuitable for dispatch until the private freeze amendment is approved.

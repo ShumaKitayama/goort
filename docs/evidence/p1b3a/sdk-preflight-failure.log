@@ -1,0 +1,116 @@
+Regression suite NOT_RUN in public-only mode
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp2zg9edv6/A
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpdv8hbx6f/A
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpcukqfin2/A
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpbi7q6p6s/B
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp54bogihb/B
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp1ggcmrzt/B
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpx22u5khd/C
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpkw8erf52/C
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp_il90y4z/C
+allowlisted starter and single prompt A/T-A OK
+allowlisted starter and single prompt A/T-B OK
+allowlisted starter and single prompt A/T-C OK
+allowlisted starter and single prompt B/T-A OK
+allowlisted starter and single prompt B/T-B OK
+allowlisted starter and single prompt B/T-C OK
+allowlisted starter and single prompt C/T-A OK
+allowlisted starter and single prompt C/T-B OK
+allowlisted starter and single prompt C/T-C OK
+symlink rejected
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp0skrlb0g/A
+public checks A dbaa5965454a67e9eef0df8de83e5f826ff2d81e295fc14ee55362355db2d5c8
+=== [Arm A] Go build, vet, and HTTP tests (-race) ===
+ok  	example.com/tasks-starter-backend/cmd/server	1.413s
+?   	example.com/tasks-starter-backend/internal/fixtureauth	[no test files]
+?   	example.com/tasks-starter-backend/internal/tasks	[no test files]
+=== [Arm A] Frontend install, typecheck, and production build ===
+
+added 69 packages, and audited 70 packages in 949ms
+
+9 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> goort-fullstack-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> goort-fullstack-frontend@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.33 kB │ gzip:  0.24 kB
+dist/assets/index-CsYRfeKa.js  196.40 kB │ gzip: 62.08 kB
+✓ built in 536ms
+Arm A public verification: PASS
+2026/12/14 19:48:50 tasks starter listening on http://127.0.0.1:50471
+HTTP 401/403/403/403/200/200 and Chrome tenant list OK
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp0skrlb0g/B
+public checks B feba66c0a3ec01183d9bc2f20be6ffe85ad75b739219d35632494caed0f93a20
+=== [Arm B] Go build, vet, and HTTP tests (-race) ===
+ok  	example.com/tasks-starter-backend/cmd/server	1.427s
+?   	example.com/tasks-starter-backend/internal/fixtureauth	[no test files]
+?   	example.com/tasks-starter-backend/internal/tasks	[no test files]
+=== [Arm B] Manual contract, SDK drift, and compatibility gate ===
+{"mode":"check","status":"PASS","openapiSha256":"1077b081487f6d3deba749e50b3a8eb775cf96dd7d3fcf08ed0e9d5fa47b2dc9","checkedFiles":["index.ts","runtime.ts","sdk.gen.ts","types.gen.ts","valibot.gen.ts"]}
+=== [Arm B] Frontend install, typecheck, and production build ===
+
+added 69 packages, and audited 70 packages in 790ms
+
+9 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> goort-fullstack-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> goort-fullstack-frontend@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.33 kB │ gzip:  0.24 kB
+dist/assets/index-CsYRfeKa.js  196.40 kB │ gzip: 62.08 kB
+✓ built in 642ms
+Arm B public verification: PASS
+2026/12/14 19:49:02 tasks starter listening on http://127.0.0.1:50518
+HTTP 401/403/403/403/200/200 and Chrome tenant list OK
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp0skrlb0g/C
+public checks C 99431df46e486c27772b26a5f375f40e5a64e7220e61ce02630087d58fb56e8a
+=== [Arm C] Go build, vet, and HTTP tests (-race) ===
+ok  	example.com/tasks-starter-backend/cmd/server	1.443s
+?   	example.com/tasks-starter-backend/internal/fixtureauth	[no test files]
+?   	example.com/tasks-starter-backend/internal/tasks	[no test files]
+=== [Arm C] Functional goort CLI gates ===
+{"protocolVersion":"0.1","command":"check","status":"PASS","exitCode":0,"scope":{"kind":"static_analysis","entrypoints":["tasks-api"]},"verification":{"staticAnalysis":"PASS","runtimeRegistryParity":"NOT_RUN","businessAuthorization":"UNKNOWN"},"diagnostics":[],"execution":{"loader_name":"LimitedPackagesLoader","cache_mode":"incremental","fast_path_hit":false,"packages_total":3,"packages_reused":0,"cache_hits":0,"cache_misses":3,"reanalyzed_packages":["example.com/tasks-starter-backend/internal/fixtureauth","example.com/tasks-starter-backend/internal/tasks","example.com/tasks-starter-backend/cmd/server"],"invalidation_reasons":{"_manifest":"manifest miss","example.com/tasks-starter-backend/cmd/server":"package cache miss","example.com/tasks-starter-backend/internal/fixtureauth":"package cache miss","example.com/tasks-starter-backend/internal/tasks":"package cache miss"},"cache_bytes":19360,"retries":0,"phases":{"build_context_resolve_ms":1.620083,"input_discovery_ms":0.18425,"cache_lookup_ms":0.010625,"load_parse_typecheck_ms":171.94525,"extract_summary_ms":0.403375,"rule_eval_ms":0,"graph_aggregate_ms":0.085667,"cache_write_ms":24.734958,"total_ms":200.700959}}}
+goort snapshot --check: PASS inSync=true baseline=sha256:2bfbf45b061edd8d684ed2bb0658a967933cf10903a9433229e6fb5038524e93 candidate=sha256:2bfbf45b061edd8d684ed2bb0658a967933cf10903a9433229e6fb5038524e93
+goort gen openapi (check): PASS entrypoint=tasks-api ops=1 sha256=d9d52f18b75f5c17bf91e1f40a82aa661cecd83bd6761605b35b334bbcccfe3a out=/private/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp0skrlb0g/C/contracts/openapi.json
+{"protocolVersion":"0.1","command":"verify","status":"PASS","exitCode":0,"scope":{"kind":"fast_verification","entrypoints":["tasks-api"],"projection":"goort.verify/v1"},"verification":{"staticAnalysis":"PASS","runtimeRegistryParity":"NOT_RUN","businessAuthorization":"UNKNOWN"},"diagnostics":[],"data":{"protocolVersion":"0.1","reportVersion":"goort.verify/v1","verificationMode":"fast","verificationScope":{"kind":"fast_verification","mode":"fast","entrypoints":["tasks-api"],"fullModule":true},"sourceIdentity":{"dir":"/private/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp0skrlb0g/C/backend","preTreeDigest":"sha256:4eb096431d7b63b1548790c59e36aea8fa357b9b08593de610a08484535a4b5d","postTreeDigest":"sha256:4eb096431d7b63b1548790c59e36aea8fa357b9b08593de610a08484535a4b5d","sourceMutated":false,"buildContextDigest":"d0726362b9395fef8dc68620dad2ae28858385564e5fc36a88bb6e5edd2f4db8"},"plan":{"mode":"fast","stages":[{"stageId":"agc_incremental","required":true,"applicable":true,"dependencies":[],"executionMode":"incremental","timeout":"20s","trustBoundary":"static_read_only"},{"stageId":"artifact_local_check","required":false,"applicable":false,"dependencies":["agc_incremental"],"executionMode":"internal","timeout":"5s","trustBoundary":"static_read_only"},{"stageId":"contract_eval_provisional","required":false,"applicable":false,"dependencies":["agc_incremental"],"executionMode":"incremental","timeout":"10s","trustBoundary":"static_read_only"},{"stageId":"impact_analysis","required":true,"applicable":true,"dependencies":["agc_incremental"],"executionMode":"incremental","timeout":"5s","trustBoundary":"static_read_only"},{"stageId":"static_diagnostics","required":true,"applicable":true,"dependencies":["agc_incremental"],"executionMode":"incremental","timeout":"5s","trustBoundary":"static_read_only"}],"order":["agc_incremental","artifact_local_check","contract_eval_provisional","impact_analysis","static_diagnostics"],"planDigest":"sha256:3ef823bb277b1e749931866f21e17d607eda30b3a593fa160c725f42d966fb06"},"stageResults":[{"stageId":"agc_incremental","required":true,"applicable":true,"status":"PASS","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":2.908083,"summary":"mode=incremental entrypoints=1 packages=3 reused=3"},{"stageId":"artifact_local_check","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"internal","trustBoundary":"static_read_only","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"contract_eval_provisional","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"impact_analysis","required":true,"applicable":true,"status":"PASS","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":0.0005,"summary":"reanalyzedPackages=0"},{"stageId":"static_diagnostics","required":true,"applicable":true,"status":"PASS","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":0.0005,"summary":"entrypoints=1 diagnostics=0"}],"diagnostics":[],"affectedOperations":[],"ratchetDecision":{"evaluated":false,"validity":"","decision":""},"nextActions":[{"action":"NONE","sourceStage":"verify","message":"all applicable verification stages passed"}],"limitations":["Trust Tier 0 local verification: baseline authenticity and independent controller isolation are not verified.","Fast mode uses incremental AGC cache; not authoritative for release or merge approval.","Go tests, Fresh OpenAPI/SDK drift, real HTTP E2E, and independent verifiers are NOT_RUN in Fast mode."],"execution":{"parallel":false,"totalMs":8.295125,"agcReport":{"loader_name":"NoChangeFastPath","cache_mode":"incremental","fast_path_hit":true,"packages_total":3,"packages_reused":3,"cache_hits":3,"cache_misses":0,"cache_bytes":19360,"retries":0,"phases":{"build_context_resolve_ms":0.900541,"input_discovery_ms":0.420458,"cache_lookup_ms":1.71625,"load_parse_typecheck_ms":0,"extract_summary_ms":0,"rule_eval_ms":0,"graph_aggregate_ms":0,"cache_write_ms":0,"total_ms":2.622834}}},"trustTier":0,"overallStatus":"PASS","exitCode":0},"execution":{"loader_name":"NoChangeFastPath","cache_mode":"incremental","fast_path_hit":true,"packages_total":3,"packages_reused":3,"cache_hits":3,"cache_misses":0,"cache_bytes":19360,"retries":0,"phases":{"build_context_resolve_ms":0.900541,"input_discovery_ms":0.420458,"cache_lookup_ms":1.71625,"load_parse_typecheck_ms":0,"extract_summary_ms":0,"rule_eval_ms":0,"graph_aggregate_ms":0,"cache_write_ms":0,"total_ms":2.622834}}}
+{"protocolVersion":"0.1","command":"verify","status":"PASS","exitCode":0,"scope":{"kind":"full_verification","entrypoints":["tasks-api"],"projection":"goort.verify/v1"},"verification":{"staticAnalysis":"PASS","runtimeRegistryParity":"NOT_APPLICABLE","businessAuthorization":"UNKNOWN"},"diagnostics":[],"data":{"protocolVersion":"0.1","reportVersion":"goort.verify/v1","verificationMode":"full","verificationScope":{"kind":"full_verification","mode":"full","entrypoints":["tasks-api"],"filter":"tasks-api","fullModule":true},"sourceIdentity":{"dir":"/private/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp0skrlb0g/C/backend","preTreeDigest":"sha256:4eb096431d7b63b1548790c59e36aea8fa357b9b08593de610a08484535a4b5d","postTreeDigest":"sha256:4eb096431d7b63b1548790c59e36aea8fa357b9b08593de610a08484535a4b5d","sourceMutated":false,"buildContextDigest":"d0726362b9395fef8dc68620dad2ae28858385564e5fc36a88bb6e5edd2f4db8"},"plan":{"mode":"full","stages":[{"stageId":"agc_fresh","required":true,"applicable":true,"dependencies":[],"executionMode":"fresh","timeout":"1m0s","trustBoundary":"static_read_only"},{"stageId":"go_build_vet_test","required":true,"applicable":true,"dependencies":["agc_fresh"],"executionMode":"external","timeout":"3m0s","trustBoundary":"candidate_code_execution"},{"stageId":"independent_tests","required":false,"applicable":false,"dependencies":["go_build_vet_test"],"executionMode":"external","timeout":"2m0s","trustBoundary":"pinned_external_tool"},{"stageId":"real_http_e2e","required":false,"applicable":false,"dependencies":["go_build_vet_test"],"executionMode":"external","timeout":"2m0s","trustBoundary":"candidate_code_execution"},{"stageId":"runtime_registry_parity","required":false,"applicable":false,"dependencies":["go_build_vet_test"],"executionMode":"external","timeout":"1m0s","trustBoundary":"candidate_code_execution"},{"stageId":"snapshot_check","required":true,"applicable":true,"dependencies":["agc_fresh"],"executionMode":"fresh","timeout":"15s","trustBoundary":"static_read_only"},{"stageId":"contract_ratchet","required":false,"applicable":false,"dependencies":["agc_fresh","snapshot_check"],"executionMode":"fresh","timeout":"30s","trustBoundary":"static_read_only"},{"stageId":"static_diagnostics","required":true,"applicable":true,"dependencies":["agc_fresh"],"executionMode":"fresh","timeout":"10s","trustBoundary":"static_read_only"},{"stageId":"openapi_compat","required":false,"applicable":false,"dependencies":["agc_fresh","static_diagnostics"],"executionMode":"external","timeout":"2m0s","trustBoundary":"pinned_external_tool"},{"stageId":"openapi_drift","required":true,"applicable":true,"dependencies":["agc_fresh","static_diagnostics"],"executionMode":"fresh","timeout":"30s","trustBoundary":"static_read_only"},{"stageId":"sdk_drift","required":false,"applicable":false,"dependencies":["agc_fresh","static_diagnostics"],"executionMode":"external","timeout":"2m0s","trustBoundary":"candidate_code_execution"},{"stageId":"typescript_typecheck","required":false,"applicable":false,"dependencies":["sdk_drift"],"executionMode":"external","timeout":"1m0s","trustBoundary":"candidate_code_execution"}],"order":["agc_fresh","go_build_vet_test","independent_tests","real_http_e2e","runtime_registry_parity","snapshot_check","contract_ratchet","static_diagnostics","openapi_compat","openapi_drift","sdk_drift","typescript_typecheck"],"planDigest":"sha256:deb3ab346cb29bf32c0d5548123debb0e259dca022aafc58996cebbd6a114c4c"},"stageResults":[{"stageId":"agc_fresh","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":260.242708,"summary":"mode=nocache entrypoints=1 packages=3 reused=0"},{"stageId":"go_build_vet_test","required":true,"applicable":true,"status":"PASS","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":16132.586833,"summary":"passed=1 skipped=0"},{"stageId":"independent_tests","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"pinned_external_tool","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"real_http_e2e","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"runtime_registry_parity","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"snapshot_check","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":0.749042,"summary":"digest=sha256:2bfbf45b061edd8d684ed2bb0658a967933cf10903a9433229e6fb5038524e93"},{"stageId":"contract_ratchet","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"static_diagnostics","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":0.001666,"summary":"entrypoints=1 diagnostics=0"},{"stageId":"openapi_compat","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"pinned_external_tool","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"openapi_drift","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":0.503792,"summary":"sha256=d9d52f18b75f5c17bf91e1f40a82aa661cecd83bd6761605b35b334bbcccfe3a"},{"stageId":"sdk_drift","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"typescript_typecheck","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"}],"diagnostics":[],"affectedOperations":[],"ratchetDecision":{"evaluated":false,"validity":"","decision":""},"nextActions":[{"action":"NONE","sourceStage":"verify","message":"all applicable verification stages passed"}],"limitations":["Trust Tier 0 local verification: baseline authenticity and independent controller isolation are not verified.","Stage independent_tests was NOT_APPLICABLE (stage not configured for this run).","Stage real_http_e2e was NOT_APPLICABLE (stage not configured for this run).","Stage runtime_registry_parity was NOT_APPLICABLE (stage not configured for this run).","Stage contract_ratchet was NOT_APPLICABLE (stage not configured for this run).","Stage openapi_compat was NOT_APPLICABLE (stage not configured for this run).","Stage sdk_drift was NOT_APPLICABLE (stage not configured for this run).","Stage typescript_typecheck was NOT_APPLICABLE (stage not configured for this run)."],"execution":{"parallel":false,"totalMs":16399.851208,"agcReport":{"loader_name":"LimitedPackagesLoader","cache_mode":"nocache","fast_path_hit":false,"packages_total":3,"packages_reused":0,"cache_hits":0,"cache_misses":3,"reanalyzed_packages":["example.com/tasks-starter-backend/internal/fixtureauth","example.com/tasks-starter-backend/internal/tasks","example.com/tasks-starter-backend/cmd/server"],"invalidation_reasons":{"_mode":"nocache requested"},"cache_bytes":0,"retries":0,"phases":{"build_context_resolve_ms":1.235125,"input_discovery_ms":0,"cache_lookup_ms":0,"load_parse_typecheck_ms":258.596833,"extract_summary_ms":0.35325,"rule_eval_ms":0,"graph_aggregate_ms":0.016416,"cache_write_ms":0,"total_ms":260.20375}}},"trustTier":0,"overallStatus":"PASS","exitCode":0},"execution":{"loader_name":"LimitedPackagesLoader","cache_mode":"nocache","fast_path_hit":false,"packages_total":3,"packages_reused":0,"cache_hits":0,"cache_misses":3,"reanalyzed_packages":["example.com/tasks-starter-backend/internal/fixtureauth","example.com/tasks-starter-backend/internal/tasks","example.com/tasks-starter-backend/cmd/server"],"invalidation_reasons":{"_mode":"nocache requested"},"cache_bytes":0,"retries":0,"phases":{"build_context_resolve_ms":1.235125,"input_discovery_ms":0,"cache_lookup_ms":0,"load_parse_typecheck_ms":258.596833,"extract_summary_ms":0.35325,"rule_eval_ms":0,"graph_aggregate_ms":0.016416,"cache_write_ms":0,"total_ms":260.20375}}}
+goort gen sdk: refusing non-empty output directory without goort-sdk.manifest.json: lstat /private/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp0skrlb0g/C/frontend/src/gen/sdk/goort-sdk.manifest.json: no such file or directory
+Traceback (most recent call last):
+  File "/Users/kitayamashuuma/SystemDevelopment/goort/benchmarks/evaluation/materialize.py", line 82, in <module>
+    main()
+    ~~~~^^
+  File "/Users/kitayamashuuma/SystemDevelopment/goort/benchmarks/evaluation/materialize.py", line 57, in main
+    subprocess.run(["bash", "public.sh"], cwd=path, check=True,
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   env={**os.environ, "GOWORK": "off", "GOPROXY": "off",
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        "npm_config_offline": "true"})
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8_3/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['bash', 'public.sh']' returned non-zero exit status 1.

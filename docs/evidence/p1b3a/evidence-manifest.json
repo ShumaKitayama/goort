@@ -1,0 +1,53 @@
+{
+  "issue": "https://github.com/ShumaKitayama/goort/issues/24",
+  "baseline": {
+    "commit": "41f786170cfce0aa247a6c4df707449dd8d52cba",
+    "tree": "ea090d5552bd77ce1c529db94fd10f3b1a7e0edd"
+  },
+  "implementation": {
+    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "tree": "226734780c34c640844810d0235c62c52ab04fee"
+  },
+  "environment": {
+    "go": "1.27.4",
+    "node": "26.12.0",
+    "npm": "11.20.0",
+    "python": "3.14.8",
+    "os": "darwin/arm64",
+    "cores": 4,
+    "ramGiB": 8,
+    "browser": "Chrome 158.0.8127.109"
+  },
+  "public_freeze": "a543024c5599c6ab2bbebc2c1456493f5733236fe96ddb7cc6e56ff783a69804",
+  "scorer": "bef5829a8305c04e53cbc2871aab23fd2abb8201425150961fbccf8bac6dcbed",
+  "matrix": "test-matrix.json",
+  "historical_failures": [
+    {
+      "command": "bash scripts/verify_p1b1.sh",
+      "exit": 1,
+      "log": "sandbox-preflight.log"
+    },
+    {
+      "command": "bash scripts/verify_p1b3a.sh public",
+      "exit": 1,
+      "log": "sdk-preflight-failure.log"
+    }
+  ],
+  "private_freeze": "BLOCKED",
+  "main": "NOT_RUN",
+  "review": "Ready for Independent Review",
+  "files": {
+    "fixture-equivalence.json": "003f59313c8cffaa927be81a07bba58774fe6cbd0dfc610e7db0d31c8b74205c",
+    "limitations.md": "31be5e0a2cf669a091b6ffd284ba923024883e66aeada6ace1e4ad420d101bed",
+    "protocol-digest.json": "91eb40711a69f3e12f1f1bd9b2cdc9b52301a286e99e37796b5874ce8568ecf1",
+    "regression.log": "b93b1be6301033bbde0da7132a5feee7bc32a840e41671feeb6dcfbd2f2d7f31",
+    "review-handoff.md": "ae9e311e5a603a8c19ba7a270eee00347d2efb9ad094c97db602fc4457e936ac",
+    "sandbox-preflight.log": "9e1bbd2228d8af4169834ac26fdabda041c5bc39f7d8d8fedb2f0b120e64b9b3",
+    "scorer-selftest-results.json": "df14ed37858cfc25ada11c1b8641f107995b73f06c9c49fa0911944d19c508a1",
+    "sdk-preflight-failure.log": "25624c33afc979ac51d191748b0189b9bf1c23670b965c4e5b32927f3cbd0df9",
+    "selector.log": "a3eea1d6eb72e1cbc36f7d79975487c2c4ae07852206dc06e7871d1680435cae",
+    "test-matrix.json": "33b278748897124badcb823bc26dbeea18d7934d8f70785be583e0975748f618",
+    "verification-after.log": "99f02af3761b02c7d6223dfaf56468f1ce95d33cb9b48808ec30e7755848465d",
+    "verification-before.log": "72056fa75127a8c34286e713245de59e0f7d1317601ed7ec22f046dd878148eb"
+  }
+}

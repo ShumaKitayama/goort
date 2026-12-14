@@ -1,0 +1,45 @@
+{
+  "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+  "source": "benchmarks/evaluation/fixtures.json",
+  "arms": {
+    "A": {
+      "sha256": "a8e13820c5dbe3bf07c1ce2cab5e32040cbb37782d789e4f375a52d8ed946571",
+      "files": 23,
+      "framework": "Huma v2.41.0",
+      "gate": "ordinary"
+    },
+    "B": {
+      "sha256": "313deca408785562e31bdd57fed92cec6fe0f901d9efd44ad6c2a983b80a8838",
+      "files": 26,
+      "framework": "Huma v2.41.0",
+      "gate": "manual"
+    },
+    "C": {
+      "sha256": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+      "files": 49,
+      "framework": "GOort 41f786170cfce0aa247a6c4df707449dd8d52cba",
+      "gate": "integrated"
+    }
+  },
+  "shared": [
+    "bearer auth",
+    "in-memory task seeds",
+    "frontend lock",
+    "list endpoint",
+    "same task prompts and reviewer contract"
+  ],
+  "assertions": [
+    "identical A/B starter source, contract and SDK",
+    "401 missing, 403 limited, 403 both foreign directions, 200 both owners",
+    "matching JSON success bodies",
+    "Chrome renders two alpha tasks and reports cancellation"
+  ],
+  "differences": [
+    "error envelopes",
+    "SDK internals",
+    "manual list invariants vs integrated graph and contract diagnostics"
+  ],
+  "log": "verification-after.log",
+  "public_behavior": "PASS",
+  "independent_fairness": "NOT_RUN"
+}

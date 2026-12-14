@@ -1,0 +1,128 @@
+=== [1/7] gofmt check (F01) ===
+gofmt: OK
+=== [2/7] root zero-external-dependency check ===
+go list -m all: github.com/ShumaKitayama/goort (OK)
+=== [3/7] build & vet (-mod=readonly) across all 3 modules (F01) ===
+=== [4/7] functional tests (-mod=readonly -count=1) across all 3 modules (F01) ===
+ok  	github.com/ShumaKitayama/goort	0.647s
+ok  	github.com/ShumaKitayama/goort/internal/binding	0.453s
+ok  	github.com/ShumaKitayama/goort/internal/privacy	0.450s
+ok  	github.com/ShumaKitayama/goort/internal/runtime	0.450s
+ok  	github.com/ShumaKitayama/goort/internal/schema	0.449s
+ok  	github.com/ShumaKitayama/goort/adapters/otel	0.347s
+?   	github.com/ShumaKitayama/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	49.724s
+ok  	github.com/ShumaKitayama/goort/tools/internal/agentdoc	1.219s
+ok  	github.com/ShumaKitayama/goort/tools/internal/analysis	2.706s
+ok  	github.com/ShumaKitayama/goort/tools/internal/cli	43.869s
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	1.049s
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	21.653s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	2.006s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapicompat	19.406s
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	22.109s
+?   	github.com/ShumaKitayama/goort/tools/internal/protocol	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/ratchet	2.280s
+ok  	github.com/ShumaKitayama/goort/tools/internal/schemaparity	2.208s
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	73.439s
+ok  	github.com/ShumaKitayama/goort/tools/internal/verify	246.265s
+ok  	github.com/ShumaKitayama/goort/tools/parity	12.787s
+=== [5/7] race detector (-mod=readonly -race -count=1) across all 3 modules (F01) ===
+ok  	github.com/ShumaKitayama/goort	6.856s
+ok  	github.com/ShumaKitayama/goort/internal/binding	1.352s
+ok  	github.com/ShumaKitayama/goort/internal/privacy	1.335s
+ok  	github.com/ShumaKitayama/goort/internal/runtime	1.332s
+ok  	github.com/ShumaKitayama/goort/internal/schema	1.332s
+ok  	github.com/ShumaKitayama/goort/adapters/otel	1.413s
+?   	github.com/ShumaKitayama/goort/tools/cmd/agcbench	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort	[no test files]
+?   	github.com/ShumaKitayama/goort/tools/cmd/goort-vet	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/agc	233.288s
+ok  	github.com/ShumaKitayama/goort/tools/internal/agentdoc	3.341s
+ok  	github.com/ShumaKitayama/goort/tools/internal/analysis	5.160s
+ok  	github.com/ShumaKitayama/goort/tools/internal/cli	57.209s
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	2.696s
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	14.181s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapi	4.283s
+ok  	github.com/ShumaKitayama/goort/tools/internal/openapicompat	33.381s
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	121.270s
+?   	github.com/ShumaKitayama/goort/tools/internal/protocol	[no test files]
+ok  	github.com/ShumaKitayama/goort/tools/internal/ratchet	6.840s
+ok  	github.com/ShumaKitayama/goort/tools/internal/schemaparity	10.224s
+ok  	github.com/ShumaKitayama/goort/tools/internal/sdkgen	67.181s
+ok  	github.com/ShumaKitayama/goort/tools/internal/verify	193.830s
+ok  	github.com/ShumaKitayama/goort/tools/parity	55.883s
+=== [6/7] all 10 fuzz targets (3s each, F02) ===
+fuzz: elapsed: 0s, gathering baseline coverage: 0/209 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 209/209 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 8794 (2931/sec), new interesting: 1 (total: 210)
+fuzz: elapsed: 4s, execs: 8794 (0/sec), new interesting: 1 (total: 210)
+PASS
+ok  	github.com/ShumaKitayama/goort	4.546s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/264 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 264/264 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 119832 (39943/sec), new interesting: 3 (total: 267)
+fuzz: elapsed: 3s, execs: 119832 (0/sec), new interesting: 3 (total: 267)
+PASS
+ok  	github.com/ShumaKitayama/goort	3.447s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/208 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 208/208 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 142529 (47502/sec), new interesting: 3 (total: 211)
+fuzz: elapsed: 3s, execs: 142529 (0/sec), new interesting: 3 (total: 211)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	3.558s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/297 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 297/297 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 103691 (34558/sec), new interesting: 3 (total: 300)
+fuzz: elapsed: 4s, execs: 103691 (0/sec), new interesting: 3 (total: 300)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	4.267s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/274 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 274/274 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 98471 (32823/sec), new interesting: 4 (total: 278)
+fuzz: elapsed: 4s, execs: 98471 (0/sec), new interesting: 4 (total: 278)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/contracts	4.266s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/312 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 312/312 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 50653 (16882/sec), new interesting: 4 (total: 316)
+fuzz: elapsed: 4s, execs: 50653 (0/sec), new interesting: 4 (total: 316)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	4.449s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/9 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 9/9 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 122254 (40746/sec), new interesting: 0 (total: 9)
+fuzz: elapsed: 3s, execs: 122254 (0/sec), new interesting: 0 (total: 9)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/policy	3.312s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/147 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 147/147 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 78498 (26165/sec), new interesting: 2 (total: 149)
+fuzz: elapsed: 4s, execs: 78498 (0/sec), new interesting: 2 (total: 149)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	4.437s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/282 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 282/282 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 57479 (19159/sec), new interesting: 3 (total: 285)
+fuzz: elapsed: 4s, execs: 57479 (0/sec), new interesting: 3 (total: 285)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	4.326s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/69 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 69/69 completed, now fuzzing with 8 workers
+fuzz: elapsed: 3s, execs: 95630 (31872/sec), new interesting: 2 (total: 71)
+fuzz: elapsed: 3s, execs: 95630 (0/sec), new interesting: 2 (total: 71)
+PASS
+ok  	github.com/ShumaKitayama/goort/tools/internal/gate	3.360s
+=== [7/7] fail-closed selected tests (P1a-0..P1a-4 + P1b-1 + F03 self-tests) ===
+PASS: verified 6 top-level tests (TestP1a0_A01_A02_A03_A04_RequiredAndPathRules, TestP1a0_B01_B02_B03_B04_B05_OptionalAndNullability, TestP1a0_C01_to_C07_OutputEnforcementLoopback, TestP1a0_C04_OutputSerializationDoesNotMutateHandlerPointers, TestP1a0_D01_to_D06_EffectiveBodyLimitLoopback, TestP1a0_NamedPointerTypeParity)
+PASS: verified 9 top-level tests (TestP1a1_A02_A03_A05_EntrypointSelectionAndFailClosed, TestP1a1_B01_to_B05_MethodsPathsCollisionsAndHead, TestP1a1_C01_to_C10_WireTypesConstraintsAndPrivacy, TestP1a1_D01_to_D05_BodyPresenceSectionsAndHeaders, TestP1a1_E01_to_E06_ResponsesErrorsAndMasking, TestP1a1_F01_to_F05_SecurityAuthAndDynamicContracts, TestP1a1_G01_to_G03_G06_DeterminismIsolationRefsAndOAS311, TestP1a1_H01_RealWireParityLoopback, TestP1a1_H02_NegativeSchemaValidation)
+PASS: verified 4 top-level tests (TestP1a2_A01_to_A08_FreshInputProjectionAndDeterminism, TestP1a2_B01_to_B09_RealOASDiffAndSafeAdapter, TestP1a2_C01_to_C12_DirectionalAndRealWireParity, TestP1a2_D04_D06_D07_DecisionSynthesisAndMultiApp)
+PASS: verified 1 top-level tests (TestP1a2_D01_to_D10_CLIDiffOpenAPI)
+PASS: verified 4 top-level tests (TestP1a3_A01_to_A07_InputProjectionAndFreshness, TestP1a3_B01_to_B09_TypeScriptTypeContracts, TestP1a3_C01_to_C11_RealHTTPE2E, TestP1a3_D02_to_D11_DeterminismSafetyAndManifest)
+PASS: verified 1 top-level tests (TestP1a3_D01_D03_D04_D07_CLIGenSDK)
+PASS: verified 5 top-level tests (TestP1a4_A01_to_A07_GeneratorAndBinding, TestP1a4_B01_to_B09_RequestValidation, TestP1a4_C01_to_C11_ResponseAndProblemValidation, TestP1a4_D01_to_D06_TransportSREAndBrowser, TestP1a4_E01_to_E08_CompatManifestAndRegression)
+PASS: verified 7 top-level tests (TestP1b1_GroupA_PlanAndModes, TestP1b1_GroupB_SemanticsAndRatchet, TestP1b1_GroupC_ContractAndGeneration, TestP1b1_GroupD_SafetyAndTrust, TestP1b1_GroupE_AgentInterface, TestP1b1_GroupF_F03_FailClosedTestStream, TestP1b1_GroupF_F08_P1a4WireContractRegression)
+PASS: verified 1 top-level tests (TestP1b1_CLI_VerifyE2E)
+P1b1-F03 (fail-closed test selection): OK
+=== verify_p1b1.sh: ALL CHECKS PASSED ===

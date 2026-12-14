@@ -1,0 +1,37 @@
++ export GOWORK=off
++ GOWORK=off
++ for mod in . adapters/otel tools
++ cd .
++ go build -mod=readonly ./...
++ go vet -mod=readonly ./...
++ for mod in . adapters/otel tools
++ cd adapters/otel
++ go build -mod=readonly ./...
++ go vet -mod=readonly ./...
++ for mod in . adapters/otel tools
++ cd tools
++ go build -mod=readonly ./...
++ go vet -mod=readonly ./...
+++ go list -m all
++ test github.com/ShumaKitayama/goort = github.com/ShumaKitayama/goort
++ for input in ''\'''\''' ''\''{"Action":"skip","Test":"TestExample"}'\''' ''\''{"Action":"run","Test":"TestExample"}'\''' ''\''malformed'\'''
++ printf '%s\n' ''
++ python3 scripts/verify_selected_tests.py --json-input /tmp/p3-stream.json --expect TestExample
+ERROR: expected tests did not execute+pass: ['TestExample'] (started=[], passed=[])
++ for input in ''\'''\''' ''\''{"Action":"skip","Test":"TestExample"}'\''' ''\''{"Action":"run","Test":"TestExample"}'\''' ''\''malformed'\'''
++ printf '%s\n' '{"Action":"skip","Test":"TestExample"}'
++ python3 scripts/verify_selected_tests.py --json-input /tmp/p3-stream.json --expect TestExample
+ERROR: skipped tests/subtests detected (fail-closed): ['TestExample']
++ for input in ''\'''\''' ''\''{"Action":"skip","Test":"TestExample"}'\''' ''\''{"Action":"run","Test":"TestExample"}'\''' ''\''malformed'\'''
++ printf '%s\n' '{"Action":"run","Test":"TestExample"}'
++ python3 scripts/verify_selected_tests.py --json-input /tmp/p3-stream.json --expect TestExample
+ERROR: started tests/subtests did not complete with pass: ['TestExample']
++ for input in ''\'''\''' ''\''{"Action":"skip","Test":"TestExample"}'\''' ''\''{"Action":"run","Test":"TestExample"}'\''' ''\''malformed'\'''
++ printf '%s\n' malformed
++ python3 scripts/verify_selected_tests.py --json-input /tmp/p3-stream.json --expect TestExample
+ERROR: malformed test2json line 1: Expecting value: line 1 column 1 (char 0): malformed
++ printf '%s\n' '{"Action":"run","Test":"TestExample"}' '{"Action":"pass","Test":"TestExample"}'
++ python3 scripts/verify_selected_tests.py --json-input /tmp/p3-stream.json --expect TestExample
+PASS: verified 1 top-level tests (TestExample)
++ echo 'Three builds, vet, root dependency and selector positive/negative OK'
+Three builds, vet, root dependency and selector positive/negative OK

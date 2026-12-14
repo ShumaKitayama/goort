@@ -1,0 +1,14 @@
++zsh:81> git rev-parse HEAD 'HEAD^{tree}'
+41f786170cfce0aa247a6c4df707449dd8d52cba
+ea090d5552bd77ce1c529db94fd10f3b1a7e0edd
++zsh:81> git diff --exit-code HEAD
++zsh:81> go version
+go version go1.27.4 darwin/arm64
++zsh:81> node -v
+v26.12.0
++zsh:81> npm -v
+11.20.0
++zsh:81> python3 -V
+Python 3.14.8
++zsh:81> GOWORK=off go list -m all
+github.com/ShumaKitayama/goort

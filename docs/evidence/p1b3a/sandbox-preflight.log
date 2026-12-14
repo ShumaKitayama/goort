@@ -1,0 +1,6 @@
+=== [1/7] gofmt check (F01) ===
+gofmt: OK
+=== [2/7] root zero-external-dependency check ===
+go list -m all: github.com/ShumaKitayama/goort (OK)
+=== [3/7] build & vet (-mod=readonly) across all 3 modules (F01) ===
+failed to initialize build cache at /Users/kitayamashuuma/Library/Caches/go-build: mkdir /Users/kitayamashuuma/Library/Caches/go-build/00: operation not permitted
