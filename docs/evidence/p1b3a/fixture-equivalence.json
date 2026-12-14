@@ -1,15 +1,15 @@
 {
-  "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+  "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
   "source": "benchmarks/evaluation/fixtures.json",
   "arms": {
     "A": {
-      "sha256": "a8e13820c5dbe3bf07c1ce2cab5e32040cbb37782d789e4f375a52d8ed946571",
+      "sha256": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
       "files": 23,
       "framework": "Huma v2.41.0",
       "gate": "ordinary"
     },
     "B": {
-      "sha256": "313deca408785562e31bdd57fed92cec6fe0f901d9efd44ad6c2a983b80a8838",
+      "sha256": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
       "files": 26,
       "framework": "Huma v2.41.0",
       "gate": "manual"
@@ -32,7 +32,8 @@
     "identical A/B starter source, contract and SDK",
     "401 missing, 403 limited, 403 both foreign directions, 200 both owners",
     "matching JSON success bodies",
-    "Chrome renders two alpha tasks and reports cancellation"
+    "Chrome renders two alpha tasks and reports cancellation",
+    "Two public list server revisions and both compiled SDK revisions per arm. The optional string is present on the first new item and absent on the second. Unknown response fields survive. Malformed id/title and newly declared description fail decoding."
   ],
   "differences": [
     "error envelopes",
@@ -41,5 +42,11 @@
   ],
   "log": "verification-after.log",
   "public_behavior": "PASS",
-  "independent_fairness": "NOT_RUN"
+  "independent_fairness": "NOT_RUN",
+  "gate_control_panels": {
+    "A": "NOT_RUN",
+    "B": "NOT_RUN",
+    "C": "NOT_RUN"
+  },
+  "scope": "Public list compatibility only. No candidate count, detail or shared DTO submission was evaluated."
 }

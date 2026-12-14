@@ -1,4 +1,4 @@
-# P1b-3a — Ready for Independent Review
+# P1b-3a — v2 awaiting independent re-review
 
 Review [#24](https://github.com/ShumaKitayama/goort/issues/24) against RFC v1.1 §13.2. The public implementation commit in evidence-manifest.json fixes protocol, fixture builder, scorer, configuration and sample order. The evidence commit adds the observations and inventory. Use a checkout with the pinned baseline in Git history.
 
@@ -10,8 +10,16 @@ Review [#24](https://github.com/ShumaKitayama/goort/issues/24) against RFC v1.1 
 
 The initial sandbox cache failure and the first SDK manifest failure are retained. Inspect final reruns separately. A public verifier exit of zero covers public checks only. BLOCKED and NOT_RUN rows remain outstanding.
 
+## Changes since 4cf2e6e
+
+The initial review held approval. Protocol v2 proposes a common tolerant reader for additive response fields. The previous A/B reader rejected the optional description before any agent work. The generator now preserves extra success fields while checking known values. Request validation is unchanged. The four public list combinations per arm exercise the actual generated SDK and loopback HTTP. The shared demonstration patch is scored under shared_dto. No pilot session used v1.
+
+The T-A typed_errors check covers server declarations and observed HTTP errors. Check the status and code map in tasks.json. Generated SDK error types and decoders are outside that criterion. The five-case Python calibration has a separate result from the three unmeasured gate panels. Withhold FP/FN rates for every gate.
+
+The public digest is a proposed revision. Keep the prior submission and its digest in the manifest. Require independent review and owner acceptance before a final freeze.
+
 ## Scope of verification
 
-The regression job started with the three modules unchanged from baseline while the isolated benchmark was being developed. It covers the unchanged three modules and selector. The public-only job ran separately on the submitted benchmark files. Its initial regression NOT_RUN line describes that invocation alone. The two logs are separate. The public digest was also compared against Git blobs for all 76 entries. Reproduce the combined check on the submission when reviewing.
+The regression job started with the three modules unchanged from baseline while the isolated benchmark was being developed. It covers the unchanged three modules and selector. The public-only job ran separately on the submitted benchmark files. Its initial regression NOT_RUN line describes that invocation alone. The two logs are separate. Compare the current digest entries against the implementation commit. Reproduce the combined check on the submission when reviewing.
 
 An internal Neon review found seven issues around evidence binding, regression handling, budgets, missing observations, censoring, incidents and SLO eligibility. A fresh Neon recheck reported those fixes passing all nine Python tests. It did not evaluate hidden cases, approve the submission or substitute for the independent Codex decision.

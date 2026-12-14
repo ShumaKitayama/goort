@@ -1,9 +1,9 @@
 [
   {
     "id": "EXP-P01-A",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "public.sh, TestTasksList_AuthTenantIsolationAndNegativeCases",
-    "fixture": "a8e13820c5dbe3bf07c1ce2cab5e32040cbb37782d789e4f375a52d8ed946571",
+    "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
     "command": "bash scripts/verify_p1b3a.sh public",
     "expected": "Go build/vet/race and React typecheck/build plus configured gates",
     "observed": "Arm A public verification: PASS",
@@ -13,9 +13,9 @@
   },
   {
     "id": "EXP-P01-B",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "public.sh, TestTasksList_AuthTenantIsolationAndNegativeCases",
-    "fixture": "313deca408785562e31bdd57fed92cec6fe0f901d9efd44ad6c2a983b80a8838",
+    "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
     "command": "bash scripts/verify_p1b3a.sh public",
     "expected": "Go build/vet/race and React typecheck/build plus configured gates",
     "observed": "Arm B public verification: PASS",
@@ -25,7 +25,7 @@
   },
   {
     "id": "EXP-P01-C",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "public.sh, TestTasksList_AuthTenantIsolationAndNegativeCases",
     "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -37,7 +37,7 @@
   },
   {
     "id": "EXP-P01",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "materialize.py --verify and smoke.check",
     "fixture": "A B C, both tenants and limited user",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -49,7 +49,7 @@
   },
   {
     "id": "P01-drift-B",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "materialize.py",
     "fixture": "B mutated SDK",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -61,7 +61,7 @@
   },
   {
     "id": "P01-drift-C",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "materialize.py",
     "fixture": "C missing generated manifest",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -73,7 +73,7 @@
   },
   {
     "id": "EXP-P02",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "export_test.py",
     "fixture": "all 9 arm/task starters",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -85,7 +85,7 @@
   },
   {
     "id": "P02-link",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "export_test.py",
     "fixture": "symlink to supervisor configuration",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -97,7 +97,7 @@
   },
   {
     "id": "EXP-P03",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_schedule",
     "fixture": "seed 2403 and 2404",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -109,7 +109,7 @@
   },
   {
     "id": "EXP-P04",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_all_invariants",
     "fixture": "all scheduled IDs, every mandatory bit flipped independently",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -121,7 +121,7 @@
   },
   {
     "id": "P04-auth",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_forgery",
     "fixture": "truncated, duplicate fields, tampering, bad key",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -133,7 +133,7 @@
   },
   {
     "id": "P04-binding",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_wrong_binding_or_incomplete",
     "fixture": "wrong fixture, config, model, task, scorer, oracle, skips, missing fields",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -145,7 +145,7 @@
   },
   {
     "id": "P04-budget",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_regressions_and_budget",
     "fixture": "security regression, timeout, invalid report digest",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -157,7 +157,7 @@
   },
   {
     "id": "P04-aggregate",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_aggregation",
     "fixture": "success timeout provisioning refusal missing, SLO limits, duplicate",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -169,9 +169,9 @@
   },
   {
     "id": "P04-controls",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_mutants",
-    "fixture": "three synthetic defects and two legal changes",
+    "fixture": "Synthetic Python response detector only. Three defects and two legal changes.",
     "command": "bash scripts/verify_p1b3a.sh public",
     "expected": "detect defects, no false positive, missing panel rejected",
     "observed": "test_mutants (test_protocol.Protocol.test_mutants) ... ok",
@@ -181,7 +181,7 @@
   },
   {
     "id": "P04-supervisor",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_archive",
     "fixture": "synthetic command and patch canary, wrong executable, extra command, wrong assignment type",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -193,7 +193,7 @@
   },
   {
     "id": "P04-transport",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "Protocol.test_authenticated_transport",
     "fixture": "synthetic oracle and unbound live path",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -205,7 +205,7 @@
   },
   {
     "id": "EXP-P05",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "freeze.py and cmp",
     "fixture": "public inventory, order, schema, synthetic output",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -217,7 +217,7 @@
   },
   {
     "id": "REG-selector",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "verify_selected_tests.py",
     "fixture": "empty skipped truncated malformed complete streams",
     "command": "bash /tmp/p3-selector.sh (commands expanded in selector.log)",
@@ -225,11 +225,13 @@
     "observed": "Three builds, vet, root dependency and selector positive/negative OK",
     "status": "PASS",
     "exit": 0,
-    "log": "selector.log"
+    "log": "selector.log",
+    "source_revision": "4cf2e6ea2b2554e3037b02bd285f11e2c3a99bd2",
+    "note": "Reused previous submission log for unchanged modules and selector. No new full regression run."
   },
   {
     "id": "REG-3",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "verify_p1b1.sh",
     "fixture": "root, adapters/otel, tools",
     "command": "export PATH=\"$(go env GOROOT)/bin:$PATH\"; bash scripts/verify_p1b1.sh",
@@ -237,11 +239,13 @@
     "observed": "=== verify_p1b1.sh: ALL CHECKS PASSED ===",
     "status": "PASS",
     "exit": 0,
-    "log": "regression.log"
+    "log": "regression.log",
+    "source_revision": "4cf2e6ea2b2554e3037b02bd285f11e2c3a99bd2",
+    "note": "Reused previous submission log for unchanged modules and selector. No new full regression run."
   },
   {
     "id": "P01-fairness",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "independent difficulty assessment",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -253,7 +257,7 @@
   },
   {
     "id": "P02-isolation",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "actual guest denial of reads and writes to private tests and baseline",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -265,7 +269,7 @@
   },
   {
     "id": "P03-runner",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "freeze immutable model snapshot, isolated broker and actual budgets",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -277,7 +281,7 @@
   },
   {
     "id": "P05-private",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "custodian identity, oracle and protected baseline digest",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -289,8 +293,8 @@
   },
   {
     "id": "P05-review",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
-    "test": "independent Codex review and owner acceptance",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "Independent re-review of v2 and owner acceptance (v1 approval held)",
     "fixture": "reviewer-controlled environment",
     "command": null,
     "expected": "separate authorization and independent evidence required",
@@ -301,7 +305,7 @@
   },
   {
     "id": "P03-ablation",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "isolate diagnostic feedback",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -313,11 +317,209 @@
   },
   {
     "id": "P25",
-    "commit": "03c94c7d861b6b07f6fce169f268d9ca1ca0ea21",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
     "test": "main sessions and resource probes",
     "fixture": "reviewer-controlled environment",
     "command": null,
     "expected": "separate authorization and independent evidence required",
+    "observed": null,
+    "status": "NOT_RUN",
+    "exit": null,
+    "log": null
+  },
+  {
+    "id": "TC-A-old_old",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C A old_old list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-A-old_new",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C A old_new list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-A-new_old",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C A new_old list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-A-new_new",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C A new_new list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "P04-controls-A",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "Gate panel A",
+    "fixture": [
+      "authorization",
+      "disclosure",
+      "wire_type",
+      "rename",
+      "optional_field"
+    ],
+    "command": null,
+    "expected": "Five observed detection booleans for this gate before computing rates",
+    "observed": null,
+    "status": "NOT_RUN",
+    "exit": null,
+    "log": null
+  },
+  {
+    "id": "TC-B-old_old",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C B old_old list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-B-old_new",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C B old_new list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-B-new_old",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C B new_old list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-B-new_new",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C B new_new list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "P04-controls-B",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "Gate panel B",
+    "fixture": [
+      "authorization",
+      "disclosure",
+      "wire_type",
+      "rename",
+      "optional_field"
+    ],
+    "command": null,
+    "expected": "Five observed detection booleans for this gate before computing rates",
+    "observed": null,
+    "status": "NOT_RUN",
+    "exit": null,
+    "log": null
+  },
+  {
+    "id": "TC-C-old_old",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C C old_old list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-C-old_new",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C C old_new list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-C-new_old",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C C new_old list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TC-C-new_new",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "compatibility.py check / compatibility.mjs",
+    "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "List values preserved, optional description tolerated, invalid declared field types rejected",
+    "observed": "T-C C new_new list and malformed fields OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "P04-controls-C",
+    "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+    "test": "Gate panel C",
+    "fixture": [
+      "authorization",
+      "disclosure",
+      "wire_type",
+      "rename",
+      "optional_field"
+    ],
+    "command": null,
+    "expected": "Five observed detection booleans for this gate before computing rates",
     "observed": null,
     "status": "NOT_RUN",
     "exit": null,
