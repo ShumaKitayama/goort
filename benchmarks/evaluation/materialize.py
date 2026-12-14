@@ -62,6 +62,8 @@ def main():
                                     "npm_config_offline": "true"})
                 from smoke import check
                 observations.append(check(path, arm))
+                from application_errors import check as check_application_errors
+                check_application_errors(arm, path)
                 from compatibility import check as check_compatibility
                 check_compatibility(arm, path)
                 if arm == "B":

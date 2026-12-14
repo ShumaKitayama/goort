@@ -1,4 +1,4 @@
-# Independent agent pilot, public protocol v3
+# Independent agent pilot, public protocol v4
 
 The decision under [#24](https://github.com/ShumaKitayama/goort/issues/24) is whether these fixtures and measurements are fit for a pilot. No agent results exist. The private evaluation remains blocked.
 
@@ -10,7 +10,11 @@ A and B use Huma v2.41.0 (github.com/danielgtaylor/huma/v2, MIT, Go checksum dat
 
 ## Common scoring rules
 
-For T-A, typed_errors requires a declared response on each applicable operation and a matching HTTP failure. For application-level 400 and 404 errors require the declared JSON string code (invalid or missing respectively) and a nonblank message. SDK error types and decoders carry no points. The browser_sdk check still requires generated calls and visible validation failures.
+For T-A, typed_errors requires a declared response on each applicable operation and a matching HTTP failure. For application-level errors require 400 invalid or 404 missing and a nonblank declared explanation. SDK error types and decoders carry no points. The browser_sdk check still requires generated calls and visible validation failures.
+
+For each application failure, compare the expected status and code with the operation’s application/problem+json declaration, HTTP status and JSON status and code. Compare the explanation with the declared text using the assigned profile in tasks.json. Huma A/B use a typed StatusError embedding ErrorModel with a code extension and detail. GOort C uses ErrorSpec with code and title. Neither needs a message property. The explanation may differ between tasks. The public example strings apply only to calibration. A missing, blank or inconsistent explanation fails even if another field contains text.
+
+The public probe injects two domain failures into disposable copies of the authenticated list handler. It exports live OpenAPI and uses authorized requests for alpha and beta to reach the handler. Huma declares the fields as required single-value enums. GOort declares constants on ProblemDetails. Select the unique matching domain code from any 400 alternatives. A decoder failure or router 404 cannot substitute for the declared error. The reviewer must check the corresponding invalid input and missing resource on the submitted CRUD operations separately. The public probe checks response semantics only.
 
 For authentication and authorization, preserve the starter’s native application/problem+json responses. The operation must declare the exact status and corresponding response description. Its schema must declare integer status and string title and detail. Require the HTTP and JSON statuses to match the expected case, the exact title Unauthorized for 401 or Forbidden for 403, and nonblank detail. The pairs map to unauthenticated and forbidden. A status alone earns no credit.
 
