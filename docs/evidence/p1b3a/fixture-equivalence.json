@@ -1,5 +1,5 @@
 {
-  "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+  "commit": "24fd16f607540ab278c6b237daffa59295317d65",
   "source": "benchmarks/evaluation/fixtures.json",
   "arms": {
     "A": {
@@ -48,12 +48,19 @@
     "B": "NOT_RUN",
     "C": "NOT_RUN"
   },
-  "scope": "Public starter list authentication and SDK compatibility. No candidate CRUD, count, detail or shared DTO submission was evaluated.",
+  "scope": "Public starter authentication, SDK list compatibility and disposable application error probes. No candidate CRUD, count, detail or shared DTO submission was evaluated.",
   "auth_semantics": {
     "401": "unauthenticated",
     "403": "forbidden",
     "A/B": "ErrorModel status and title",
     "C": "ProblemDetails status and title with code and type constants",
     "description": "nonblank detail"
+  },
+  "application_semantics": {
+    "400": "invalid",
+    "404": "missing",
+    "A/B": "Huma StatusError with ErrorModel detail and code extension",
+    "C": "GOort ErrorSpec title and code",
+    "comparison": "Live OpenAPI and actual application/problem+json over loopback. No message required."
   }
 }

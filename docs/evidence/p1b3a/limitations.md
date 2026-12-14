@@ -8,4 +8,4 @@ The public old/new probes cover only list compatibility with an optional descrip
 
 The independent Codex decision and owner acceptance remain open. This package is unsuitable for dispatch until the private freeze amendment is approved.
 
-The T-A auth probes cover only the starter list operation and the pinned OpenAPI shapes. They establish no result for submitted CRUD routes, application 400/404 responses or private tests. A different schema representation needs review before using this normalizer.
+The T-A auth probes cover only the starter list operation and the pinned OpenAPI shapes. Separate 400/404 probes inject domain failures in temporary list handlers. They test the error contract and wire path only. Actual invalid input detection and missing-resource behavior on submitted CRUD operations require independent tests. A different schema representation needs review before using this normalizer.

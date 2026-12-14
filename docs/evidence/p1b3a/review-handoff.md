@@ -1,4 +1,4 @@
-# P1b-3a — v3 awaiting independent re-review
+# P1b-3a — v4 awaiting independent re-review
 
 Review [#24](https://github.com/ShumaKitayama/goort/issues/24) against RFC v1.1 §13.2. The public implementation commit in evidence-manifest.json fixes protocol, fixture builder, scorer, configuration and sample order. The evidence commit adds the observations and inventory. Use a checkout with the pinned baseline in Git history.
 
@@ -10,11 +10,17 @@ Review [#24](https://github.com/ShumaKitayama/goort/issues/24) against RFC v1.1 
 
 The initial sandbox cache failure and the first SDK manifest failure are retained. Inspect final reruns separately. A public verifier exit of zero covers public checks only. BLOCKED and NOT_RUN rows remain outstanding.
 
+## Changes since 371753e
+
+The v3 review held approval because declared GOort domain errors use title. Version 4 compares Huma detail and GOort title against the explanation declared for the matching status and code. The temporary Huma handler returns a typed StatusError with an embedded ErrorModel and code extension. The GOort handler returns goort.Fail for a declared ErrorSpec. No wire adapter adds message. Review application_errors.py and the six TA-app rows in the matrix. The probes check an authorized application failure rather than an authentication failure, missing route or framework decoder error.
+
+No trials used v3. The starter trees, three Go modules and selector remain unchanged. The public verification log is new. The full regression and selector logs are retained from the initial submission.
+
 ## Changes since c068b0c
 
 Independent review held v2 because its lowercase code and message requirements conflicted with standard authentication responses. Version 3 keeps every starter unchanged. It defines one semantic mapping for native 401 and 403 problems. Check auth_errors.py against the operation schemas, two unauthenticated requests and three forbidden requests in each arm. Only GOort declares wire code and type constants, so those must also match. The public tests mutate declarations and observed bodies to exercise rejection paths. The private reviewer must check all applicable candidate routes independently.
 
-No trial used v2. Application-level 400 and 404 errors retain the code and message rule. SDK error generation remains outside the criterion. The regression and selector logs are unchanged from the initial submission. No full three-module rerun was made for this protocol-only revision.
+No trial used v2. The v3 code and message rule for application errors was superseded by v4. SDK error generation remains outside the criterion. The regression and selector logs are unchanged from the initial submission. No full three-module rerun was made for this protocol-only revision.
 
 ## Changes since 4cf2e6e
 

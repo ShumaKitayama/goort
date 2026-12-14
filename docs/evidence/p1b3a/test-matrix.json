@@ -1,7 +1,7 @@
 [
   {
     "id": "EXP-P01-A",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "public.sh, TestTasksList_AuthTenantIsolationAndNegativeCases",
     "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -13,7 +13,7 @@
   },
   {
     "id": "EXP-P01-B",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "public.sh, TestTasksList_AuthTenantIsolationAndNegativeCases",
     "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -25,7 +25,7 @@
   },
   {
     "id": "EXP-P01-C",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "public.sh, TestTasksList_AuthTenantIsolationAndNegativeCases",
     "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -37,7 +37,7 @@
   },
   {
     "id": "EXP-P01",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "materialize.py --verify and smoke.check",
     "fixture": "A B C, both tenants and limited user",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -49,7 +49,7 @@
   },
   {
     "id": "P01-drift-B",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "materialize.py",
     "fixture": "B mutated SDK",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -61,7 +61,7 @@
   },
   {
     "id": "P01-drift-C",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "materialize.py",
     "fixture": "C missing generated manifest",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -73,7 +73,7 @@
   },
   {
     "id": "EXP-P02",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "export_test.py",
     "fixture": "all 9 arm/task starters",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -85,7 +85,7 @@
   },
   {
     "id": "P02-link",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "export_test.py",
     "fixture": "symlink to supervisor configuration",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -97,7 +97,7 @@
   },
   {
     "id": "EXP-P03",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_schedule",
     "fixture": "seed 2403 and 2404",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -109,7 +109,7 @@
   },
   {
     "id": "EXP-P04",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_all_invariants",
     "fixture": "all scheduled IDs, every mandatory bit flipped independently",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -121,7 +121,7 @@
   },
   {
     "id": "P04-auth",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_forgery",
     "fixture": "truncated, duplicate fields, tampering, bad key",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -133,7 +133,7 @@
   },
   {
     "id": "P04-binding",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_wrong_binding_or_incomplete",
     "fixture": "wrong fixture, config, model, task, scorer, oracle, skips, missing fields",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -145,7 +145,7 @@
   },
   {
     "id": "P04-budget",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_regressions_and_budget",
     "fixture": "security regression, timeout, invalid report digest",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -157,7 +157,7 @@
   },
   {
     "id": "P04-aggregate",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_aggregation",
     "fixture": "success timeout provisioning refusal missing, SLO limits, duplicate",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -169,7 +169,7 @@
   },
   {
     "id": "P04-controls",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_mutants",
     "fixture": "Synthetic Python response detector only. Three defects and two legal changes.",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -181,7 +181,7 @@
   },
   {
     "id": "P04-supervisor",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_archive",
     "fixture": "synthetic command and patch canary, wrong executable, extra command, wrong assignment type",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -193,7 +193,7 @@
   },
   {
     "id": "P04-transport",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Protocol.test_authenticated_transport",
     "fixture": "synthetic oracle and unbound live path",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -205,7 +205,7 @@
   },
   {
     "id": "EXP-P05",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "freeze.py and cmp",
     "fixture": "public inventory, order, schema, synthetic output",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -217,7 +217,7 @@
   },
   {
     "id": "REG-selector",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "verify_selected_tests.py",
     "fixture": "empty skipped truncated malformed complete streams",
     "command": "bash /tmp/p3-selector.sh (commands expanded in selector.log)",
@@ -227,11 +227,11 @@
     "exit": 0,
     "log": "selector.log",
     "source_revision": "4cf2e6ea2b2554e3037b02bd285f11e2c3a99bd2",
-    "note": "Prior submission log for unchanged modules and selector. No new full regression run in v2 or v3."
+    "note": "Prior submission log for unchanged modules and selector. No new full regression run in v2 through v4."
   },
   {
     "id": "REG-3",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "verify_p1b1.sh",
     "fixture": "root, adapters/otel, tools",
     "command": "export PATH=\"$(go env GOROOT)/bin:$PATH\"; bash scripts/verify_p1b1.sh",
@@ -241,11 +241,11 @@
     "exit": 0,
     "log": "regression.log",
     "source_revision": "4cf2e6ea2b2554e3037b02bd285f11e2c3a99bd2",
-    "note": "Prior submission log for unchanged modules and selector. No new full regression run in v2 or v3."
+    "note": "Prior submission log for unchanged modules and selector. No new full regression run in v2 through v4."
   },
   {
     "id": "P01-fairness",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "independent difficulty assessment",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -257,7 +257,7 @@
   },
   {
     "id": "P02-isolation",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "actual guest denial of reads and writes to private tests and baseline",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -269,7 +269,7 @@
   },
   {
     "id": "P03-runner",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "freeze immutable model snapshot, isolated broker and actual budgets",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -281,7 +281,7 @@
   },
   {
     "id": "P05-private",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "custodian identity, oracle and protected baseline digest",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -293,8 +293,8 @@
   },
   {
     "id": "P05-review",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
-    "test": "Independent re-review of v3 and owner acceptance (v2 approval held)",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "test": "Independent re-review of v4 and owner acceptance (v3 approval held)",
     "fixture": "reviewer-controlled environment",
     "command": null,
     "expected": "separate authorization and independent evidence required",
@@ -305,7 +305,7 @@
   },
   {
     "id": "P03-ablation",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "isolate diagnostic feedback",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -317,7 +317,7 @@
   },
   {
     "id": "P25",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "main sessions and resource probes",
     "fixture": "reviewer-controlled environment",
     "command": null,
@@ -329,7 +329,7 @@
   },
   {
     "id": "TC-A-old_old",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -341,7 +341,7 @@
   },
   {
     "id": "TC-A-old_new",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -353,7 +353,7 @@
   },
   {
     "id": "TC-A-new_old",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -365,7 +365,7 @@
   },
   {
     "id": "TC-A-new_new",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -377,7 +377,7 @@
   },
   {
     "id": "P04-controls-A",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Gate panel A",
     "fixture": [
       "authorization",
@@ -395,7 +395,7 @@
   },
   {
     "id": "TC-B-old_old",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -407,7 +407,7 @@
   },
   {
     "id": "TC-B-old_new",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -419,7 +419,7 @@
   },
   {
     "id": "TC-B-new_old",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -431,7 +431,7 @@
   },
   {
     "id": "TC-B-new_new",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -443,7 +443,7 @@
   },
   {
     "id": "P04-controls-B",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Gate panel B",
     "fixture": [
       "authorization",
@@ -461,7 +461,7 @@
   },
   {
     "id": "TC-C-old_old",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -473,7 +473,7 @@
   },
   {
     "id": "TC-C-old_new",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -485,7 +485,7 @@
   },
   {
     "id": "TC-C-new_old",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -497,7 +497,7 @@
   },
   {
     "id": "TC-C-new_new",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "compatibility.py check / compatibility.mjs",
     "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -509,7 +509,7 @@
   },
   {
     "id": "P04-controls-C",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "Gate panel C",
     "fixture": [
       "authorization",
@@ -527,7 +527,7 @@
   },
   {
     "id": "TA-auth-A",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "smoke.check / auth_errors.verify",
     "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -539,7 +539,7 @@
   },
   {
     "id": "TA-auth-B",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "smoke.check / auth_errors.verify",
     "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
     "command": "bash scripts/verify_p1b3a.sh public",
@@ -551,12 +551,84 @@
   },
   {
     "id": "TA-auth-C",
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
     "test": "smoke.check / auth_errors.verify",
     "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
     "command": "bash scripts/verify_p1b3a.sh public",
     "expected": "Missing and invalid credentials map to unauthenticated, insufficient permissions and both foreign tenants to forbidden. Reject missing or incorrect declarations, HTTP status, body status, media, title, code or explanation.",
     "observed": "T-A C 401x2 unauthenticated, 403x3 forbidden, declaration and wire negatives OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TA-app-A-400",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "test": "application_errors.check / verify",
+    "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "Authorized list probe in disposable copy returns 400 invalid with nonblank detail matching live OpenAPI. Reject mismatched schema, wire fields, missing properties, blank explanation and wrong media or status.",
+    "observed": "T-A A 400 invalid via detail, declaration and wire negatives OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TA-app-A-404",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "test": "application_errors.check / verify",
+    "fixture": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "Authorized list probe in disposable copy returns 404 missing with nonblank detail matching live OpenAPI. Reject mismatched schema, wire fields, missing properties, blank explanation and wrong media or status.",
+    "observed": "T-A A 404 missing via detail, declaration and wire negatives OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TA-app-B-400",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "test": "application_errors.check / verify",
+    "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "Authorized list probe in disposable copy returns 400 invalid with nonblank detail matching live OpenAPI. Reject mismatched schema, wire fields, missing properties, blank explanation and wrong media or status.",
+    "observed": "T-A B 400 invalid via detail, declaration and wire negatives OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TA-app-B-404",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "test": "application_errors.check / verify",
+    "fixture": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "Authorized list probe in disposable copy returns 404 missing with nonblank detail matching live OpenAPI. Reject mismatched schema, wire fields, missing properties, blank explanation and wrong media or status.",
+    "observed": "T-A B 404 missing via detail, declaration and wire negatives OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TA-app-C-400",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "test": "application_errors.check / verify",
+    "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "Authorized list probe in disposable copy returns 400 invalid with nonblank title matching live OpenAPI. Reject mismatched schema, wire fields, missing properties, blank explanation and wrong media or status.",
+    "observed": "T-A C 400 invalid via title, declaration and wire negatives OK",
+    "status": "PASS",
+    "exit": 0,
+    "log": "verification-after.log"
+  },
+  {
+    "id": "TA-app-C-404",
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "test": "application_errors.check / verify",
+    "fixture": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+    "command": "bash scripts/verify_p1b3a.sh public",
+    "expected": "Authorized list probe in disposable copy returns 404 missing with nonblank title matching live OpenAPI. Reject mismatched schema, wire fields, missing properties, blank explanation and wrong media or status.",
+    "observed": "T-A C 404 missing via title, declaration and wire negatives OK",
     "status": "PASS",
     "exit": 0,
     "log": "verification-after.log"

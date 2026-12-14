@@ -5,8 +5,8 @@
     "tree": "ea090d5552bd77ce1c529db94fd10f3b1a7e0edd"
   },
   "implementation": {
-    "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
-    "tree": "73e147150bb6fcedf70cb0329a10a6a8b878d339"
+    "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+    "tree": "21f7f67785cf34f8f78cd6e65fa31abefd037ae8"
   },
   "environment": {
     "go": "1.27.4",
@@ -18,7 +18,7 @@
     "ramGiB": 8,
     "browser": "Chrome 158.0.8127.109"
   },
-  "public_freeze": "590beec7862d62026ca87fdb902ff1b462bff489f006bbf6c84a91ffb4e47599",
+  "public_freeze": "39d24f92d99fc9ddebc284c340ff36cf67fe98ddb29e6dec25fa0445b0bcc58d",
   "scorer": "bef5829a8305c04e53cbc2871aab23fd2abb8201425150961fbccf8bac6dcbed",
   "matrix": "test-matrix.json",
   "historical_failures": [
@@ -35,31 +35,37 @@
   ],
   "private_freeze": "BLOCKED",
   "main": "NOT_RUN",
-  "review": "v3 proposed for independent re-review. Approval pending.",
+  "review": "v4 proposed for independent re-review. Approval pending.",
   "files": {
-    "fixture-equivalence.json": "ab2bf2c96960d73227409eca20378d97ec96a6c59124716b643cf822695df4ab",
-    "limitations.md": "40831d6fd7585f877835ce4e63151725465fc6bcd4431627ba1b030be554c438",
-    "protocol-digest.json": "16339dce8fe7de63a29ff05bade992a0d7550521b5b3eeaef88c4a8d417ca5c9",
+    "fixture-equivalence.json": "24ebbb5ec7dcea106aecb68dad5d9ff9c5e63d094e1bf67869c840363af71f0c",
+    "limitations.md": "c1a07fa10e2e623864e6d5e38b022de928968406a13169931143bf4672cc20f2",
+    "protocol-digest.json": "9994e1500cec1c210d671f86f69e4865fc0f9755fe45c16526d36915d6244e2e",
     "regression.log": "b93b1be6301033bbde0da7132a5feee7bc32a840e41671feeb6dcfbd2f2d7f31",
-    "review-handoff.md": "dad0ebb7fc8f45da223c819947a0731eb987b32cf9aea1c2eec5149d9874a8db",
+    "review-handoff.md": "442f2cc46c2bc9048c292385f9f0058500095f4e8bea7e48c3bb8fa40bceab77",
     "sandbox-preflight.log": "9e1bbd2228d8af4169834ac26fdabda041c5bc39f7d8d8fedb2f0b120e64b9b3",
     "scorer-selftest-results.json": "df14ed37858cfc25ada11c1b8641f107995b73f06c9c49fa0911944d19c508a1",
     "sdk-preflight-failure.log": "25624c33afc979ac51d191748b0189b9bf1c23670b965c4e5b32927f3cbd0df9",
     "selector.log": "a3eea1d6eb72e1cbc36f7d79975487c2c4ae07852206dc06e7871d1680435cae",
-    "test-matrix.json": "aa54b53343233f3d2773774564a11c92ec14f116f9534226ec8671dcc8b9ee8d",
-    "verification-after.log": "0bfa51fb174c36474acdbfc3489e63faac6423509ca5df02e2fc840436d103f1",
+    "test-matrix.json": "6e8479aff21034af56dbdc60b3a230ff09cfb0e6a608228981b4db6e777d65a6",
+    "verification-after.log": "44a7df3ee084e71151e956052d317ffcd4f6d3beca988c1c1023d987667c280b",
     "verification-before.log": "72056fa75127a8c34286e713245de59e0f7d1317601ed7ec22f046dd878148eb"
   },
   "supersedes": {
-    "submission": "c068b0c1f48328b615e8cbeb84cf7c4c5302bb4a",
-    "public_digest": "4322b8b725582639100cd8af6847393e2de1f3e5bd594813695f33189ed07820",
+    "submission": "371753ea528a3d924e85c92e67a2634ae2a08c00",
+    "public_digest": "590beec7862d62026ca87fdb902ff1b462bff489f006bbf6c84a91ffb4e47599",
     "affected_runs": [],
-    "reason": "Align native 401/403 declarations and wire responses for T-A typed_errors.",
+    "reason": "Align application 400/404 explanation fields with native declared HTTP problems.",
     "prior": {
-      "submission": "4cf2e6ea2b2554e3037b02bd285f11e2c3a99bd2",
-      "public_digest": "a543024c5599c6ab2bbebc2c1456493f5733236fe96ddb7cc6e56ff783a69804",
+      "submission": "c068b0c1f48328b615e8cbeb84cf7c4c5302bb4a",
+      "public_digest": "4322b8b725582639100cd8af6847393e2de1f3e5bd594813695f33189ed07820",
       "affected_runs": [],
-      "reason": "Independent review held for T-C SDK asymmetry, T-A scoring scope and per-gate evidence."
+      "reason": "Align native 401/403 declarations and wire responses for T-A typed_errors.",
+      "prior": {
+        "submission": "4cf2e6ea2b2554e3037b02bd285f11e2c3a99bd2",
+        "public_digest": "a543024c5599c6ab2bbebc2c1456493f5733236fe96ddb7cc6e56ff783a69804",
+        "affected_runs": [],
+        "reason": "Independent review held for T-C SDK asymmetry, T-A scoring scope and per-gate evidence."
+      }
     }
   }
 }
