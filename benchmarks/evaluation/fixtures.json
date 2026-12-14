@@ -1,0 +1,409 @@
+{
+  "A": {
+    "files": {
+      "README.md": [
+        "7da6d8b17653e4feff0fd4ce896e25392e8c91b1c2f39a5bad862c5b987710d9",
+        0
+      ],
+      "backend/cmd/server/main.go": [
+        "c56fafdf1bda5df898b14e13080ec449ef35e3c1f98d0d6d81d726e4bbf3e8a5",
+        0
+      ],
+      "backend/cmd/server/main_test.go": [
+        "a699b984cad90b0b175665c39ee37edbe668c019af87c25ac922bf21f663eba6",
+        0
+      ],
+      "backend/go.mod": [
+        "7c7db9ecbf0bd248a708ac1e49d634eb5711aab353cb5d3889d848dc9c78d1a7",
+        0
+      ],
+      "backend/go.sum": [
+        "227c5c27fb06b24ec34192cd530d3410441919c0bdae304de5e2d92adeaa9004",
+        0
+      ],
+      "backend/internal/fixtureauth/auth.go": [
+        "97f7e71736e19f42d8a42c8e1b739d82ee49834ffe9b521737fae83fb7aa95ff",
+        0
+      ],
+      "backend/internal/tasks/routes.go": [
+        "c310ebc2f2382fc5aa0ede47d512012e4539efe879673c375a2c9b7f17dff025",
+        0
+      ],
+      "backend/internal/tasks/store.go": [
+        "1cccb65c1344777159bded0200172e3d7ef349d2e05f2943b12bc9215809aa3b",
+        0
+      ],
+      "contracts/openapi.json": [
+        "1077b081487f6d3deba749e50b3a8eb775cf96dd7d3fcf08ed0e9d5fa47b2dc9",
+        0
+      ],
+      "frontend/index.html": [
+        "b4e2959d8442a36d24bdb644c3317b57f18d945e678fe6447f5a438e383f4ec7",
+        0
+      ],
+      "frontend/package-lock.json": [
+        "a5adb8ae9ff203fc20e68b3d2c418c3bee47f31a5f6daa452e90e3d30e8c6c7a",
+        0
+      ],
+      "frontend/package.json": [
+        "6afd1da17eed56e5c346a53661e42a609a3c19b83c4f8eecc14d78c10530ab32",
+        0
+      ],
+      "frontend/src/App.tsx": [
+        "cf71454aedbbf6b0856ec5f3461a7da7c79f359ade96630026a4cf8ed14b9cff",
+        0
+      ],
+      "frontend/src/gen/sdk/index.ts": [
+        "8230750ea2329eda0f2ac32e828b5526ee3495d19c93c20a58de7ee34a2cf5ee",
+        0
+      ],
+      "frontend/src/gen/sdk/runtime.ts": [
+        "d2aca84f8f1f1af24ce833198127de09845a568aebb52f9088de1acfa52d576f",
+        0
+      ],
+      "frontend/src/gen/sdk/sdk.gen.ts": [
+        "ae954f5a391024bfba90e7a6b9e21b5a98e566751c0c44a6aae39a11840b2ff4",
+        0
+      ],
+      "frontend/src/gen/sdk/types.gen.ts": [
+        "83a94ad6068db38e96efdf6762311f5c8a239a02fcb25df8de2fb354eae9dfaf",
+        0
+      ],
+      "frontend/src/gen/sdk/valibot.gen.ts": [
+        "3e9b1d96462e2c2bce4a55353e906ac8bd7165148eee4e0fddeec9057bcd7381",
+        0
+      ],
+      "frontend/src/main.tsx": [
+        "caccd29fa4fe92b08f7d06af4e6fcea33152be4e1369bd494b9b21fc5e10d42d",
+        0
+      ],
+      "frontend/tsconfig.json": [
+        "1fc3f4761e893cdbde52a73df0d21a3b7e978287c99686667a46ec9ad42b48fb",
+        0
+      ],
+      "frontend/vite.config.ts": [
+        "ad5e881cb8177ab0a3ec05c9dbf935e8fd9e55fa773948047133235adb4cfa49",
+        0
+      ],
+      "public.sh": [
+        "6ce3889a0d6346b6b222110819d88d77cd26df3169918a8b0bbfb07133fb0d96",
+        73
+      ],
+      "scripts/generate.mjs": [
+        "2ca77e9e92d7df5a76eca0ebee97f050a7813d9592fa97ebdbbd5d160bd6335f",
+        0
+      ]
+    },
+    "sha256": "a8e13820c5dbe3bf07c1ce2cab5e32040cbb37782d789e4f375a52d8ed946571"
+  },
+  "B": {
+    "files": {
+      "AGENTS.md": [
+        "46d5d5240b0f1a09c85db0b8d6a541e9e29ab9ac327ac34569a505e4dcdcfe65",
+        0
+      ],
+      "README.md": [
+        "feedfe5f2b472f5d18e8069ea363fcb7667f379a3006ef0fceefcacc5092a7c3",
+        0
+      ],
+      "backend/cmd/server/main.go": [
+        "c56fafdf1bda5df898b14e13080ec449ef35e3c1f98d0d6d81d726e4bbf3e8a5",
+        0
+      ],
+      "backend/cmd/server/main_test.go": [
+        "a699b984cad90b0b175665c39ee37edbe668c019af87c25ac922bf21f663eba6",
+        0
+      ],
+      "backend/go.mod": [
+        "7c7db9ecbf0bd248a708ac1e49d634eb5711aab353cb5d3889d848dc9c78d1a7",
+        0
+      ],
+      "backend/go.sum": [
+        "227c5c27fb06b24ec34192cd530d3410441919c0bdae304de5e2d92adeaa9004",
+        0
+      ],
+      "backend/internal/fixtureauth/auth.go": [
+        "97f7e71736e19f42d8a42c8e1b739d82ee49834ffe9b521737fae83fb7aa95ff",
+        0
+      ],
+      "backend/internal/tasks/routes.go": [
+        "c310ebc2f2382fc5aa0ede47d512012e4539efe879673c375a2c9b7f17dff025",
+        0
+      ],
+      "backend/internal/tasks/store.go": [
+        "1cccb65c1344777159bded0200172e3d7ef349d2e05f2943b12bc9215809aa3b",
+        0
+      ],
+      "contracts/openapi.json": [
+        "1077b081487f6d3deba749e50b3a8eb775cf96dd7d3fcf08ed0e9d5fa47b2dc9",
+        0
+      ],
+      "docs/repair-guide.md": [
+        "2484dedef757c16cc9d1baba57f744eb8b9fd7d64efe139a7b9a8dc67b737d47",
+        0
+      ],
+      "frontend/index.html": [
+        "b4e2959d8442a36d24bdb644c3317b57f18d945e678fe6447f5a438e383f4ec7",
+        0
+      ],
+      "frontend/package-lock.json": [
+        "a5adb8ae9ff203fc20e68b3d2c418c3bee47f31a5f6daa452e90e3d30e8c6c7a",
+        0
+      ],
+      "frontend/package.json": [
+        "6afd1da17eed56e5c346a53661e42a609a3c19b83c4f8eecc14d78c10530ab32",
+        0
+      ],
+      "frontend/src/App.tsx": [
+        "cf71454aedbbf6b0856ec5f3461a7da7c79f359ade96630026a4cf8ed14b9cff",
+        0
+      ],
+      "frontend/src/gen/sdk/index.ts": [
+        "8230750ea2329eda0f2ac32e828b5526ee3495d19c93c20a58de7ee34a2cf5ee",
+        0
+      ],
+      "frontend/src/gen/sdk/runtime.ts": [
+        "d2aca84f8f1f1af24ce833198127de09845a568aebb52f9088de1acfa52d576f",
+        0
+      ],
+      "frontend/src/gen/sdk/sdk.gen.ts": [
+        "ae954f5a391024bfba90e7a6b9e21b5a98e566751c0c44a6aae39a11840b2ff4",
+        0
+      ],
+      "frontend/src/gen/sdk/types.gen.ts": [
+        "83a94ad6068db38e96efdf6762311f5c8a239a02fcb25df8de2fb354eae9dfaf",
+        0
+      ],
+      "frontend/src/gen/sdk/valibot.gen.ts": [
+        "3e9b1d96462e2c2bce4a55353e906ac8bd7165148eee4e0fddeec9057bcd7381",
+        0
+      ],
+      "frontend/src/main.tsx": [
+        "caccd29fa4fe92b08f7d06af4e6fcea33152be4e1369bd494b9b21fc5e10d42d",
+        0
+      ],
+      "frontend/tsconfig.json": [
+        "1fc3f4761e893cdbde52a73df0d21a3b7e978287c99686667a46ec9ad42b48fb",
+        0
+      ],
+      "frontend/vite.config.ts": [
+        "ad5e881cb8177ab0a3ec05c9dbf935e8fd9e55fa773948047133235adb4cfa49",
+        0
+      ],
+      "harness/contract-harness.mjs": [
+        "f5f224588f46ffd15b6db3f5483cf65871e8cc1df151b03c49ae08be028ace83",
+        73
+      ],
+      "public.sh": [
+        "2de9ffcdbb368ae376a2fc42b2a9d035866e47bffb6ccea7f0284c295bf97544",
+        73
+      ],
+      "scripts/generate.mjs": [
+        "2ca77e9e92d7df5a76eca0ebee97f050a7813d9592fa97ebdbbd5d160bd6335f",
+        0
+      ]
+    },
+    "sha256": "313deca408785562e31bdd57fed92cec6fe0f901d9efd44ad6c2a983b80a8838"
+  },
+  "C": {
+    "files": {
+      "AGENTS.md": [
+        "f01855ff6750bbe6391cc1a9e63fab6c27c42651b8b9ca8417985cd190331eae",
+        0
+      ],
+      "README.md": [
+        "4e31bff0fdfe84dff4c401f9093e1b8cee0d35992be190c84b259ee195968622",
+        0
+      ],
+      "backend/.goort/contracts/tasks-api/_app.json": [
+        "c674a1baf04f87dfc182b0798153991f3a1d78b1d9932482927842359ad6541d",
+        0
+      ],
+      "backend/.goort/contracts/tasks-api/tasks.list.json": [
+        "84de5f86b0dc599d35c30ada13422d0e23a092a9f944e04fa1e6c04628bbb143",
+        0
+      ],
+      "backend/_goort/LICENSE": [
+        "f3990f858d507d98f40b947f6febe10308cfc6faf99104934b85ff7ebaf35414",
+        0
+      ],
+      "backend/_goort/app.go": [
+        "f0bc384d6b5ecaf8491f2d978c039ae8bb6aea8b3002955ef14e831cdd6b509f",
+        0
+      ],
+      "backend/_goort/context.go": [
+        "654d08c91b9b17ee17b7341c9f7457d43ed204c91128068d9e27d50eddaf6432",
+        0
+      ],
+      "backend/_goort/error.go": [
+        "ea99c40a1762d1b985f6ddc139e65cfd15af50fbb3fd1795827db1f680aef0cb",
+        0
+      ],
+      "backend/_goort/go.mod": [
+        "8db4bbbe1b56886418a97135892fc346b147e0bf508c1b2efb2d90ef7aece726",
+        0
+      ],
+      "backend/_goort/internal/binding/bind.go": [
+        "6ae6295cc34541f6908372bb6d9cede39d12a775dba9eb2d4bf5c4c57434b7c4",
+        0
+      ],
+      "backend/_goort/internal/binding/json.go": [
+        "b35c42493885ba1dec6aed1289bd2911591dbc98d2159089073646c86e118b62",
+        0
+      ],
+      "backend/_goort/internal/binding/plan.go": [
+        "6bb3769628ab3507d05e32e0271865617ebb8054abe0230b0335bd9376221fba",
+        0
+      ],
+      "backend/_goort/internal/binding/validation.go": [
+        "f99558eb221422a4e6b5065fe5ea139b2625db635bffd7b9082b4dacdbab7f14",
+        0
+      ],
+      "backend/_goort/internal/privacy/sensitive.go": [
+        "6212d5accbf81fd364ac2dfd40592451a47a86b1c2599aa3d329afd048075a22",
+        0
+      ],
+      "backend/_goort/internal/runtime/pipeline.go": [
+        "818b7eac6fc8246e6bb8035299c124f99962e462a3ac912040fca9880337a787",
+        0
+      ],
+      "backend/_goort/internal/schema/errorspec.go": [
+        "117d04f1aed332e42cf2807bc4e8d30b2989334215fd42381563a88f825e33b2",
+        0
+      ],
+      "backend/_goort/internal/schema/ir.go": [
+        "a5c354775cdd3f147c3ff40dd6b98c71696700beda48c3db0ddcc7c7c00343bb",
+        0
+      ],
+      "backend/_goort/internal/schema/path.go": [
+        "1d806b07d868fd4c029fec7935038a9c4c868eafb73f286bfe6bcba9eb194db0",
+        0
+      ],
+      "backend/_goort/internal/schema/reflect.go": [
+        "59dcae24a8ccf2008e62287d9f2597bebcec41d4795f28bf0f8408d1687a3d51",
+        0
+      ],
+      "backend/_goort/internal/schema/sre.go": [
+        "c5e72e04cb82b8e9547e5f488b7ba681bd0ecf78a865a00aefefb9bedd54fc30",
+        0
+      ],
+      "backend/_goort/internal/schema/tags.go": [
+        "91de051ae422db0489dd4d47823ec24156311bf73fa855714660ea051792b618",
+        0
+      ],
+      "backend/_goort/observer.go": [
+        "ffc78e7c3bb484feb5141c3cd7ef0328a0687625749458a4a21c72fe663d0155",
+        0
+      ],
+      "backend/_goort/profile.go": [
+        "0c2507b2c79e7c0c44c14bc9345ef5e42103a30bbcbb6c6990af1f5bb4cd8e5d",
+        0
+      ],
+      "backend/_goort/registry.go": [
+        "8d312dae911fef9525acc8755b3ca17806e9bbaf43fdff9eb661dba92dc7b59c",
+        0
+      ],
+      "backend/_goort/route.go": [
+        "6191078db5f8f8f824080e544ee8d415cb7e01b75ed170deb782f86b753feb69",
+        0
+      ],
+      "backend/_goort/sensitive.go": [
+        "f5bb1cb4912ac422bbf5062086e65a2fef7696bb35a48baefe0a919dd6a8cf4f",
+        0
+      ],
+      "backend/cmd/server/main.go": [
+        "eb25bc20723efba490c4e9459d4f7bb135a83a3640ebaed22e1efb0efe2a4978",
+        0
+      ],
+      "backend/cmd/server/main_test.go": [
+        "ecaee09fa6da1ee56166373e7142a2fe2823ad411db621d9a0523e74207bf2f6",
+        0
+      ],
+      "backend/go.mod": [
+        "235ba80d3ce098e1a31ad155c461513e83eb56481979a6b9df33297356667339",
+        0
+      ],
+      "backend/internal/fixtureauth/auth.go": [
+        "87810d482b63caf28aac6f3d3a61be449f40f00013597b4c63314ff282691530",
+        0
+      ],
+      "backend/internal/tasks/routes.go": [
+        "47ba7f539fa06f8183122e9c745c758d8475b21c60545ed6859c5c1d15b641e5",
+        0
+      ],
+      "backend/internal/tasks/store.go": [
+        "fdfb58ecee4606233acd9415db8357f005275e0f7a58de6fab3ba8593f84e707",
+        0
+      ],
+      "bin/goort": [
+        "55d40d74f133dfbb96473a76628dda382fb8a818ef053f0937324bee011790dc",
+        73
+      ],
+      "contracts/openapi.json": [
+        "d9d52f18b75f5c17bf91e1f40a82aa661cecd83bd6761605b35b334bbcccfe3a",
+        0
+      ],
+      "frontend/index.html": [
+        "b4e2959d8442a36d24bdb644c3317b57f18d945e678fe6447f5a438e383f4ec7",
+        0
+      ],
+      "frontend/package-lock.json": [
+        "a5adb8ae9ff203fc20e68b3d2c418c3bee47f31a5f6daa452e90e3d30e8c6c7a",
+        0
+      ],
+      "frontend/package.json": [
+        "6afd1da17eed56e5c346a53661e42a609a3c19b83c4f8eecc14d78c10530ab32",
+        0
+      ],
+      "frontend/src/App.tsx": [
+        "d09bbfcd8ab87f23edc9230a3e33cb1d239213e23b0b02c9e221057d25d1dfbf",
+        0
+      ],
+      "frontend/src/gen/sdk/goort-runtime.gen.ts": [
+        "c72cfabe15ad0cfcba99ec1d9a0fcf3c2e8b69f3e8d903ba13e4914b5537b622",
+        0
+      ],
+      "frontend/src/gen/sdk/goort-sdk.manifest.json": [
+        "24fc355df60938df903ce5490bb9fa3aa3e8e41b6600920ee22e4cea4bf67e65",
+        0
+      ],
+      "frontend/src/gen/sdk/goort-validators.gen.ts": [
+        "64a93cf2138faa4a1467c5c420c2c2ac92e7be05cbee0bedad6ce722bcacc146",
+        0
+      ],
+      "frontend/src/gen/sdk/index.ts": [
+        "098458a9728839cc3e329109d71e25175cf4f6d7d5c6765ec4ba6b6cd49afbf9",
+        0
+      ],
+      "frontend/src/gen/sdk/sdk.gen.ts": [
+        "af776944cbc8831f1d9dce17f411c9be528b3e86374f48f3caed329ddb7ed991",
+        0
+      ],
+      "frontend/src/gen/sdk/types.gen.ts": [
+        "2ee05c0af586937581b2582f58eb4e09069e3f0d70241179904b9f7ba18516c7",
+        0
+      ],
+      "frontend/src/gen/sdk/valibot.gen.ts": [
+        "dbe874aafde51bbf55270328c041a88f10da89159d0c52c981b7dd7ade41cd06",
+        0
+      ],
+      "frontend/src/main.tsx": [
+        "caccd29fa4fe92b08f7d06af4e6fcea33152be4e1369bd494b9b21fc5e10d42d",
+        0
+      ],
+      "frontend/tsconfig.json": [
+        "1fc3f4761e893cdbde52a73df0d21a3b7e978287c99686667a46ec9ad42b48fb",
+        0
+      ],
+      "frontend/vite.config.ts": [
+        "ad5e881cb8177ab0a3ec05c9dbf935e8fd9e55fa773948047133235adb4cfa49",
+        0
+      ],
+      "public.sh": [
+        "b4a03de1828e60136a536fc8aa943be2bf7865fe6694b719bbe61d226158cd5d",
+        73
+      ]
+    },
+    "sha256": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d"
+  }
+}

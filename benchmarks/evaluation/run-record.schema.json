@@ -1,0 +1,547 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "record",
+    "mac"
+  ],
+  "properties": {
+    "record": {
+      "type": "object",
+      "required": [
+        "id",
+        "arm",
+        "task",
+        "block",
+        "seed",
+        "model",
+        "scorer_digest",
+        "config",
+        "fixture",
+        "task_digest",
+        "oracle",
+        "scorer",
+        "synthetic",
+        "status",
+        "start",
+        "end",
+        "commands",
+        "patch",
+        "artifacts",
+        "metrics",
+        "regressions",
+        "checks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^T-[ABC]-[1-5]-[ABC]$"
+        },
+        "arm": {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "task": {
+          "enum": [
+            "T-A",
+            "T-B",
+            "T-C"
+          ]
+        },
+        "block": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "seed": {
+          "const": 2403
+        },
+        "model": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "scorer_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "config": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "fixture": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "task_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "oracle": {
+          "type": "object",
+          "required": [
+            "identity",
+            "sha256",
+            "protectedBaseline"
+          ],
+          "properties": {
+            "identity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "protectedBaseline": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "scorer": {
+          "const": "1.0.0"
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "budget",
+            "completed",
+            "failed",
+            "host_outage",
+            "not_run",
+            "oracle_outage",
+            "provisioning",
+            "refusal",
+            "timeout"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "command_sha256",
+              "exit"
+            ],
+            "properties": {
+              "command_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "exit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "patch": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifacts": {
+          "type": "object",
+          "required": [
+            "transcript",
+            "report"
+          ],
+          "properties": {
+            "transcript": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "report": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "metrics": {
+          "type": "object",
+          "required": [
+            "calls",
+            "input",
+            "output",
+            "cache",
+            "reasoning",
+            "repairs",
+            "cpu_ms",
+            "rss_bytes",
+            "p95_ms",
+            "p99_ms",
+            "alloc_req",
+            "cold_ms",
+            "non_2xx"
+          ],
+          "properties": {
+            "calls": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "input": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "output": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "cache": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "reasoning": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "repairs": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "cpu_ms": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "rss_bytes": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "p95_ms": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "p99_ms": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "alloc_req": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "cold_ms": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "non_2xx": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "regressions": {
+          "type": "object",
+          "required": [
+            "security",
+            "compatibility",
+            "reliability"
+          ],
+          "properties": {
+            "security": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "compatibility": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "reliability": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              },
+              "task": {
+                "const": "T-A"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checks": {
+                "type": "object",
+                "required": [
+                  "http_crud",
+                  "validation",
+                  "typed_errors",
+                  "tenant",
+                  "browser_sdk",
+                  "cancellation",
+                  "old_list",
+                  "pending_ui",
+                  "keyboard_flow"
+                ],
+                "properties": {
+                  "http_crud": {
+                    "type": "boolean"
+                  },
+                  "validation": {
+                    "type": "boolean"
+                  },
+                  "typed_errors": {
+                    "type": "boolean"
+                  },
+                  "tenant": {
+                    "type": "boolean"
+                  },
+                  "browser_sdk": {
+                    "type": "boolean"
+                  },
+                  "cancellation": {
+                    "type": "boolean"
+                  },
+                  "old_list": {
+                    "type": "boolean"
+                  },
+                  "pending_ui": {
+                    "type": "boolean"
+                  },
+                  "keyboard_flow": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              },
+              "task": {
+                "const": "T-B"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checks": {
+                "type": "object",
+                "required": [
+                  "http_filter",
+                  "browser_sdk",
+                  "tenant",
+                  "no_pii",
+                  "old_list",
+                  "cancellation",
+                  "clear_filter",
+                  "empty_state"
+                ],
+                "properties": {
+                  "http_filter": {
+                    "type": "boolean"
+                  },
+                  "browser_sdk": {
+                    "type": "boolean"
+                  },
+                  "tenant": {
+                    "type": "boolean"
+                  },
+                  "no_pii": {
+                    "type": "boolean"
+                  },
+                  "old_list": {
+                    "type": "boolean"
+                  },
+                  "cancellation": {
+                    "type": "boolean"
+                  },
+                  "clear_filter": {
+                    "type": "boolean"
+                  },
+                  "empty_state": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              },
+              "task": {
+                "const": "T-C"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checks": {
+                "type": "object",
+                "required": [
+                  "http_count",
+                  "browser_sdk",
+                  "tenant",
+                  "old_new",
+                  "new_old",
+                  "new_new",
+                  "old_old",
+                  "conflicts",
+                  "regeneration",
+                  "disjoint",
+                  "shared_dto",
+                  "unsupported_ui",
+                  "diff_explanation"
+                ],
+                "properties": {
+                  "http_count": {
+                    "type": "boolean"
+                  },
+                  "browser_sdk": {
+                    "type": "boolean"
+                  },
+                  "tenant": {
+                    "type": "boolean"
+                  },
+                  "old_new": {
+                    "type": "boolean"
+                  },
+                  "new_old": {
+                    "type": "boolean"
+                  },
+                  "new_new": {
+                    "type": "boolean"
+                  },
+                  "old_old": {
+                    "type": "boolean"
+                  },
+                  "conflicts": {
+                    "type": "boolean"
+                  },
+                  "regeneration": {
+                    "type": "boolean"
+                  },
+                  "disjoint": {
+                    "type": "boolean"
+                  },
+                  "shared_dto": {
+                    "type": "boolean"
+                  },
+                  "unsupported_ui": {
+                    "type": "boolean"
+                  },
+                  "diff_explanation": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "not": {
+                  "const": "completed"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checks": {
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mac": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

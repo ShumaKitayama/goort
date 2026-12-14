@@ -14,6 +14,9 @@
   "oracle": {"identity":null,"sha256":null,"protectedBaseline":null},
   "ablation": {"arm":"C-no-diagnostic-guidance","status":"NOT_RUN"},
   "exclude": ["provisioning","host_outage","oracle_outage"],
-  "metrics": ["input","output","cache","reasoning","repairs","cpu_ms","rss_bytes","p95_ms","p99_ms","alloc_req","cold_ms","setup_minutes","maintenance_minutes"],
+  "metrics": ["calls","input","output","cache","reasoning","repairs","cpu_ms","rss_bytes","p95_ms","p99_ms","alloc_req","cold_ms","non_2xx"],
+  "costs": ["setup_minutes","maintenance_minutes"],
+  "resources": ["cpu_ms","rss_bytes","p95_ms","p99_ms","alloc_req","cold_ms"],
+  "counts": ["calls","input","output","cache","reasoning","repairs","non_2xx"],
   "regressions": ["security","compatibility","reliability"]
 }

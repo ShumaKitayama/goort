@@ -1,0 +1,4 @@
+#!/bin/sh
+# Public transport smoke test only. Never a benchmark result.
+test "$1" = T-B-1-A || exit 2
+printf '%s\n' '{"id":"T-B-1-A","checks":{"http_filter":true,"browser_sdk":true,"tenant":true,"no_pii":true,"old_list":true,"cancellation":true,"clear_filter":true,"empty_state":false},"regressions":{"security":false,"compatibility":false,"reliability":false}}'

@@ -1,0 +1,44 @@
+"""Check recorded public evidence against the implementation and working tree."""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from schedule import ROOT, digest
+from scorer import require
+
+REPO = ROOT.parents[1]
+OUT = REPO / "docs/evidence/p1b3a"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=REPO).decode().strip()
+
+
+def audit():
+    manifest = json.loads((OUT / "evidence-manifest.json").read_bytes())
+    for kind in ("baseline", "implementation"):
+        rev = manifest[kind]["commit"]
+        require(re.fullmatch("[0-9a-f]{40}", rev))
+        require(git("rev-parse", rev + "^{tree}") == manifest[kind]["tree"])
+    rev = manifest["implementation"]["commit"]
+    require(not git("diff", "--name-only", rev, "--", "benchmarks/evaluation",
+                    "scripts/verify_p1b3a.sh", "docs/rfc", "docs/adr"))
+    require(manifest["files"] == {p.name: digest(p.read_bytes()) for p in OUT.iterdir()
+                                  if p.name != "evidence-manifest.json"})
+    leak = re.compile(rb"private-canary|TASKS_SYNTHETIC_SECRET|-----BEGIN .*PRIVATE KEY|"
+                      rb"gh[pousr]_[a-zA-Z0-9]{30,}|sk-[a-zA-Z0-9_-]{30,}|Authorization: Bearer ", re.I)
+    for log in OUT.glob("*.log"):
+        require(not leak.search(log.read_bytes()))
+    matrix = json.loads((OUT / "test-matrix.json").read_bytes())
+    require({f"EXP-P0{i}" for i in range(1, 6)} <= {row["id"] for row in matrix})
+    for row in matrix:
+        require(row["status"] in ("PASS", "NOT_RUN", "BLOCKED", "FAIL"))
+        if row["status"] == "PASS":
+            require(row["exit"] == 0 and row["observed"] and row["commit"] == rev)
+            require(row["observed"] in (OUT / row["log"]).read_text())
+    print("Recorded hashes, Git trees, matrix references and log sentinel scan OK")
+
+
+if __name__ == "__main__":
+    audit()
