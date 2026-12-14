@@ -1,0 +1,317 @@
+[
+  {
+    "id": "T-C-5-C",
+    "task": "T-C",
+    "arm": "C",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-5-B",
+    "task": "T-C",
+    "arm": "B",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-5-A",
+    "task": "T-C",
+    "arm": "A",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-1-C",
+    "task": "T-A",
+    "arm": "C",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-1-B",
+    "task": "T-A",
+    "arm": "B",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-1-A",
+    "task": "T-A",
+    "arm": "A",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-5-A",
+    "task": "T-B",
+    "arm": "A",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-5-C",
+    "task": "T-B",
+    "arm": "C",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-5-B",
+    "task": "T-B",
+    "arm": "B",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-4-B",
+    "task": "T-B",
+    "arm": "B",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-4-A",
+    "task": "T-B",
+    "arm": "A",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-4-C",
+    "task": "T-B",
+    "arm": "C",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-3-C",
+    "task": "T-B",
+    "arm": "C",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-3-B",
+    "task": "T-B",
+    "arm": "B",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-3-A",
+    "task": "T-B",
+    "arm": "A",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-1-B",
+    "task": "T-B",
+    "arm": "B",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-1-A",
+    "task": "T-B",
+    "arm": "A",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-1-C",
+    "task": "T-B",
+    "arm": "C",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-1-A",
+    "task": "T-C",
+    "arm": "A",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-1-C",
+    "task": "T-C",
+    "arm": "C",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-1-B",
+    "task": "T-C",
+    "arm": "B",
+    "block": 1,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-3-B",
+    "task": "T-C",
+    "arm": "B",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-3-A",
+    "task": "T-C",
+    "arm": "A",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-3-C",
+    "task": "T-C",
+    "arm": "C",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-4-A",
+    "task": "T-C",
+    "arm": "A",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-4-C",
+    "task": "T-C",
+    "arm": "C",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-4-B",
+    "task": "T-C",
+    "arm": "B",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-2-A",
+    "task": "T-B",
+    "arm": "A",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-2-C",
+    "task": "T-B",
+    "arm": "C",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-B-2-B",
+    "task": "T-B",
+    "arm": "B",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-2-C",
+    "task": "T-C",
+    "arm": "C",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-2-B",
+    "task": "T-C",
+    "arm": "B",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-C-2-A",
+    "task": "T-C",
+    "arm": "A",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-3-A",
+    "task": "T-A",
+    "arm": "A",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-3-C",
+    "task": "T-A",
+    "arm": "C",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-3-B",
+    "task": "T-A",
+    "arm": "B",
+    "block": 3,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-2-B",
+    "task": "T-A",
+    "arm": "B",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-2-A",
+    "task": "T-A",
+    "arm": "A",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-2-C",
+    "task": "T-A",
+    "arm": "C",
+    "block": 2,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-4-C",
+    "task": "T-A",
+    "arm": "C",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-4-B",
+    "task": "T-A",
+    "arm": "B",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-4-A",
+    "task": "T-A",
+    "arm": "A",
+    "block": 4,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-5-B",
+    "task": "T-A",
+    "arm": "B",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-5-A",
+    "task": "T-A",
+    "arm": "A",
+    "block": 5,
+    "seed": 2403
+  },
+  {
+    "id": "T-A-5-C",
+    "task": "T-A",
+    "arm": "C",
+    "block": 5,
+    "seed": 2403
+  }
+]
