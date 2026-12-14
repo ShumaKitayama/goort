@@ -125,12 +125,12 @@ function schemaToTsType(rawSchema, spec, seen = new Set()) {
   return 'unknown';
 }
 
-function schemaToValibotExpr(rawSchema, spec, seen = new Set()) {
+function schemaToValibotExpr(rawSchema, spec, response = false, seen = new Set()) {
   const s = resolveSchema(rawSchema, spec, seen);
   if (Array.isArray(s.type)) {
     const nonNull = s.type.filter((t) => t !== 'null');
     const hasNull = s.type.includes('null');
-    const base = nonNull.length === 1 ? schemaToValibotExpr({ ...s, type: nonNull[0] }, spec, seen) : 'v.unknown()';
+    const base = nonNull.length === 1 ? schemaToValibotExpr({ ...s, type: nonNull[0] }, spec, response, seen) : 'v.unknown()';
     return hasNull ? `v.nullable(${base})` : base;
   }
   if (s.type === 'string') {
@@ -160,7 +160,7 @@ function schemaToValibotExpr(rawSchema, spec, seen = new Set()) {
     return 'v.boolean()';
   }
   if (s.type === 'array') {
-    const itemExpr = s.items ? schemaToValibotExpr(s.items, spec, seen) : 'v.unknown()';
+    const itemExpr = s.items ? schemaToValibotExpr(s.items, spec, response, seen) : 'v.unknown()';
     return `v.array(${itemExpr})`;
   }
   if (s.type === 'object' || s.properties) {
@@ -169,11 +169,12 @@ function schemaToValibotExpr(rawSchema, spec, seen = new Set()) {
     const entries = Object.keys(props)
       .sort()
       .map((k) => {
-        const inner = schemaToValibotExpr(props[k], spec, seen);
+        const inner = schemaToValibotExpr(props[k], spec, response, seen);
         const wrapped = req.has(k) ? inner : `v.optional(${inner})`;
         return `${JSON.stringify(k)}: ${wrapped}`;
       });
-    const ctor = s.additionalProperties === false ? 'v.strictObject' : 'v.looseObject';
+    // Preserve additive response fields while respecting closed request schemas.
+    const ctor = !response && s.additionalProperties === false ? 'v.strictObject' : 'v.looseObject';
     return `${ctor}({ ${entries.join(', ')} })`;
   }
   return 'v.unknown()';
@@ -503,7 +504,7 @@ function generateSDKFiles(spec) {
     const respType = op.successSchema ? schemaToTsType(op.successSchema, spec) : 'void';
     typeLines.push(`export type ${op.pascalName}Response = ${respType};`);
     if (op.successSchema) {
-      validatorLines.push(`export const v${op.pascalName}Response = ${schemaToValibotExpr(op.successSchema, spec)};`);
+      validatorLines.push(`export const v${op.pascalName}Response = ${schemaToValibotExpr(op.successSchema, spec, true)};`);
     }
 
     const inputTypeName = `${op.pascalName}Input`;

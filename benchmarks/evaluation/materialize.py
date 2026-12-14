@@ -62,6 +62,8 @@ def main():
                                     "npm_config_offline": "true"})
                 from smoke import check
                 observations.append(check(path))
+                from compatibility import check as check_compatibility
+                check_compatibility(arm, path)
                 if arm == "B":
                     sdk = path / "frontend/src/gen/sdk/types.gen.ts"
                     sdk.write_text(sdk.read_text() + "// synthetic drift\n")

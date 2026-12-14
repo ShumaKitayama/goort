@@ -3,4 +3,4 @@
 import * as v from 'valibot';
 
 export const vTasksListPath = v.strictObject({ "tenantId": v.pipe(v.string(), v.minLength(3), v.maxLength(64)) });
-export const vTasksListResponse = v.strictObject({ "items": v.nullable(v.array(v.strictObject({ "id": v.string(), "title": v.string() }))), "tenantId": v.string() });
+export const vTasksListResponse = v.looseObject({ "items": v.nullable(v.array(v.looseObject({ "id": v.string(), "title": v.string() }))), "tenantId": v.string() });

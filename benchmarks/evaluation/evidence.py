@@ -32,6 +32,14 @@ def audit():
         require(not leak.search(log.read_bytes()))
     matrix = json.loads((OUT / "test-matrix.json").read_bytes())
     require({f"EXP-P0{i}" for i in range(1, 6)} <= {row["id"] for row in matrix})
+    for arm in "ABC":
+        panels = [r for r in matrix if r["id"] == f"P04-controls-{arm}"]
+        require(len(panels) == 1 and panels[0]["status"] == "NOT_RUN")
+        require(panels[0]["exit"] is None and panels[0]["observed"] is None)
+        for pair in ("old_old", "old_new", "new_old", "new_new"):
+            matches = [r for r in matrix if r["id"] == f"TC-{arm}-{pair}"]
+            require(len(matches) == 1 and matches[0]["status"] == "PASS")
+            require(matches[0]["observed"] == f"T-C {arm} {pair} list and malformed fields OK")
     for row in matrix:
         require(row["status"] in ("PASS", "NOT_RUN", "BLOCKED", "FAIL"))
         if row["status"] == "PASS":

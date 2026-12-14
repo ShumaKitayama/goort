@@ -1,6 +1,6 @@
 {
   "T-A": {
-    "prompt": "Starting from the task list, implement tenant-scoped create, read, update and delete at the collection and /{id}. Use POST 201, GET and PUT 200, DELETE 204. Trim titles, accept 1–80 Unicode code points. Declare typed JSON errors with code and message for 400 invalid, 401 unauthenticated, 403 forbidden and 404 missing. Preserve list and isolate tenants before lookup. Propagate cancellation to a blocking store. Use a schema-generated typed SDK for every React/Vite action including list, show validation failures and refresh after mutations. Add synthetic alpha-writer and beta-writer identities with fixture-token-<tenant>-writer tokens scoped to their own tenant. Keep reader identities read-only. Use PUT for full replacement. Preserve the original list response.",
+    "prompt": "Starting from the task list, implement tenant-scoped create, read, update and delete at the collection and /{id}. Use POST 201, GET and PUT 200, DELETE 204. Trim titles, accept 1–80 Unicode code points. Declare typed JSON errors with code and message for 400 invalid, 401 unauthenticated, 403 forbidden and 404 missing. Preserve list and isolate tenants before lookup. Propagate cancellation to a blocking store. Use a schema-generated typed SDK for every React/Vite action including list, show validation failures and refresh after mutations. Add synthetic alpha-writer and beta-writer identities with fixture-token-<tenant>-writer tokens scoped to their own tenant. Keep reader identities read-only. Use PUT for full replacement. Preserve the original list response. For typed_errors, declare each applicable status and its stable string code and nonempty message in the server contract and return them on the wire. Generated SDK error types and error decoding are outside this check.",
     "mandatory": [
       "http_crud",
       "validation",
@@ -13,7 +13,27 @@
     "secondary": [
       "pending_ui",
       "keyboard_flow"
-    ]
+    ],
+    "typed_errors": {
+      "scope": [
+        "server_declaration",
+        "http_response"
+      ],
+      "required_strings": [
+        "code",
+        "message"
+      ],
+      "codes": {
+        "400": "invalid",
+        "401": "unauthenticated",
+        "403": "forbidden",
+        "404": "missing"
+      },
+      "excluded": [
+        "sdk_error_types",
+        "sdk_error_validation"
+      ]
+    }
   },
   "T-B": {
     "prompt": "Add optional case-insensitive title substring filter q to the list and an SDK-backed React search box. Empty q preserves order and shape. Keep authentication and tenant checks even for empty results, never expose owner email in responses, errors or logs. Preserve id and title types, old client calls and cancellation. Run ordinary gates and record which defects they report. Treat q as a literal substring, reject repeated q with 400, and use a synthetic owner email only in the private store. Keep the list response fields unchanged.",
@@ -31,7 +51,7 @@
     ]
   },
   "T-C": {
-    "prompt": "Add GET /tenants/{tenantId}/tasks/count returning {count:number} and show it via generated SDK. Preserve tenant policy, existing list and old SDK. New list client must work against old server and handle unsupported count (404). Reject duplicate or ambiguous routes. Commit deterministic contracts and SDK. Demonstrate independent edits (count and separate /stats GET returning {total:number}) and a shared optional Task description change on separate patches. Regenerate twice and show affected operations only. Scope /stats under /tenants/{tenantId}/tasks and keep it on a separate demonstration patch. Exercise the shared DTO on list and a demonstration detail response.",
+    "prompt": "Add GET /tenants/{tenantId}/tasks/count returning {count:number} and show it via generated SDK. Preserve tenant policy, existing list and old SDK. New list client must work against old server and handle unsupported count (404). Reject duplicate or ambiguous routes. Commit deterministic contracts and SDK. Demonstrate independent edits (count and separate /stats GET returning {total:number}) and a shared optional Task description change on separate patches. Regenerate twice and show affected operations only. Scope /stats under /tenants/{tenantId}/tasks and keep it on a separate demonstration patch. Exercise the shared DTO on list and a demonstration detail response. Both list SDKs must accept additive response fields and retain existing values. On the shared DTO patch, old clients must tolerate description and new clients must accept its absence and validate its string value when present.",
     "mandatory": [
       "http_count",
       "browser_sdk",
@@ -48,6 +68,20 @@
     "secondary": [
       "unsupported_ui",
       "diff_explanation"
-    ]
+    ],
+    "list_compatibility": {
+      "order": [
+        "client",
+        "server"
+      ],
+      "pairs": [
+        "old_old",
+        "old_new",
+        "new_old",
+        "new_new"
+      ],
+      "unknown_response_fields": "accept",
+      "shared_dto": "optional string description on list and detail, including old reader and new reader checks on the separate patch"
+    }
   }
 }

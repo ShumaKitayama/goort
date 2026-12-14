@@ -1,4 +1,4 @@
-# Independent agent pilot, public protocol v1
+# Independent agent pilot, public protocol v2
 
 The decision under [#24](https://github.com/ShumaKitayama/goort/issues/24) is whether these fixtures and measurements are fit for a pilot. No agent results exist. The private evaluation remains blocked.
 
@@ -7,6 +7,14 @@ The decision under [#24](https://github.com/ShumaKitayama/goort/issues/24) is wh
 Give each fresh session one materialized starter, its ordinary documentation and exactly the prompt for its task in tasks.json. Keep the scoring fields, other arms, previous solutions, repository history and evaluator outside the guest. All tasks begin with the same two-tenant, bearer-authenticated, in-memory task list. For T-A, build the remaining CRUD operations and complete UI. T-B changes search under the existing contract. T-C extends that contract. The old client and server are the unmodified starter pair for that arm. The reviewer archives both before granting workspace access.
 
 A and B use Huma v2.41.0 (github.com/danielgtaylor/huma/v2, MIT, Go checksum database). C uses this repository at 41f786170cfce0aa247a6c4df707449dd8d52cba (MIT). All arms use the example frontend lock, npm registry integrity hashes and package license metadata. React and Vite are MIT, TypeScript Apache-2.0. Go comes from the Go distribution (BSD), Node from nodejs.org (MIT), Python from python.org (PSF). Pin the SDK generator to tools/sdkgen/package-lock.json (Hey API 0.99.0) and provide the same read-only installation and schema generation documentation to all arms. Only preprovisioned packages and local documentation are available. No production credentials, DB or remote services.
+
+## Common scoring rules
+
+For T-A, the reviewer checks each applicable server operation against its declared error contract and an actual HTTP failure. Require JSON with a stable string code and a nonempty string message. The status and code must match the mapping in tasks.json (400 invalid, 401 unauthenticated, 403 forbidden, 404 missing). An undocumented response or a mismatch fails typed_errors. A Go type alone cannot satisfy it. SDK error unions and runtime error validation carry no points and are never mandatory. The separate browser_sdk check still requires generated calls and visible validation failures.
+
+For T-C, read each pair as client first, server second. Score old_old on the unmodified list, old_new on the old SDK against the submitted service, new_old on the submitted list SDK against the starter including handling count 404, and new_new on the submitted list and count. All pairs must preserve tenant isolation and existing list fields and values. All arms start with readers that tolerate unknown response properties. Known fields still require their declared types. This precondition earns no credit.
+
+Score the separate description patch under shared_dto only. Require the optional string on list and detail, both affected projections, no unrelated operation edits, successful old reads after addition, and new reads with and without the field. New readers must reject a non-string description. Do not charge a demonstration-only failure to a main-patch pair. The public compatibility probe compiles both SDK revisions and runs all four list combinations against real servers for each arm. It covers the additive list case and malformed fields. Count, detail and candidate patch scoring remain private.
 
 ## Session controls
 
