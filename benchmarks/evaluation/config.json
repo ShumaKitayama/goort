@@ -1,5 +1,5 @@
 {
-  "protocol": "p1b3a-v2",
+  "protocol": "p1b3a-v3",
   "scorer": "1.0.0",
   "seed": 2403,
   "arms": ["A", "B", "C"],

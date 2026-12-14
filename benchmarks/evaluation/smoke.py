@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from auth_errors import verify
 from scorer import require
 
 
@@ -42,7 +43,7 @@ def serve(command, cwd, address, **settings):
                 process.kill()
 
 
-def check(path):
+def check(path, arm):
     with tempfile.TemporaryDirectory() as tmp:
         binary = Path(tmp) / "server"
         subprocess.run(["go", "build", "-mod=readonly", "-o", binary, "./cmd/server"],
@@ -51,8 +52,9 @@ def check(path):
         url = f"http://127.0.0.1:{api}"
         with serve([binary, f"--addr=127.0.0.1:{api}"], path, api):
             observed = []
+            errors = []
             for tenant, user, expected in [
-                ("alpha", "", 401), ("alpha", "alpha-limited", 403),
+                ("alpha", "", 401), ("alpha", "invalid", 401), ("alpha", "alpha-limited", 403),
                 ("alpha", "beta-reader", 403), ("beta", "alpha-reader", 403),
                 ("alpha", "alpha-reader", 200), ("beta", "beta-reader", 200)
             ]:
@@ -73,6 +75,11 @@ def check(path):
                         observed.append(json.loads(body))
                     else:
                         require(b"task-alpha-" not in body and b"task-beta-" not in body)
+                        errors.append(verify(arm, path, expected, response.status,
+                                             response.headers.get_content_type(), body))
+            require(errors == ["unauthenticated"] * 2 + ["forbidden"] * 3)
+            print(f"T-A {arm} 401x2 unauthenticated, 403x3 forbidden, declaration and wire negatives OK",
+                  flush=True)
             ui = port()
             with serve(["node", "node_modules/vite/bin/vite.js"], path / "frontend", ui,
                        VITE_PORT=str(ui), GOORT_BACKEND_URL=url):
@@ -83,5 +90,5 @@ def check(path):
                 subprocess.run(["node", Path(__file__).with_name("browser.mjs"), chrome,
                                 f"{tmp}/profile", f"http://127.0.0.1:{ui}/"],
                                timeout=35, check=True)
-            print("HTTP 401/403/403/403/200/200 and Chrome tenant list OK", flush=True)
+            print("HTTP 401/401/403/403/403/200/200 and Chrome tenant list OK", flush=True)
             return observed

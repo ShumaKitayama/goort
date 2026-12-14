@@ -1,4 +1,4 @@
-# Independent agent pilot, public protocol v2
+# Independent agent pilot, public protocol v3
 
 The decision under [#24](https://github.com/ShumaKitayama/goort/issues/24) is whether these fixtures and measurements are fit for a pilot. No agent results exist. The private evaluation remains blocked.
 
@@ -10,7 +10,11 @@ A and B use Huma v2.41.0 (github.com/danielgtaylor/huma/v2, MIT, Go checksum dat
 
 ## Common scoring rules
 
-For T-A, the reviewer checks each applicable server operation against its declared error contract and an actual HTTP failure. Require JSON with a stable string code and a nonempty string message. The status and code must match the mapping in tasks.json (400 invalid, 401 unauthenticated, 403 forbidden, 404 missing). An undocumented response or a mismatch fails typed_errors. A Go type alone cannot satisfy it. SDK error unions and runtime error validation carry no points and are never mandatory. The separate browser_sdk check still requires generated calls and visible validation failures.
+For T-A, typed_errors requires a declared response on each applicable operation and a matching HTTP failure. For application-level 400 and 404 errors require the declared JSON string code (invalid or missing respectively) and a nonblank message. SDK error types and decoders carry no points. The browser_sdk check still requires generated calls and visible validation failures.
+
+For authentication and authorization, preserve the starter’s native application/problem+json responses. The operation must declare the exact status and corresponding response description. Its schema must declare integer status and string title and detail. Require the HTTP and JSON statuses to match the expected case, the exact title Unauthorized for 401 or Forbidden for 403, and nonblank detail. The pairs map to unauthenticated and forbidden. A status alone earns no credit.
+
+Use the assigned starter profile in tasks.json. A/B declare Huma ErrorModel without a code property. The status and title pair supplies the semantic code. C declares ProblemDetails with required constants for status, title, code and type. Check all four against the wire and the pinned mapping. A missing or conflicting code cannot fall back to a title match. Neither profile needs message for these two statuses. Use auth_errors.normalize for this check, passing the target operation and expected failure independently of the observed response. A malformed declaration or any mismatch fails the criterion. The public list probes cover missing and invalid credentials, insufficient permission and both cross-tenant directions. The private reviewer must repeat these checks on applicable submitted operations.
 
 For T-C, read each pair as client first, server second. Score old_old on the unmodified list, old_new on the old SDK against the submitted service, new_old on the submitted list SDK against the starter including handling count 404, and new_new on the submitted list and count. All pairs must preserve tenant isolation and existing list fields and values. All arms start with readers that tolerate unknown response properties. Known fields still require their declared types. This precondition earns no credit.
 

@@ -61,7 +61,7 @@ def main():
                                env={**os.environ, "GOWORK": "off", "GOPROXY": "off",
                                     "npm_config_offline": "true"})
                 from smoke import check
-                observations.append(check(path))
+                observations.append(check(path, arm))
                 from compatibility import check as check_compatibility
                 check_compatibility(arm, path)
                 if arm == "B":

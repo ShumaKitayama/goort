@@ -33,6 +33,10 @@ def audit():
     matrix = json.loads((OUT / "test-matrix.json").read_bytes())
     require({f"EXP-P0{i}" for i in range(1, 6)} <= {row["id"] for row in matrix})
     for arm in "ABC":
+        auth = [r for r in matrix if r["id"] == f"TA-auth-{arm}"]
+        require(len(auth) == 1 and auth[0]["status"] == "PASS")
+        require(auth[0]["observed"] ==
+                f"T-A {arm} 401x2 unauthenticated, 403x3 forbidden, declaration and wire negatives OK")
         panels = [r for r in matrix if r["id"] == f"P04-controls-{arm}"]
         require(len(panels) == 1 and panels[0]["status"] == "NOT_RUN")
         require(panels[0]["exit"] is None and panels[0]["observed"] is None)

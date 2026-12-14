@@ -1,6 +1,6 @@
 {
   "T-A": {
-    "prompt": "Starting from the task list, implement tenant-scoped create, read, update and delete at the collection and /{id}. Use POST 201, GET and PUT 200, DELETE 204. Trim titles, accept 1–80 Unicode code points. Declare typed JSON errors with code and message for 400 invalid, 401 unauthenticated, 403 forbidden and 404 missing. Preserve list and isolate tenants before lookup. Propagate cancellation to a blocking store. Use a schema-generated typed SDK for every React/Vite action including list, show validation failures and refresh after mutations. Add synthetic alpha-writer and beta-writer identities with fixture-token-<tenant>-writer tokens scoped to their own tenant. Keep reader identities read-only. Use PUT for full replacement. Preserve the original list response. For typed_errors, declare each applicable status and its stable string code and nonempty message in the server contract and return them on the wire. Generated SDK error types and error decoding are outside this check.",
+    "prompt": "Starting from the task list, implement tenant-scoped create, read, update and delete at the collection and /{id}. Use POST 201, GET and PUT 200, DELETE 204. Trim titles, accept 1–80 Unicode code points. Declare typed JSON errors for 400 invalid, 401 unauthenticated, 403 forbidden and 404 missing. Preserve list and isolate tenants before lookup. Propagate cancellation to a blocking store. Use a schema-generated typed SDK for every React/Vite action including list, show validation failures and refresh after mutations. Add synthetic alpha-writer and beta-writer identities with fixture-token-<tenant>-writer tokens scoped to their own tenant. Keep reader identities read-only. Use PUT for full replacement. Preserve the original list response. For typed_errors, declare each applicable response and match it on the wire. Preserve the starter’s application/problem+json authentication errors with matching status, Unauthorized (401) or Forbidden (403) title, nonblank detail and all declared code and type constants. For application errors return code invalid (400) or missing (404) and a nonblank message. Generated SDK error types and error decoding are outside this check.",
     "mandatory": [
       "http_crud",
       "validation",
@@ -19,10 +19,6 @@
         "server_declaration",
         "http_response"
       ],
-      "required_strings": [
-        "code",
-        "message"
-      ],
       "codes": {
         "400": "invalid",
         "401": "unauthenticated",
@@ -32,7 +28,36 @@
       "excluded": [
         "sdk_error_types",
         "sdk_error_validation"
-      ]
+      ],
+      "application": {
+        "statuses": [
+          400,
+          404
+        ],
+        "required_strings": [
+          "code",
+          "message"
+        ]
+      },
+      "auth": {
+        "401": {
+          "title": "Unauthorized",
+          "code": "UNAUTHENTICATED",
+          "type": "https://goort.dev/problems/unauthenticated"
+        },
+        "403": {
+          "title": "Forbidden",
+          "code": "FORBIDDEN",
+          "type": "https://goort.dev/problems/forbidden"
+        }
+      },
+      "auth_profiles": {
+        "A": "ErrorModel",
+        "B": "ErrorModel",
+        "C": "ProblemDetails"
+      },
+      "auth_media": "application/problem+json",
+      "auth_description": "detail"
     }
   },
   "T-B": {
