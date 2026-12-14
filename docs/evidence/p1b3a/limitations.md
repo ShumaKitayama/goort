@@ -7,3 +7,5 @@ No private test, protected baseline, immutable model revision, broker accounting
 The public old/new probes cover only list compatibility with an optional description. They do not exercise candidate count or detail routes. The three five-case gate panels remain NOT_RUN. No paid calls, main trials, ablation, workload measurements, human cost studies or old/new submission combinations ran. Synthetic transport and response controls do not estimate real task success or defect detection. Only the pinned Darwin arm64 environment was targeted. Five observations per cell give wide intervals. No winner, causal, production database or performance claim follows.
 
 The independent Codex decision and owner acceptance remain open. This package is unsuitable for dispatch until the private freeze amendment is approved.
+
+The T-A auth probes cover only the starter list operation and the pinned OpenAPI shapes. They establish no result for submitted CRUD routes, application 400/404 responses or private tests. A different schema representation needs review before using this normalizer.

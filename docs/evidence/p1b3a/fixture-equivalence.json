@@ -1,5 +1,5 @@
 {
-  "commit": "305505745da68db26683f9ccaf3b0c2ef2295899",
+  "commit": "13c4ed6e8bd7a18d543f5902325feedf4a5f5349",
   "source": "benchmarks/evaluation/fixtures.json",
   "arms": {
     "A": {
@@ -30,7 +30,7 @@
   ],
   "assertions": [
     "identical A/B starter source, contract and SDK",
-    "401 missing, 403 limited, 403 both foreign directions, 200 both owners",
+    "Missing and invalid credentials 401, limited reader and both foreign directions 403, both owners 200. Compare OpenAPI declarations to problem+json status, title, detail and declared constants.",
     "matching JSON success bodies",
     "Chrome renders two alpha tasks and reports cancellation",
     "Two public list server revisions and both compiled SDK revisions per arm. The optional string is present on the first new item and absent on the second. Unknown response fields survive. Malformed id/title and newly declared description fail decoding."
@@ -48,5 +48,12 @@
     "B": "NOT_RUN",
     "C": "NOT_RUN"
   },
-  "scope": "Public list compatibility only. No candidate count, detail or shared DTO submission was evaluated."
+  "scope": "Public starter list authentication and SDK compatibility. No candidate CRUD, count, detail or shared DTO submission was evaluated.",
+  "auth_semantics": {
+    "401": "unauthenticated",
+    "403": "forbidden",
+    "A/B": "ErrorModel status and title",
+    "C": "ProblemDetails status and title with code and type constants",
+    "description": "nonblank detail"
+  }
 }

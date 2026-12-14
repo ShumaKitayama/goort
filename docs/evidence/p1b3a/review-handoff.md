@@ -1,4 +1,4 @@
-# P1b-3a — v2 awaiting independent re-review
+# P1b-3a — v3 awaiting independent re-review
 
 Review [#24](https://github.com/ShumaKitayama/goort/issues/24) against RFC v1.1 §13.2. The public implementation commit in evidence-manifest.json fixes protocol, fixture builder, scorer, configuration and sample order. The evidence commit adds the observations and inventory. Use a checkout with the pinned baseline in Git history.
 
@@ -9,6 +9,12 @@ Review [#24](https://github.com/ShumaKitayama/goort/issues/24) against RFC v1.1 
 5. Record the independent Codex verdict and the owner's decision separately. Keep #24 open. No approval, merge or #25 dispatch is implied by these artifacts.
 
 The initial sandbox cache failure and the first SDK manifest failure are retained. Inspect final reruns separately. A public verifier exit of zero covers public checks only. BLOCKED and NOT_RUN rows remain outstanding.
+
+## Changes since c068b0c
+
+Independent review held v2 because its lowercase code and message requirements conflicted with standard authentication responses. Version 3 keeps every starter unchanged. It defines one semantic mapping for native 401 and 403 problems. Check auth_errors.py against the operation schemas, two unauthenticated requests and three forbidden requests in each arm. Only GOort declares wire code and type constants, so those must also match. The public tests mutate declarations and observed bodies to exercise rejection paths. The private reviewer must check all applicable candidate routes independently.
+
+No trial used v2. Application-level 400 and 404 errors retain the code and message rule. SDK error generation remains outside the criterion. The regression and selector logs are unchanged from the initial submission. No full three-module rerun was made for this protocol-only revision.
 
 ## Changes since 4cf2e6e
 
