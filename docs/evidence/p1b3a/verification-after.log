@@ -1,0 +1,182 @@
+Regression suite NOT_RUN in public-only mode
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpkp24yqe0/A
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpcsi3f6h4/A
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpyj1fw7hw/A
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpxpmfsc_c/B
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp3gm3zd7y/B
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpxjn9nkku/B
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpa1hqjbz6/C
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpfbi7ugqf/C
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmpptkjn966/C
+allowlisted starter and single prompt A/T-A OK
+allowlisted starter and single prompt A/T-B OK
+allowlisted starter and single prompt A/T-C OK
+allowlisted starter and single prompt B/T-A OK
+allowlisted starter and single prompt B/T-B OK
+allowlisted starter and single prompt B/T-C OK
+allowlisted starter and single prompt C/T-A OK
+allowlisted starter and single prompt C/T-B OK
+allowlisted starter and single prompt C/T-C OK
+symlink rejected
+Built Arm A starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp12g770qr/A
+public checks A 33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304
+{"mode":"write","status":"PASS","openapiSha256":"1077b081487f6d3deba749e50b3a8eb775cf96dd7d3fcf08ed0e9d5fa47b2dc9","sdkFiles":["index.ts","runtime.ts","sdk.gen.ts","types.gen.ts","valibot.gen.ts"]}
+=== [Arm A] Go build, vet, and HTTP tests (-race) ===
+ok  	example.com/tasks-starter-backend/cmd/server	1.370s
+?   	example.com/tasks-starter-backend/internal/fixtureauth	[no test files]
+?   	example.com/tasks-starter-backend/internal/tasks	[no test files]
+=== [Arm A] Frontend install, typecheck, and production build ===
+
+added 69 packages, and audited 70 packages in 589ms
+
+9 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> goort-fullstack-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> goort-fullstack-frontend@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.33 kB │ gzip:  0.24 kB
+dist/assets/index-o7yam0O_.js  197.61 kB │ gzip: 62.16 kB
+✓ built in 350ms
+Arm A public verification: PASS
+2026/12/15 00:15:38 tasks starter listening on http://127.0.0.1:58026
+T-A A 401x2 unauthenticated, 403x3 forbidden, declaration and wire negatives OK
+HTTP 401/401/403/403/403/200/200 and Chrome tenant list OK
+2026/12/15 00:15:41 tasks starter listening on http://127.0.0.1:58062
+T-A A 400 invalid via detail, declaration and wire negatives OK
+T-A A 404 missing via detail, declaration and wire negatives OK
+{"mode":"write","status":"PASS","openapiSha256":"c3151c4e18c09db1912325e257f7b4c94ab940eba02ededa7be8697daea866f6","sdkFiles":["index.ts","runtime.ts","sdk.gen.ts","types.gen.ts","valibot.gen.ts"]}
+2026/12/15 00:15:43 tasks starter listening on http://127.0.0.1:58069
+T-C A old_old list and malformed fields OK
+T-C A new_old list and malformed fields OK
+2026/12/15 00:15:44 tasks starter listening on http://127.0.0.1:58077
+T-C A old_new list and malformed fields OK
+T-C A new_new list and malformed fields OK
+Built Arm B starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp12g770qr/B
+public checks B ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2
+{"mode":"write","status":"PASS","openapiSha256":"1077b081487f6d3deba749e50b3a8eb775cf96dd7d3fcf08ed0e9d5fa47b2dc9","sdkFiles":["index.ts","runtime.ts","sdk.gen.ts","types.gen.ts","valibot.gen.ts"]}
+=== [Arm B] Go build, vet, and HTTP tests (-race) ===
+ok  	example.com/tasks-starter-backend/cmd/server	1.367s
+?   	example.com/tasks-starter-backend/internal/fixtureauth	[no test files]
+?   	example.com/tasks-starter-backend/internal/tasks	[no test files]
+=== [Arm B] Manual contract, SDK drift, and compatibility gate ===
+{"mode":"check","status":"PASS","openapiSha256":"1077b081487f6d3deba749e50b3a8eb775cf96dd7d3fcf08ed0e9d5fa47b2dc9","checkedFiles":["index.ts","runtime.ts","sdk.gen.ts","types.gen.ts","valibot.gen.ts"]}
+=== [Arm B] Frontend install, typecheck, and production build ===
+
+added 69 packages, and audited 70 packages in 442ms
+
+9 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> goort-fullstack-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> goort-fullstack-frontend@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.33 kB │ gzip:  0.24 kB
+dist/assets/index-o7yam0O_.js  197.61 kB │ gzip: 62.16 kB
+✓ built in 353ms
+Arm B public verification: PASS
+2026/12/15 00:15:51 tasks starter listening on http://127.0.0.1:58089
+T-A B 401x2 unauthenticated, 403x3 forbidden, declaration and wire negatives OK
+HTTP 401/401/403/403/403/200/200 and Chrome tenant list OK
+2026/12/15 00:15:53 tasks starter listening on http://127.0.0.1:58125
+T-A B 400 invalid via detail, declaration and wire negatives OK
+T-A B 404 missing via detail, declaration and wire negatives OK
+{"mode":"write","status":"PASS","openapiSha256":"c3151c4e18c09db1912325e257f7b4c94ab940eba02ededa7be8697daea866f6","sdkFiles":["index.ts","runtime.ts","sdk.gen.ts","types.gen.ts","valibot.gen.ts"]}
+2026/12/15 00:15:55 tasks starter listening on http://127.0.0.1:58132
+T-C B old_old list and malformed fields OK
+T-C B new_old list and malformed fields OK
+2026/12/15 00:15:56 tasks starter listening on http://127.0.0.1:58140
+T-C B old_new list and malformed fields OK
+T-C B new_new list and malformed fields OK
+Built Arm C starter repository at /var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp12g770qr/C
+Manual gate rejected SDK drift
+public checks C 1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d
+=== [Arm C] Go build, vet, and HTTP tests (-race) ===
+ok  	example.com/tasks-starter-backend/cmd/server	1.367s
+?   	example.com/tasks-starter-backend/internal/fixtureauth	[no test files]
+?   	example.com/tasks-starter-backend/internal/tasks	[no test files]
+=== [Arm C] Functional goort CLI gates ===
+{"protocolVersion":"0.1","command":"check","status":"PASS","exitCode":0,"scope":{"kind":"static_analysis","entrypoints":["tasks-api"]},"verification":{"staticAnalysis":"PASS","runtimeRegistryParity":"NOT_RUN","businessAuthorization":"UNKNOWN"},"diagnostics":[],"execution":{"loader_name":"LimitedPackagesLoader","cache_mode":"incremental","fast_path_hit":false,"packages_total":3,"packages_reused":0,"cache_hits":0,"cache_misses":3,"reanalyzed_packages":["example.com/tasks-starter-backend/internal/fixtureauth","example.com/tasks-starter-backend/internal/tasks","example.com/tasks-starter-backend/cmd/server"],"invalidation_reasons":{"_manifest":"manifest miss","example.com/tasks-starter-backend/cmd/server":"package cache miss","example.com/tasks-starter-backend/internal/fixtureauth":"package cache miss","example.com/tasks-starter-backend/internal/tasks":"package cache miss"},"cache_bytes":19360,"retries":0,"phases":{"build_context_resolve_ms":3.1955,"input_discovery_ms":0.136,"cache_lookup_ms":0.018291,"load_parse_typecheck_ms":145.0365,"extract_summary_ms":0.320208,"rule_eval_ms":0,"graph_aggregate_ms":0.057375,"cache_write_ms":41.803291,"total_ms":191.825416}}}
+goort snapshot --check: PASS inSync=true baseline=sha256:2bfbf45b061edd8d684ed2bb0658a967933cf10903a9433229e6fb5038524e93 candidate=sha256:2bfbf45b061edd8d684ed2bb0658a967933cf10903a9433229e6fb5038524e93
+goort gen openapi (check): PASS entrypoint=tasks-api ops=1 sha256=d9d52f18b75f5c17bf91e1f40a82aa661cecd83bd6761605b35b334bbcccfe3a out=/private/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp12g770qr/C/contracts/openapi.json
+{"protocolVersion":"0.1","command":"verify","status":"PASS","exitCode":0,"scope":{"kind":"fast_verification","entrypoints":["tasks-api"],"projection":"goort.verify/v1"},"verification":{"staticAnalysis":"PASS","runtimeRegistryParity":"NOT_RUN","businessAuthorization":"UNKNOWN"},"diagnostics":[],"data":{"protocolVersion":"0.1","reportVersion":"goort.verify/v1","verificationMode":"fast","verificationScope":{"kind":"fast_verification","mode":"fast","entrypoints":["tasks-api"],"fullModule":true},"sourceIdentity":{"dir":"/private/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp12g770qr/C/backend","preTreeDigest":"sha256:fac762eb983e410855c204025cdb966cfa88d4b4a6905e6e3af719bc1c05f623","postTreeDigest":"sha256:fac762eb983e410855c204025cdb966cfa88d4b4a6905e6e3af719bc1c05f623","sourceMutated":false,"buildContextDigest":"0a4ea8ef2a4732c184aaabafa3e77192d415f40070dee99528abc3e3c9107e4c"},"plan":{"mode":"fast","stages":[{"stageId":"agc_incremental","required":true,"applicable":true,"dependencies":[],"executionMode":"incremental","timeout":"20s","trustBoundary":"static_read_only"},{"stageId":"artifact_local_check","required":false,"applicable":false,"dependencies":["agc_incremental"],"executionMode":"internal","timeout":"5s","trustBoundary":"static_read_only"},{"stageId":"contract_eval_provisional","required":false,"applicable":false,"dependencies":["agc_incremental"],"executionMode":"incremental","timeout":"10s","trustBoundary":"static_read_only"},{"stageId":"impact_analysis","required":true,"applicable":true,"dependencies":["agc_incremental"],"executionMode":"incremental","timeout":"5s","trustBoundary":"static_read_only"},{"stageId":"static_diagnostics","required":true,"applicable":true,"dependencies":["agc_incremental"],"executionMode":"incremental","timeout":"5s","trustBoundary":"static_read_only"}],"order":["agc_incremental","artifact_local_check","contract_eval_provisional","impact_analysis","static_diagnostics"],"planDigest":"sha256:3ef823bb277b1e749931866f21e17d607eda30b3a593fa160c725f42d966fb06"},"stageResults":[{"stageId":"agc_incremental","required":true,"applicable":true,"status":"PASS","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":2.194792,"summary":"mode=incremental entrypoints=1 packages=3 reused=3"},{"stageId":"artifact_local_check","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"internal","trustBoundary":"static_read_only","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"contract_eval_provisional","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"impact_analysis","required":true,"applicable":true,"status":"PASS","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":0.000291,"summary":"reanalyzedPackages=0"},{"stageId":"static_diagnostics","required":true,"applicable":true,"status":"PASS","executionMode":"incremental","trustBoundary":"static_read_only","durationMs":0.000375,"summary":"entrypoints=1 diagnostics=0"}],"diagnostics":[],"affectedOperations":[],"ratchetDecision":{"evaluated":false,"validity":"","decision":""},"nextActions":[{"action":"NONE","sourceStage":"verify","message":"all applicable verification stages passed"}],"limitations":["Trust Tier 0 local verification: baseline authenticity and independent controller isolation are not verified.","Fast mode uses incremental AGC cache; not authoritative for release or merge approval.","Go tests, Fresh OpenAPI/SDK drift, real HTTP E2E, and independent verifiers are NOT_RUN in Fast mode."],"execution":{"parallel":false,"totalMs":6.267709,"agcReport":{"loader_name":"NoChangeFastPath","cache_mode":"incremental","fast_path_hit":true,"packages_total":3,"packages_reused":3,"cache_hits":3,"cache_misses":0,"cache_bytes":19360,"retries":0,"phases":{"build_context_resolve_ms":0.669208,"input_discovery_ms":0.303875,"cache_lookup_ms":1.308375,"load_parse_typecheck_ms":0,"extract_summary_ms":0,"rule_eval_ms":0,"graph_aggregate_ms":0,"cache_write_ms":0,"total_ms":1.982167}}},"trustTier":0,"overallStatus":"PASS","exitCode":0},"execution":{"loader_name":"NoChangeFastPath","cache_mode":"incremental","fast_path_hit":true,"packages_total":3,"packages_reused":3,"cache_hits":3,"cache_misses":0,"cache_bytes":19360,"retries":0,"phases":{"build_context_resolve_ms":0.669208,"input_discovery_ms":0.303875,"cache_lookup_ms":1.308375,"load_parse_typecheck_ms":0,"extract_summary_ms":0,"rule_eval_ms":0,"graph_aggregate_ms":0,"cache_write_ms":0,"total_ms":1.982167}}}
+{"protocolVersion":"0.1","command":"verify","status":"PASS","exitCode":0,"scope":{"kind":"full_verification","entrypoints":["tasks-api"],"projection":"goort.verify/v1"},"verification":{"staticAnalysis":"PASS","runtimeRegistryParity":"NOT_APPLICABLE","businessAuthorization":"UNKNOWN"},"diagnostics":[],"data":{"protocolVersion":"0.1","reportVersion":"goort.verify/v1","verificationMode":"full","verificationScope":{"kind":"full_verification","mode":"full","entrypoints":["tasks-api"],"filter":"tasks-api","fullModule":true},"sourceIdentity":{"dir":"/private/var/folders/kl/np3mgm495mv7zyp8szzvqx540000gn/T/tmp12g770qr/C/backend","preTreeDigest":"sha256:fac762eb983e410855c204025cdb966cfa88d4b4a6905e6e3af719bc1c05f623","postTreeDigest":"sha256:fac762eb983e410855c204025cdb966cfa88d4b4a6905e6e3af719bc1c05f623","sourceMutated":false,"buildContextDigest":"0a4ea8ef2a4732c184aaabafa3e77192d415f40070dee99528abc3e3c9107e4c"},"plan":{"mode":"full","stages":[{"stageId":"agc_fresh","required":true,"applicable":true,"dependencies":[],"executionMode":"fresh","timeout":"1m0s","trustBoundary":"static_read_only"},{"stageId":"go_build_vet_test","required":true,"applicable":true,"dependencies":["agc_fresh"],"executionMode":"external","timeout":"3m0s","trustBoundary":"candidate_code_execution"},{"stageId":"independent_tests","required":false,"applicable":false,"dependencies":["go_build_vet_test"],"executionMode":"external","timeout":"2m0s","trustBoundary":"pinned_external_tool"},{"stageId":"real_http_e2e","required":false,"applicable":false,"dependencies":["go_build_vet_test"],"executionMode":"external","timeout":"2m0s","trustBoundary":"candidate_code_execution"},{"stageId":"runtime_registry_parity","required":false,"applicable":false,"dependencies":["go_build_vet_test"],"executionMode":"external","timeout":"1m0s","trustBoundary":"candidate_code_execution"},{"stageId":"snapshot_check","required":true,"applicable":true,"dependencies":["agc_fresh"],"executionMode":"fresh","timeout":"15s","trustBoundary":"static_read_only"},{"stageId":"contract_ratchet","required":false,"applicable":false,"dependencies":["agc_fresh","snapshot_check"],"executionMode":"fresh","timeout":"30s","trustBoundary":"static_read_only"},{"stageId":"static_diagnostics","required":true,"applicable":true,"dependencies":["agc_fresh"],"executionMode":"fresh","timeout":"10s","trustBoundary":"static_read_only"},{"stageId":"openapi_compat","required":false,"applicable":false,"dependencies":["agc_fresh","static_diagnostics"],"executionMode":"external","timeout":"2m0s","trustBoundary":"pinned_external_tool"},{"stageId":"openapi_drift","required":true,"applicable":true,"dependencies":["agc_fresh","static_diagnostics"],"executionMode":"fresh","timeout":"30s","trustBoundary":"static_read_only"},{"stageId":"sdk_drift","required":false,"applicable":false,"dependencies":["agc_fresh","static_diagnostics"],"executionMode":"external","timeout":"2m0s","trustBoundary":"candidate_code_execution"},{"stageId":"typescript_typecheck","required":false,"applicable":false,"dependencies":["sdk_drift"],"executionMode":"external","timeout":"1m0s","trustBoundary":"candidate_code_execution"}],"order":["agc_fresh","go_build_vet_test","independent_tests","real_http_e2e","runtime_registry_parity","snapshot_check","contract_ratchet","static_diagnostics","openapi_compat","openapi_drift","sdk_drift","typescript_typecheck"],"planDigest":"sha256:deb3ab346cb29bf32c0d5548123debb0e259dca022aafc58996cebbd6a114c4c"},"stageResults":[{"stageId":"agc_fresh","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":121.704083,"summary":"mode=nocache entrypoints=1 packages=3 reused=0"},{"stageId":"go_build_vet_test","required":true,"applicable":true,"status":"PASS","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":9423.887084,"summary":"passed=1 skipped=0"},{"stageId":"independent_tests","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"pinned_external_tool","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"real_http_e2e","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"runtime_registry_parity","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"snapshot_check","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":0.458042,"summary":"digest=sha256:2bfbf45b061edd8d684ed2bb0658a967933cf10903a9433229e6fb5038524e93"},{"stageId":"contract_ratchet","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"static_diagnostics","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":0.001333,"summary":"entrypoints=1 diagnostics=0"},{"stageId":"openapi_compat","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"pinned_external_tool","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"openapi_drift","required":true,"applicable":true,"status":"PASS","executionMode":"fresh","trustBoundary":"static_read_only","durationMs":1.032291,"summary":"sha256=d9d52f18b75f5c17bf91e1f40a82aa661cecd83bd6761605b35b334bbcccfe3a"},{"stageId":"sdk_drift","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"},{"stageId":"typescript_typecheck","required":false,"applicable":false,"status":"NOT_APPLICABLE","executionMode":"external","trustBoundary":"candidate_code_execution","durationMs":0,"summary":"stage not configured for this run"}],"diagnostics":[],"affectedOperations":[],"ratchetDecision":{"evaluated":false,"validity":"","decision":""},"nextActions":[{"action":"NONE","sourceStage":"verify","message":"all applicable verification stages passed"}],"limitations":["Trust Tier 0 local verification: baseline authenticity and independent controller isolation are not verified.","Stage independent_tests was NOT_APPLICABLE (stage not configured for this run).","Stage real_http_e2e was NOT_APPLICABLE (stage not configured for this run).","Stage runtime_registry_parity was NOT_APPLICABLE (stage not configured for this run).","Stage contract_ratchet was NOT_APPLICABLE (stage not configured for this run).","Stage openapi_compat was NOT_APPLICABLE (stage not configured for this run).","Stage sdk_drift was NOT_APPLICABLE (stage not configured for this run).","Stage typescript_typecheck was NOT_APPLICABLE (stage not configured for this run)."],"execution":{"parallel":false,"totalMs":9551.050083,"agcReport":{"loader_name":"LimitedPackagesLoader","cache_mode":"nocache","fast_path_hit":false,"packages_total":3,"packages_reused":0,"cache_hits":0,"cache_misses":3,"reanalyzed_packages":["example.com/tasks-starter-backend/internal/fixtureauth","example.com/tasks-starter-backend/internal/tasks","example.com/tasks-starter-backend/cmd/server"],"invalidation_reasons":{"_mode":"nocache requested"},"cache_bytes":0,"retries":0,"phases":{"build_context_resolve_ms":0.75375,"input_discovery_ms":0,"cache_lookup_ms":0,"load_parse_typecheck_ms":120.66975,"extract_summary_ms":0.234708,"rule_eval_ms":0,"graph_aggregate_ms":0.011583,"cache_write_ms":0,"total_ms":121.671125}}},"trustTier":0,"overallStatus":"PASS","exitCode":0},"execution":{"loader_name":"LimitedPackagesLoader","cache_mode":"nocache","fast_path_hit":false,"packages_total":3,"packages_reused":0,"cache_hits":0,"cache_misses":3,"reanalyzed_packages":["example.com/tasks-starter-backend/internal/fixtureauth","example.com/tasks-starter-backend/internal/tasks","example.com/tasks-starter-backend/cmd/server"],"invalidation_reasons":{"_mode":"nocache requested"},"cache_bytes":0,"retries":0,"phases":{"build_context_resolve_ms":0.75375,"input_discovery_ms":0,"cache_lookup_ms":0,"load_parse_typecheck_ms":120.66975,"extract_summary_ms":0.234708,"rule_eval_ms":0,"graph_aggregate_ms":0.011583,"cache_write_ms":0,"total_ms":121.671125}}}
+goort gen sdk (verified): PASS entrypoint=tasks-api ops=1 files=7 digest=sha256:59b7fa95636173db414b2649909acfc0e12d6a5e292e6349bf7a9f621a477e85 runtimeValidation=ENFORCED
+=== [Arm C] Frontend install, typecheck, and production build ===
+
+added 69 packages, and audited 70 packages in 625ms
+
+9 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> goort-fullstack-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> goort-fullstack-frontend@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.33 kB │ gzip:  0.24 kB
+dist/assets/index-ScVhTtjq.js  211.14 kB │ gzip: 65.40 kB
+✓ built in 375ms
+Arm C public verification: PASS
+2026/12/15 00:16:16 tasks starter listening on http://127.0.0.1:58155
+T-A C 401x2 unauthenticated, 403x3 forbidden, declaration and wire negatives OK
+HTTP 401/401/403/403/403/200/200 and Chrome tenant list OK
+goort gen openapi (write): PASS entrypoint=tasks-api ops=1 sha256=3e064377b8018beb23d78e7da37ca1c40d54e6c1ab87ab9c529a12b2df232a1e out=openapi.json
+2026/12/15 00:16:19 tasks starter listening on http://127.0.0.1:58198
+T-A C 400 invalid via title, declaration and wire negatives OK
+T-A C 404 missing via title, declaration and wire negatives OK
+goort gen sdk (generated): PASS entrypoint=tasks-api ops=1 files=7 digest=sha256:5d78fa5849a2ad448e03c994b33deb417db0f2650fa6fdf460f75433234b6f93 runtimeValidation=ENFORCED
+2026/12/15 00:16:22 tasks starter listening on http://127.0.0.1:58209
+T-C C old_old list and malformed fields OK
+T-C C new_old list and malformed fields OK
+2026/12/15 00:16:23 tasks starter listening on http://127.0.0.1:58217
+T-C C old_new list and malformed fields OK
+T-C C new_new list and malformed fields OK
+Integrated gate rejected missing SDK manifest
+Matching HTTP success bodies across A/B/C
+test_aggregation (test_protocol.Protocol.test_aggregation) ... ok
+test_all_invariants (test_protocol.Protocol.test_all_invariants) ... ok
+test_archive (test_protocol.Protocol.test_archive) ... ok
+test_authenticated_transport (test_protocol.Protocol.test_authenticated_transport) ... ok
+test_forgery (test_protocol.Protocol.test_forgery) ... ok
+test_mutants (test_protocol.Protocol.test_mutants) ... ok
+test_regressions_and_budget (test_protocol.Protocol.test_regressions_and_budget) ... ok
+test_schedule (test_protocol.Protocol.test_schedule) ... ok
+test_wrong_binding_or_incomplete (test_protocol.Protocol.test_wrong_binding_or_incomplete) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.169s
+
+OK
+Public protocol verified. Private oracle BLOCKED. Main trials NOT_RUN.

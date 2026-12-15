@@ -1,0 +1,136 @@
+{
+  "synthetic": true,
+  "passed": [
+    "test_aggregation",
+    "test_all_invariants",
+    "test_archive",
+    "test_authenticated_transport",
+    "test_forgery",
+    "test_mutants",
+    "test_regressions_and_budget",
+    "test_schedule",
+    "test_wrong_binding_or_incomplete"
+  ],
+  "outcomes": {
+    "success": "PASS",
+    "partial": "PARTIAL",
+    "failed": "FAIL",
+    "not_run": "NOT_RUN"
+  },
+  "sample_cell": {
+    "planned": 5,
+    "counts": {
+      "MISSING": 1,
+      "REFUSAL": 1,
+      "PROVISIONING": 1,
+      "PASS": 1,
+      "TIMEOUT": 1
+    },
+    "denominator": 4,
+    "rate": 0.25,
+    "all_planned_rate": 0.2,
+    "wilson95": [
+      0.045586062644636216,
+      0.6993639475573634
+    ],
+    "verified_seconds": {
+      "n": 1,
+      "missing": 0,
+      "median": 10
+    },
+    "censored_seconds": {
+      "n": 2,
+      "missing": 0,
+      "median": 905.5
+    },
+    "absent_times": 1,
+    "secondary": {
+      "n": 1,
+      "missing": 3,
+      "median": 2
+    },
+    "metrics": {
+      "calls": {
+        "n": 3,
+        "missing": 1,
+        "median": 0
+      },
+      "input": {
+        "n": 3,
+        "missing": 1,
+        "median": 10
+      },
+      "output": {
+        "n": 3,
+        "missing": 1,
+        "median": 10
+      },
+      "cache": {
+        "n": 0,
+        "missing": 4,
+        "median": null
+      },
+      "reasoning": {
+        "n": 0,
+        "missing": 4,
+        "median": null
+      },
+      "repairs": {
+        "n": 0,
+        "missing": 4,
+        "median": null
+      },
+      "non_2xx": {
+        "n": 0,
+        "missing": 4,
+        "median": null
+      }
+    },
+    "comparable_resources": {
+      "cpu_ms": {
+        "n": 0,
+        "missing": 0,
+        "median": null
+      },
+      "rss_bytes": {
+        "n": 0,
+        "missing": 0,
+        "median": null
+      },
+      "p95_ms": {
+        "n": 0,
+        "missing": 0,
+        "median": null
+      },
+      "p99_ms": {
+        "n": 0,
+        "missing": 0,
+        "median": null
+      },
+      "alloc_req": {
+        "n": 0,
+        "missing": 0,
+        "median": null
+      },
+      "cold_ms": {
+        "n": 0,
+        "missing": 0,
+        "median": null
+      }
+    },
+    "regressions": {
+      "security": {
+        "events": 0,
+        "observed": 1
+      },
+      "compatibility": {
+        "events": 0,
+        "observed": 1
+      },
+      "reliability": {
+        "events": 0,
+        "observed": 1
+      }
+    }
+  }
+}

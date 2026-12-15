@@ -1,0 +1,22 @@
+{
+  "protocol": "p1b3a-v4",
+  "scorer": "1.0.0",
+  "seed": 2403,
+  "arms": ["A", "B", "C"],
+  "repeats": 5,
+  "agent": {
+    "model": "gpt-6.3-astra", "runner": "codex-cli 0.177.4", "reasoning": "low",
+    "tools": {"shell": {"argv": "string[]", "cwd": "workspace-relative"}, "apply_patch": {"patch": "string"}},
+    "network": "loopback-only", "write": "disposable workspace and tmp", "memory": false,
+    "context": 128000, "tokens": 200000, "calls": 100, "seconds": 1800, "retries": 0
+  },
+  "environment": {"go":"1.27.4","node":"26.12.0","npm":"11.20.0","python":"3.14.8","os":"darwin/arm64","cores":4,"ramGiB":8,"browser":"Chrome 158.0.8127.109"},
+  "oracle": {"identity":null,"sha256":null,"protectedBaseline":null},
+  "ablation": {"arm":"C-no-diagnostic-guidance","status":"NOT_RUN"},
+  "exclude": ["provisioning","host_outage","oracle_outage"],
+  "metrics": ["calls","input","output","cache","reasoning","repairs","cpu_ms","rss_bytes","p95_ms","p99_ms","alloc_req","cold_ms","non_2xx"],
+  "costs": ["setup_minutes","maintenance_minutes"],
+  "resources": ["cpu_ms","rss_bytes","p95_ms","p99_ms","alloc_req","cold_ms"],
+  "counts": ["calls","input","output","cache","reasoning","repairs","non_2xx"],
+  "regressions": ["security","compatibility","reliability"]
+}

@@ -1,0 +1,66 @@
+{
+  "commit": "24fd16f607540ab278c6b237daffa59295317d65",
+  "source": "benchmarks/evaluation/fixtures.json",
+  "arms": {
+    "A": {
+      "sha256": "33b59a838069683f9f0fe47bb037cb602a50a5122ab8065c6d8dcea05610b304",
+      "files": 23,
+      "framework": "Huma v2.41.0",
+      "gate": "ordinary"
+    },
+    "B": {
+      "sha256": "ff3ea32dd4cc9511ce6da9acfd7f6aed5cf2628807809d5f8da07999e57fa1d2",
+      "files": 26,
+      "framework": "Huma v2.41.0",
+      "gate": "manual"
+    },
+    "C": {
+      "sha256": "1075d29254199da0397b837eb3d2c8747f9c566413daeb5510d183f279a1ec3d",
+      "files": 49,
+      "framework": "GOort 41f786170cfce0aa247a6c4df707449dd8d52cba",
+      "gate": "integrated"
+    }
+  },
+  "shared": [
+    "bearer auth",
+    "in-memory task seeds",
+    "frontend lock",
+    "list endpoint",
+    "same task prompts and reviewer contract"
+  ],
+  "assertions": [
+    "identical A/B starter source, contract and SDK",
+    "Missing and invalid credentials 401, limited reader and both foreign directions 403, both owners 200. Compare OpenAPI declarations to problem+json status, title, detail and declared constants.",
+    "matching JSON success bodies",
+    "Chrome renders two alpha tasks and reports cancellation",
+    "Two public list server revisions and both compiled SDK revisions per arm. The optional string is present on the first new item and absent on the second. Unknown response fields survive. Malformed id/title and newly declared description fail decoding."
+  ],
+  "differences": [
+    "error envelopes",
+    "SDK internals",
+    "manual list invariants vs integrated graph and contract diagnostics"
+  ],
+  "log": "verification-after.log",
+  "public_behavior": "PASS",
+  "independent_fairness": "NOT_RUN",
+  "gate_control_panels": {
+    "A": "NOT_RUN",
+    "B": "NOT_RUN",
+    "C": "NOT_RUN"
+  },
+  "scope": "Public starter authentication, SDK list compatibility and disposable application error probes. No candidate CRUD, count, detail or shared DTO submission was evaluated.",
+  "auth_semantics": {
+    "401": "unauthenticated",
+    "403": "forbidden",
+    "A/B": "ErrorModel status and title",
+    "C": "ProblemDetails status and title with code and type constants",
+    "description": "nonblank detail"
+  },
+  "application_semantics": {
+    "400": "invalid",
+    "404": "missing",
+    "A/B": "Huma StatusError with ErrorModel detail and code extension",
+    "C": "GOort ErrorSpec title and code",
+    "comparison": "Live OpenAPI and actual application/problem+json over loopback. No message required."
+  }
+}

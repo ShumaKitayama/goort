@@ -1,0 +1,116 @@
+{
+  "snapshotSchemaVersion": "goort.snapshot/v2",
+  "kind": "operation",
+  "entrypointId": "tasks-api",
+  "operationId": "tasks.list",
+  "contractDigest": "sha256:f5b4e6fab4b356987490f91bfbb35cb3ad1345fd4e8f6d644227a195d83be98c",
+  "contract": {
+    "entrypointId": "tasks-api",
+    "operationId": "tasks.list",
+    "method": "GET",
+    "routePattern": "/tenants/{tenantId}/tasks",
+    "successStatus": 200,
+    "inputSchema": {
+      "path": [
+        {
+          "name": "tenantId",
+          "source": "path",
+          "inputRequired": true,
+          "inputNullable": false,
+          "presenceDistinguishable": false,
+          "outputNullable": false,
+          "outputOmission": "never",
+          "wireFormat": "string",
+          "constraints": {
+            "minLen": 3,
+            "maxLen": 64
+          },
+          "privacy": "unknown"
+        }
+      ]
+    },
+    "outputSchema": [
+      {
+        "name": "tenantId",
+        "source": "output",
+        "inputRequired": false,
+        "inputNullable": false,
+        "presenceDistinguishable": false,
+        "outputNullable": false,
+        "outputOmission": "never",
+        "wireFormat": "string",
+        "constraints": {},
+        "privacy": "unknown"
+      },
+      {
+        "name": "items",
+        "source": "output",
+        "inputRequired": false,
+        "inputNullable": false,
+        "presenceDistinguishable": false,
+        "outputNullable": false,
+        "outputOmission": "never",
+        "wireFormat": "array",
+        "constraints": {},
+        "privacy": "non_sensitive",
+        "element": {
+          "name": "",
+          "source": "output",
+          "inputRequired": false,
+          "inputNullable": false,
+          "presenceDistinguishable": false,
+          "outputNullable": false,
+          "outputOmission": "never",
+          "wireFormat": "object",
+          "constraints": {},
+          "privacy": "non_sensitive",
+          "children": [
+            {
+              "name": "id",
+              "source": "output",
+              "inputRequired": false,
+              "inputNullable": false,
+              "presenceDistinguishable": false,
+              "outputNullable": false,
+              "outputOmission": "never",
+              "wireFormat": "string",
+              "constraints": {},
+              "privacy": "unknown"
+            },
+            {
+              "name": "title",
+              "source": "output",
+              "inputRequired": false,
+              "inputNullable": false,
+              "presenceDistinguishable": false,
+              "outputNullable": false,
+              "outputOmission": "never",
+              "wireFormat": "string",
+              "constraints": {},
+              "privacy": "unknown"
+            }
+          ]
+        }
+      }
+    ],
+    "errorSpecs": [],
+    "access": {
+      "level": "tenant",
+      "permission": "tasks:read"
+    },
+    "privacy": {
+      "sensitiveInputFields": []
+    },
+    "reliability": {
+      "profile": "InteractiveRead",
+      "effectiveLimits": {
+        "deadlineMs": 5000,
+        "deadlineNs": 5000000000,
+        "maxBodyBytes": 0,
+        "maxResponseBytes": 4194304,
+        "maxProfileConcurrency": 32,
+        "maxGlobalConcurrency": 48
+      }
+    }
+  }
+}
